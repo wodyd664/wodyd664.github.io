@@ -1578,8 +1578,15 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
     var inp = currentInput();
     if (!inp) return;
     var dt = { y: inp.solar.y, m: inp.solar.m, d: inp.solar.d, h: inp.h, mi: inp.mi };
-    var c = Saju.chart(dt, inp.gender, inp.unknown, inp.ja);
-    var info = SajuContent.build(c, Saju);
+    var c, info;
+    try {
+      c = Saju.chart(dt, inp.gender, inp.unknown, inp.ja);
+      info = SajuContent.build(c, Saju);
+    } catch (err) {
+      if (window.console) console.error(err);
+      toast('계산 중 문제가 생겼습니다. 날짜를 다시 확인해 주세요.');
+      return;
+    }
     render(c, info, inp);
     $('result').hidden = false;
     try {
@@ -1595,7 +1602,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
   function elemOfStem(s) { return Saju.STEM_ELEM[s]; }
 
   function render(c, info, inp) {
-    var S = Saju, de = c.day.stem;
+    var S = Saju, C = SajuContent, de = c.day.stem;
     var solar = c.birth;
     var lunar = c.lunar;
     /* 제목 */
@@ -1666,7 +1673,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
 
     /* 2027 */
     var se = info.seun;
-    $('seunTitle').textContent = '2027년 정미년 · ' + S.TEN_MEAN[se.ten].n + '(' + S.TEN_MEAN[se.ten].k + ')의 해';
+    $('seunTitle').textContent = '2027년 정미년 · ' + C.TEN_MEAN[se.ten].n + '(' + C.TEN_MEAN[se.ten].k + ')의 해';
     $('seunSub').textContent = '입춘 2027년 2월 4일 10:46부터 2028년 입춘 전까지 · 띠는 양(羊)';
     $('seunScore').textContent = ['', '조심', '주의', '무난', '좋음', '매우 좋음'][se.score];
     var catHtml = '';
@@ -1809,7 +1816,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
     wrapText(g, info.dayju, ex, 1056, ew, 40, 3);
 
     g.fillStyle = '#f0746b'; g.font = '700 30px ' + sans;
-    g.fillText('2027 정미년 · ' + S.TEN_MEAN[info.seun.ten].k, ex, 1220);
+    g.fillText('2027 정미년 · ' + SajuContent.TEN_MEAN[info.seun.ten].k, ex, 1220);
     g.fillStyle = '#cfd3dc'; g.font = '400 26px ' + sans;
     wrapText(g, info.seun.lines[0].body.replace('2027년은 정미(丁未)년, ', ''), ex, 1266, ew, 40, 3);
 
