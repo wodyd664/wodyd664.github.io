@@ -915,8 +915,9 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
   }
 
   $('#pdfMergeFiles').addEventListener('change', function (e) {
-    addPdfFiles(e.target.files);
+    var files = Array.prototype.slice.call(e.target.files || []);
     e.target.value = '';
+    addPdfFiles(files);
   });
   $('#pdfClearBtn').addEventListener('click', function () {
     pdfFiles = []; renderPdfList(); hideStatus($('#pdfMergeStatus'));
