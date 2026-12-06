@@ -438,10 +438,17 @@
     for(var i=0;i<rows.length;i++) html += "<tr><td>" + rows[i][0] + "</td><td>" + rows[i][1] + "</td></tr>";
     $("appBreakdown").innerHTML = html;
 
+    // 하루 1시간 줄였을 때 아끼는 금액
+    var savedPerHour = 0;
+    if(h > 1){
+      var minusOne = bill(baseKwh + w / 1000 * (h - 1) * d, plan, season);
+      savedPerHour = Math.max(0, after.total - minusOne.total);
+    }
+
     var tip;
     if(baseKwh + monthKwh > 400 && baseKwh <= 400){
-      tip = "⚠️ 이 가전을 쓰면 월 사용량이 <strong>400kWh를 넘어 3단계</strong>로 들어갑니다. 기본요금이 1,600원에서 7,300원으로 오르고 초과분에는 307.3원/kWh이 붙어, 체감 요금이 크게 늘어납니다. 사용 시간을 1시간 줄이면 월 약 "
-        + won((extra - bill(baseKwh + Math.max(0, w/1000*(h-1)*d), plan, season).total + before.total) * -1 + 0) + "원 정도 차이가 날 수 있습니다.";
+      tip = "⚠️ 이 가전을 쓰면 월 사용량이 <strong>400kWh를 넘어 3단계</strong>로 들어갑니다. 기본요금이 1,600원에서 7,300원으로 오르고 초과분에는 307.3원/kWh이 붙어 체감 요금이 크게 늘어납니다."
+        + (savedPerHour ? " 하루 사용 시간을 1시간 줄이면 월 약 " + won(savedPerHour) + "원이 아낍니다." : "");
     } else if(baseKwh + monthKwh > 200 && baseKwh <= 200){
       tip = "ℹ️ 이 가전을 쓰면 월 사용량이 <strong>200kWh를 넘어 2단계</strong>로 들어갑니다. 초과분 단가가 120.0원에서 214.6원으로 약 1.8배가 됩니다.";
     } else {
