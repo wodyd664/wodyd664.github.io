@@ -362,8 +362,9 @@
   .board-n{font-size:13px;font-weight:800}
   .board-p{font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums}
   .board-p.up{color:var(--up)} .board-p.down{color:var(--down)}
-  .board-m{display:block;font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:1px}
-  .board-go{color:var(--dim);font-size:10.5px;margin-left:5px;font-family:inherit}
+  .board-m{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:1px}
+  .board-t{flex:1;min-width:0}
+  .board-go{flex:0 0 auto;color:var(--dim);font-size:10.5px;font-family:inherit}
 
   /* lounge */
   .me{display:flex;align-items:center;gap:7px;margin-bottom:9px}
@@ -1073,7 +1074,7 @@
       return '<a class="board" href="https://finance.naver.com/item/board.naver?code=' + esc(x.code) + '" target="_blank" rel="noopener">' +
         '<span class="board-l"><span class="board-n">' + esc(x.n) + '</span>' +
         '<span class="board-p ' + c + '">' + pctTxt(x.pct) + '</span></span>' +
-        '<span class="board-m">' + esc(x.mood) + '<span class="board-go">종토방 ↗</span></span></a>';
+        '<span class="board-m"><span class="board-t">' + esc(x.mood) + '</span><span class="board-go">종토방 ↗</span></span></a>';
     }).join("");
   }
 
