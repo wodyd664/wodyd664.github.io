@@ -1225,7 +1225,8 @@ function viewPolitics() {
       '<div class="tiny muted mt">대통령은 전국 평균 지지도 40%와 국회의원·광역단체장 경력이 필요합니다.</div>' +
     '</div>' +
     '<div class="card"><h3>정치 경력</h3>' + career + '</div>' +
-    '<div class="ad-slot">AD · 광고 영역</div>' +
+    '<button class="btn primary block" data-act="next">다음 달 ▶  ' + dateStr(S.t + 1) + '</button>' +
+    '<div class="ad-slot" style="margin-top:11px">AD · 광고 영역</div>' +
   '</div>';
 }
 
@@ -1599,7 +1600,7 @@ function endDayTrade() {
   var html = '<div class="ending"><div class="tiny muted">단타 결과</div>' +
     '<div class="grade" style="font-size:40px">' + (profit >= 0 ? '+' : '') + fmt(profit) + '</div>' +
     '<div class="title">' + (profit > 0 ? '수익 실현' : (profit < 0 ? '손실 확정' : '본전')) + '</div>' +
-    '<div class="desc">수익률 ' + pct.toFixed(1) + '% · 남은 현금 ' + fmt(S.cash) + '원<br>이번 달 단타는 끝났습니다. 다음 달에 다시.</div>' +
+    '<div class="desc">수익률 ' + pct.toFixed(1) + '% · 남은 현금 ' + Math.round(S.cash).toLocaleString('ko-KR') + '원<br>이번 달 단타는 끝났습니다. 다음 달에 다시.</div>' +
     '<button class="btn primary block mt" data-act="close">확인</button></div>';
   openSheet(html, 'dtend');
 }
