@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>국장 브리핑 · 코스피·코스닥 마감 + 이번 주 경제일정 (무료)</title>
+<meta name="description" content="매일 아침 3분이면 끝나는 국장 준비. 직전 거래일 코스피·코스닥 마감, 거래대금 상위 섹터와 주도 테마, 이번 주 경제지표·일정, 단타·스윙 체크리스트를 한 화면에. 무료 웹앱.">
+<meta name="keywords" content="국장 브리핑, 코스피 마감, 코스닥 마감, 장전 뉴스, 주도주, 거래대금 상위, 경제지표 일정, FOMC, CPI, 단타 체크리스트">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://wodyd664.github.io/market/">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="국장 브리핑">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:type" content="website">
+<meta property="og:title" content="국장 브리핑 · 장전 3분, 오늘 국장 준비 끝">
+<meta property="og:description" content="직전 거래일 코스피·코스닥 마감, 주도 섹터·테마, 이번 주 경제일정까지 한 화면에. 무료.">
+<meta property="og:url" content="https://wodyd664.github.io/market/">
+<meta property="og:locale" content="ko_KR">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "국장 브리핑",
+  "url": "https://wodyd664.github.io/market/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "All",
+  "inLanguage": "ko",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "description": "직전 거래일 코스피·코스닥 마감과 거래대금 상위 섹터·주도 테마, 이번 주 경제지표 일정, 단타·스윙 체크리스트를 한 화면에서 보는 무료 웹앱."
+}
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4127134330704032" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --bg:#05070d; --bg2:#080c16; --panel:#0c1222; --panel2:#111a2e;
+    --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+    --ink:#eaf0ff; --muted:#8b98b4; --dim:#65708a;
+    --up:#ff4d61; --down:#4d8dff; --flat:#8b98b4;
+    --neon:#31e6c0; --neon2:#7c5cff; --gold:#ffcc4d;
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;background:
+      radial-gradient(900px 500px at 50% -160px, rgba(49,230,192,.14), transparent 70%),
+      radial-gradient(700px 400px at 100% 0%, rgba(124,92,255,.13), transparent 65%),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+    line-height:1.62;font-size:16px;letter-spacing:-.01em;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:0 14px}
+  a{color:var(--neon);text-decoration:none}
+
+  /* top bar */
+  .top{
+    position:sticky;top:0;z-index:40;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgba(5,7,13,.82);border-bottom:1px solid var(--line);
+    padding-top:env(safe-area-inset-top);
+  }
+  .top-in{max-width:620px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;letter-spacing:-.02em}
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--neon);box-shadow:0 0 12px var(--neon);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .brand small{font-weight:600;color:var(--muted);font-size:11px;letter-spacing:0}
+  .top .sp{flex:1}
+  .btn-install{
+    display:inline-flex;align-items:center;gap:6px;
+    border:1px solid rgba(49,230,192,.5);background:linear-gradient(180deg,rgba(49,230,192,.18),rgba(49,230,192,.06));
+    color:var(--neon);font-weight:800;font-size:12.5px;padding:8px 12px;border-radius:999px;cursor:pointer;
+    box-shadow:0 0 18px rgba(49,230,192,.18);white-space:nowrap
+  }
+  .btn-install:active{transform:scale(.97)}
+  .btn-install[hidden]{display:none}
+
+  /* hero */
+  header.hero{padding:22px 0 6px}
+  .badge{
+    display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--neon);
+    border:1px solid rgba(49,230,192,.35);background:rgba(49,230,192,.08);
+    padding:5px 11px;border-radius:999px;letter-spacing:0
+  }
+  h1{font-size:clamp(25px,7.4vw,33px);line-height:1.26;margin:12px 0 6px;letter-spacing:-.035em;font-weight:900}
+  h1 .glow{color:var(--neon);text-shadow:0 0 24px rgba(49,230,192,.45)}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  .meta-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chip{font-size:11.5px;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.03);padding:4px 9px;border-radius:999px;letter-spacing:0}
+
+  /* cards */
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--bg2));
+    border:1px solid var(--line);border-radius:var(--r);
+    padding:16px;margin:12px 0;position:relative;overflow:hidden
+  }
+  .card>b, .sec-title{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em;margin:0 0 2px}
+  .sec-title .n{color:var(--dim);font-weight:800;margin-right:6px;font-variant-numeric:tabular-nums}
+  .sec-sub{color:var(--dim);font-size:12.5px;margin:0 0 12px;letter-spacing:0}
+
+  /* index cards */
+  .idx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .idx{
+    border:1px solid var(--line2);border-radius:14px;padding:12px;
+    background:radial-gradient(120% 100% at 0% 0%, rgba(255,255,255,.06), transparent 60%),var(--panel2)
+  }
+  .idx .nm{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:0}
+  .idx .vl{font-size:clamp(20px,6vw,25px);font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:2px 0 0;line-height:1.15}
+  .idx .ch{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0}
+  .idx .ch.down{color:var(--down);text-shadow:0 0 16px rgba(77,141,255,.5)}
+  .idx .ch.up{color:var(--up);text-shadow:0 0 16px rgba(255,77,97,.5)}
+  .idx .oh{font-size:11px;color:var(--dim);margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:0}
+  .idx .tn{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:0}
+
+  .flow-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:4px}
+  @media(min-width:520px){.flow-grid{grid-template-columns:1fr 1fr}}
+  .flow{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:rgba(255,255,255,.02)}
+  .flow h4{margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:800;letter-spacing:0}
+  .flow .row{display:flex;justify-content:space-between;font-size:13px;padding:2px 0;font-variant-numeric:tabular-nums}
+  .flow .row .buy{color:var(--up);font-weight:700}
+  .flow .row .sell{color:var(--down);font-weight:700}
+
+  /* bars */
+  .bars{margin-top:6px}
+  .bar-row{margin:9px 0}
+  .bar-top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;letter-spacing:0}
+  .bar-top .l b{font-weight:800}
+  .bar-top .l span{color:var(--dim);font-size:11px;margin-left:5px}
+  .bar-top .r{font-variant-numeric:tabular-nums;font-weight:800;font-size:12px}
+  .bar-top .r.down{color:var(--down)} .bar-top .r.up{color:var(--up)}
+  .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--neon2),var(--neon));box-shadow:0 0 12px rgba(49,230,192,.5)}
+
+  /* theme */
+  .theme{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:rgba(255,255,255,.02)}
+  .theme-h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .theme-h b{font-size:14px}
+  .pill{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:0;white-space:nowrap}
+  .pill.up{color:var(--up);background:rgba(255,77,97,.12);border:1px solid rgba(255,77,97,.3)}
+  .pill.down{color:var(--down);background:rgba(77,141,255,.12);border:1px solid rgba(77,141,255,.28)}
+  .theme p{font-size:12.5px;color:var(--muted);margin:7px 0 0}
+  .stk{display:grid;grid-template-columns:1fr auto auto;gap:8px;font-size:12.5px;padding:6px 0;border-top:1px dashed var(--line);font-variant-numeric:tabular-nums}
+  .stk:first-of-type{border-top:0}
+  .stk .cn{font-weight:700;letter-spacing:0}
+  .stk .cn em{font-style:normal;color:var(--dim);font-size:11px;font-weight:500;margin-left:4px}
+  .stk .pv{font-weight:800}
+  .stk .pv.up{color:var(--up)} .stk .pv.down{color:var(--down)}
+  .stk .vv{color:var(--dim);font-size:11.5px;min-width:62px;text-align:right}
+
+  /* calendar */
+  .cal-day{margin-bottom:14px}
+  .cal-d{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .cal-d .dd{font-size:13px;font-weight:900;letter-spacing:-.02em}
+  .cal-d .dow{font-size:12px;color:var(--muted)}
+  .cal-d .today{font-size:10.5px;color:var(--bg);background:var(--neon);font-weight:800;padding:1px 7px;border-radius:99px}
+  .cal-i{display:flex;gap:9px;padding:7px 0;border-top:1px solid var(--line)}
+  .cal-i:first-child{border-top:0}
+  .cal-t{font-size:11px;color:var(--dim);min-width:42px;font-variant-numeric:tabular-nums;padding-top:2px;letter-spacing:0}
+  .cal-b{flex:1;min-width:0}
+  .cal-b .tt{font-size:13.5px;font-weight:700;letter-spacing:-.015em;line-height:1.4}
+  .cal-b .nt{font-size:11.5px;color:var(--muted);letter-spacing:0;margin-top:1px}
+  .flag{font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;margin-right:5px;letter-spacing:0;vertical-align:1px}
+  .flag.KR{background:rgba(49,230,192,.16);color:var(--neon)}
+  .flag.US{background:rgba(124,92,255,.18);color:#a594ff}
+  .flag.CN{background:rgba(255,204,77,.16);color:var(--gold)}
+  .stars{font-size:10px;color:var(--gold);letter-spacing:0;white-space:nowrap;padding-top:3px}
+  .stars i{font-style:normal;opacity:.22}
+
+  /* watch */
+  .watch{display:grid;gap:8px}
+  .w-i{border-left:2px solid var(--neon);padding:2px 0 2px 10px}
+  .w-i b{font-size:13.5px;display:block;letter-spacing:-.015em}
+  .w-i span{font-size:12.5px;color:var(--muted)}
+
+  /* checklist */
+  .tabs{display:flex;gap:6px;margin:2px 0 12px;background:rgba(255,255,255,.04);padding:4px;border-radius:12px}
+  .tabs button{
+    flex:1;border:0;background:transparent;color:var(--muted);font-weight:800;font-size:13px;
+    padding:8px 0;border-radius:9px;cursor:pointer;font-family:inherit
+  }
+  .tabs button.on{background:rgba(49,230,192,.14);color:var(--neon);box-shadow:inset 0 0 0 1px rgba(49,230,192,.3)}
+  .chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+  .chk:first-child{border-top:0}
+  .chk input{appearance:none;-webkit-appearance:none;width:20px;height:20px;flex:0 0 20px;margin:1px 0 0;border-radius:6px;
+    border:1.5px solid var(--line2);background:rgba(255,255,255,.03);cursor:pointer;position:relative}
+  .chk input:checked{background:var(--neon);border-color:var(--neon);box-shadow:0 0 14px rgba(49,230,192,.45)}
+  .chk input:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #04120f;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+  .chk span{font-size:13.5px;line-height:1.5;color:var(--ink)}
+  .chk input:checked ~ span{color:var(--dim);text-decoration:line-through;text-decoration-thickness:1px}
+  .chk-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+  .chk-foot .cnt{font-size:12px;color:var(--muted);letter-spacing:0}
+  .chk-foot button{border:1px solid var(--line2);background:transparent;color:var(--muted);font-family:inherit;
+    font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer}
+
+  /* ads & banners */
+  .ad-wrap{margin:14px 0}
+  .ad-label{display:block;font-size:10px;color:var(--dim);text-align:center;margin-bottom:3px;letter-spacing:.06em}
+  .ad-slot{display:block;min-height:0}
+  .banner{
+    display:block;border-radius:16px;padding:14px 15px;margin:14px 0;
+    border:1px solid rgba(124,92,255,.35);
+    background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(49,230,192,.08)),var(--panel);
+    box-shadow:0 0 26px rgba(124,92,255,.12)
+  }
+  .banner .t{font-size:11px;font-weight:800;color:#b9a8ff;letter-spacing:.04em;margin-bottom:3px}
+  .banner .h{font-size:15px;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .banner .d{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .banner .go{font-size:12px;font-weight:800;color:var(--neon);white-space:nowrap;flex:0 0 auto}
+
+  /* install block */
+  .inst{display:grid;gap:8px;margin-top:10px}
+  .inst-i{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:rgba(255,255,255,.02);font-size:13px}
+  .inst-i b{display:block;font-size:12.5px;color:var(--neon);margin-bottom:2px;letter-spacing:0}
+  .inst-i span{color:var(--muted);font-size:12.5px}
+  .btn-big{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    border:0;border-radius:14px;padding:14px;font-family:inherit;font-size:15px;font-weight:900;letter-spacing:-.01em;
+    background:linear-gradient(135deg,var(--neon),#1fb9a0);color:#04120f;cursor:pointer;
+    box-shadow:0 8px 26px rgba(49,230,192,.28);margin-top:12px
+  }
+  .btn-big:active{transform:scale(.985)}
+
+  /* sources & footer */
+  .src{font-size:12.5px}
+  .src li{margin:5px 0;color:var(--muted);list-style:none}
+  .src li a{color:var(--muted);border-bottom:1px dotted var(--line2)}
+  .src ul{padding:0;margin:0}
+  .fine{font-size:11.5px;color:var(--dim);line-height:1.7;letter-spacing:0}
+  footer{padding:18px 0 8px;text-align:center;color:var(--dim);font-size:11.5px}
+  footer a{color:var(--muted)}
+  .fab{
+    position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:rgba(12,18,34,.9);
+    color:var(--ink);font-size:18px;display:flex;align-items:center;justify-content:center;
+    backdrop-filter:blur(8px);text-decoration:none
+  }
+  #sheet{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+  #sheet.on{display:flex}
+  .sheet-in{width:100%;max-width:620px;margin:0 auto;background:var(--panel);border:1px solid var(--line2);
+    border-radius:20px 20px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom))}
+  .sheet-in h3{margin:0 0 4px;font-size:16px}
+  .sheet-in p{color:var(--muted);font-size:13px;margin:0 0 10px}
+  .sheet-close{width:100%;margin-top:10px;border:1px solid var(--line2);background:transparent;color:var(--muted);
+    font-family:inherit;font-size:14px;font-weight:700;padding:11px;border-radius:12px;cursor:pointer}
+  .skel{height:64px;border-radius:14px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.09),rgba(255,255,255,.05));
+    background-size:200% 100%;animation:sk 1.3s infinite;margin:8px 0}
+  @keyframes sk{0%{background-position:0 0}100%{background-position:-200% 0}}
+  .err{border:1px solid rgba(255,77,97,.35);background:rgba(255,77,97,.08);color:#ffb3bc;font-size:13px;padding:12px;border-radius:12px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <div class="brand"><span class="dot"></span>국장 브리핑 <small>무료</small></div>
+    <div class="sp"></div>
+    <button class="btn-install" id="installTop" hidden>⬇ 앱 설치</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="badge" id="sessionBadge">직전 거래일 불러오는 중…</span>
+    <h1>장 열기 전 <span class="glow">3분</span>으로<br>오늘 국장 준비 끝.</h1>
+    <p class="sub">코스피·코스닥 마감, 돈이 몰린 섹터, 이번 주 일정까지 한 화면에.</p>
+    <div class="meta-row" id="metaRow"></div>
+  </header>
+
+  <div id="loadArea">
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+  </div>
+
+  <div id="app" hidden>
+
+    <!-- 1. 오늘의 한 줄 -->
+    <section class="card" id="sec-headline">
+      <b id="headlineText" style="font-size:17px;line-height:1.42;display:block;letter-spacing:-.03em"></b>
+      <p class="sec-sub" id="summaryText" style="margin-top:10px;font-size:13.5px;line-height:1.68;color:var(--muted)"></p>
+      <details style="margin-top:8px">
+        <summary style="font-size:12.5px;color:var(--neon);cursor:pointer;font-weight:700">왜 이렇게 움직였나</summary>
+        <p class="sec-sub" id="causeText" style="margin:8px 0 0;font-size:13px;line-height:1.7;color:var(--muted)"></p>
+      </details>
+    </section>
+
+    <!-- 2. 지수 -->
+    <section class="card" id="sec-index">
+      <span class="sec-title"><span class="n">01</span>전일 마감</span>
+      <p class="sec-sub" id="indexSub"></p>
+      <div class="idx-grid" id="indexGrid"></div>
+      <div class="flow-grid" id="flowGrid"></div>
+      <div class="flow" id="fxBox" style="margin-top:10px"></div>
+    </section>
+
+    <div class="ad-wrap">
+      <span class="ad-label">AD</span>
+      <div class="ad-slot" id="adTop" hidden>
+        <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </div>
+    </div>
+
+    <!-- 3. 돈이 몰린 곳 -->
+    <section class="card" id="sec-volume">
+      <span class="sec-title"><span class="n">02</span>돈이 몰린 섹터</span>
+      <p class="sec-sub" id="volumeSub"></p>
+      <div class="bars" id="bars"></div>
+    </section>
+
+    <!-- 4. 테마 -->
+    <section class="card" id="sec-theme">
+      <span class="sec-title"><span class="n">03</span>주도 테마 · 특징주</span>
+      <p class="sec-sub">전일 거래대금이 붙은 축과 그 이유.</p>
+      <div id="themes"></div>
+    </section>
+
+    <a class="banner" id="toolsBanner" href="https://wodyd664.github.io/tools/" target="_blank" rel="noopener">
+      <div class="t">무료 도구</div>
+      <div class="h">계산기·파일 변환 20종 <span class="go">열기 →</span></div>
+      <div class="d">연말정산·퇴직금·대출이자·전기요금 계산부터 PDF·이미지 변환까지, 설치 없이 무료.</div>
+    </a>
+
+    <!-- 5. 캘린더 -->
+    <section class="card" id="sec-calendar">
+      <span class="sec-title"><span class="n">04</span>이번 주 경제일정</span>
+      <p class="sec-sub" id="calSub"></p>
+      <div id="calendar"></div>
+      <p class="fine" id="calNote" style="margin-top:6px"></p>
+    </section>
+
+    <!-- 6. 관전 포인트 -->
+    <section class="card" id="sec-watch">
+      <span class="sec-title"><span class="n">05</span>오늘 체크할 것</span>
+      <p class="sec-sub">매매 추천이 아니라, 장 열기 전 확인할 항목입니다.</p>
+      <div class="watch" id="watch"></div>
+    </section>
+
+    <!-- 7. 체크리스트 -->
+    <section class="card" id="sec-check">
+      <span class="sec-title"><span class="n">06</span>단타·스윙 체크리스트</span>
+      <p class="sec-sub">체크한 항목은 이 기기에 저장돼 다음 날에도 이어집니다.</p>
+      <div class="tabs">
+        <button id="tabDay" class="on" type="button">단타 (데이)</button>
+        <button id="tabSwing" type="button">스윙 (며칠~몇 주)</button>
+      </div>
+      <div id="chkList"></div>
+      <div class="chk-foot">
+        <span class="cnt" id="chkCnt"></span>
+        <button id="chkReset" type="button">전체 해제</button>
+      </div>
+    </section>
+
+    <a class="banner" id="ebookBanner" href="https://wodyddldl.gumroad.com/" target="_blank" rel="noopener">
+      <div class="t">전자책</div>
+      <div class="h">서울·K-뷰티 인사이더 2026 <span class="go">보기 →</span></div>
+      <div class="d">한국 시장 진출·여행·생활 정보를 영어로 정리한 실전 가이드. $1부터.</div>
+    </a>
+
+    <!-- 8. 설치 -->
+    <section class="card" id="sec-install">
+      <span class="sec-title"><span class="n">07</span>홈 화면에 앱으로 추가</span>
+      <p class="sec-sub">설치하면 주소창 없이 전체 화면으로 열리고, 한 번 열면 데이터도 남습니다.</p>
+      <button class="btn-big" id="installBig" type="button">⬇ 앱 설치하기 (한 번에)</button>
+      <div class="inst">
+        <div class="inst-i"><b>갤럭시 · 안드로이드 (크롬 / 삼성 인터넷)</b><span>위 버튼을 누르면 설치 창이 뜹니다. 안 뜨면 오른쪽 위 ⋮ 또는 ≡ → <b style="display:inline;color:var(--ink)">앱 설치</b>(삼성 인터넷은 '홈 화면에 추가')를 누르세요.</span></div>
+        <div class="inst-i"><b>아이폰 · 사파리</b><span>하단 공유 버튼(□↑) → <b style="display:inline;color:var(--ink)">홈 화면에 추가</b> → 오른쪽 위 '추가'.</span></div>
+        <div class="inst-i"><b>PC (크롬·엣지)</b><span>주소창 오른쪽 설치 아이콘(⊕ 모양) 또는 메뉴 → 앱 설치.</span></div>
+      </div>
+    </section>
+
+    <!-- 9. 출처 -->
+    <section class="card" id="sec-src">
+      <span class="sec-title"><span class="n">08</span>출처</span>
+      <div class="src"><ul id="srcList"></ul></div>
+      <p class="fine" id="disclaimer" style="margin-top:10px"></p>
+    </section>
+
+  </div>
+
+  <footer>
+    <div style="margin-bottom:6px"><a href="https://wodyd664.github.io/">계산기</a> · <a href="https://wodyd664.github.io/tools/">무료 도구</a> · <a href="https://wodyd664.github.io/services.html">업무 문의</a></div>
+    <div>국장 브리핑 · <span id="updatedFoot"></span> 갱신 · 매일 아침 업데이트</div>
+  </footer>
+</div>
+
+<a class="fab" href="#sec-index" aria-label="맨 위로">↑</a>
+
+<div id="sheet">
+  <div class="sheet-in">
+    <h3>홈 화면에 추가하기</h3>
+    <p id="sheetDesc">이 브라우저는 자동 설치 창을 지원하지 않습니다. 아래 방법으로 추가하세요.</p>
+    <div class="inst">
+      <div class="inst-i"><b>갤럭시 · 안드로이드</b><span>크롬: 주소창 오른쪽 ⋮ → '앱 설치' / 삼성 인터넷: ≡ → '홈 화면에 추가'</span></div>
+      <div class="inst-i"><b>아이폰</b><span>사파리 하단 □↑ → '홈 화면에 추가'</span></div>
+    </div>
+    <button class="sheet-close" id="sheetClose" type="button">닫기</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var DATA = null;
+
+  // ---------- tiny helpers ----------
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function dirClass(v){ if(v>0) return "up"; if(v<0) return "down"; return "flat"; }
+  function fmtPct(v){ var n=Number(v); if(isNaN(n)) return ""; return (n>0?"+":"")+n.toFixed(2)+"%"; }
+
+  // ---------- load data ----------
+  function load(){
+    var url = "data.json?v=" + Date.now();
+    fetch(url, {cache:"no-store"}).then(function(r){
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      return r.json();
+    }).then(function(d){ DATA = d; render(); })
+    .catch(function(){
+      // offline / blocked: last cached copy, else message
+      fetch("data.json").then(function(r){ return r.json(); }).then(function(d){ DATA=d; render(); })
+      .catch(function(){
+        $("loadArea").innerHTML = '<div class="err">브리핑 데이터를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.</div>';
+      });
+    });
+  }
+
+  // ---------- render ----------
+  function render(){
+    var d = DATA, s = d.site || {};
+    $("loadArea").hidden = true;
+    $("app").hidden = false;
+
+    var wd = d.session.trade_weekday || "";
+    $("sessionBadge").textContent = "기준 " + (d.session.trade_date||"").replace(/-/g,".") + "(" + wd + ") 장 마감";
+    $("metaRow").innerHTML =
+      '<span class="chip">다음 거래일 ' + esc(d.session.next_session_label||"") + '</span>' +
+      '<span class="chip">자동 갱신</span>' +
+      '<span class="chip">가입·설치 없이 무료</span>';
+
+    // headline
+    $("headlineText").textContent = d.session.headline || "";
+    $("summaryText").textContent = d.session.summary || "";
+    $("causeText").textContent = d.session.cause || "";
+
+    // indices
+    $("indexSub").textContent = (d.session.trade_date||"") + " 정규장 종료 기준 · 매체 집계 잠정치";
+    $("indexGrid").innerHTML = (d.indices||[]).map(function(i){
+      return '<div class="idx">' +
+        '<div class="nm">' + esc(i.name) + '</div>' +
+        '<div class="vl">' + esc(i.value) + '</div>' +
+        '<div class="ch ' + esc(i.dir||dirClass(i.pct)) + '">' + esc(i.change) + ' (' + fmtPct(i.pct) + ')</div>' +
+        '<div class="oh">시 ' + esc(i.open) + ' · 고 ' + esc(i.high) + ' · 저 ' + esc(i.low) + '</div>' +
+        '<div class="tn">거래대금 ' + esc(i.turnover) + '</div>' +
+        (i.note ? '<div class="oh">' + esc(i.note) + '</div>' : '') +
+      '</div>';
+    }).join("");
+
+    // flows
+    $("flowGrid").innerHTML = (d.flows||[]).map(function(f){
+      return '<div class="flow"><h4>' + esc(f.market) + ' 투자자 순매수</h4>' +
+        (f.rows||[]).map(function(r){
+          var cls = r.dir === "buy" ? "buy" : "sell";
+          return '<div class="row"><span style="color:var(--muted)">' + esc(r.who) + '</span><span class="' + cls + '">' + esc(r.amount) + '</span></div>';
+        }).join("") + '</div>';
+    }).join("");
+
+    if(d.fx){
+      $("fxBox").innerHTML = '<h4>' + esc(d.fx.label) + '</h4><div class="row"><span style="color:var(--muted)">' + esc(d.fx.note||"") + '</span><span style="font-weight:800">' + esc(d.fx.value) + ' <span style="color:var(--muted);font-weight:600;font-size:11.5px">' + esc(d.fx.change) + '</span></span></div>';
+    } else { $("fxBox").style.display = "none"; }
+
+    // volume bars
+    var maxShare = Math.max.apply(null, (d.volume_share||[]).map(function(v){ return v.share||0; }).concat([1]));
+    $("volumeSub").textContent = d.volume_note || "";
+    $("bars").innerHTML = (d.volume_share||[]).map(function(v){
+      var w = Math.max(3, (v.share||0)/maxShare*100);
+      var cls = v.avg>0 ? "up" : (v.avg<0 ? "down" : "");
+      return '<div class="bar-row"><div class="bar-top"><div class="l"><b>' + esc(v.sector) + '</b><span>' + esc(v.count) + '종목 · ' + esc(v.amount) + '</span></div>' +
+        '<div class="r ' + cls + '">' + fmtPct(v.avg) + ' · ' + v.share + '%</div></div>' +
+        '<div class="bar"><i style="width:' + w.toFixed(1) + '%"></i></div></div>';
+    }).join("");
+
+    // themes
+    $("themes").innerHTML = (d.themes||[]).map(function(t){
+      return '<div class="theme"><div class="theme-h"><b>' + esc(t.name) + '</b><span class="pill ' + (t.dir==="up"?"up":"down") + '">평균 ' + esc(t.pct) + '</span></div>' +
+        '<p>' + esc(t.why) + '</p>' +
+        (t.stocks||[]).map(function(k){
+          var pc = String(k.pct||"");
+          var cls = pc.indexOf("-")===0 ? "down" : "up";
+          return '<div class="stk"><span class="cn">' + esc(k.name) + '<em>' + esc(k.code) + '</em></span>' +
+            '<span class="pv ' + cls + '">' + esc(pc) + '</span>' +
+            '<span class="vv">' + esc(k.value||"") + '</span></div>';
+        }).join("") +
+      '</div>';
+    }).join("");
+
+    // calendar
+    $("calSub").textContent = "시각은 한국시간(KST) · ★ 많을수록 시장 영향 큼";
+    var today = new Date(); var todayStr = today.getFullYear() + "-" + String(today.getMonth()+1).padStart(2,"0") + "-" + String(today.getDate()).padStart(2,"0");
+    $("calendar").innerHTML = (d.calendar||[]).map(function(day){
+      var parts = String(day.date||"").split("-");
+      var label = parts.length===3 ? (Number(parts[1]) + "/" + Number(parts[2])) : day.date;
+      var isToday = day.date === todayStr;
+      var items = (day.items||[]).map(function(it){
+        var st = "";
+        for(var i=1;i<=5;i++){ st += '<i style="opacity:' + (i<=it.star?1:.22) + '">★</i>'; }
+        return '<div class="cal-i"><div class="cal-t">' + esc(it.time) + '</div><div class="cal-b"><div class="tt">' +
+          '<span class="flag ' + esc(it.country) + '">' + esc(it.country) + '</span>' + esc(it.title) + '</div>' +
+          (it.note ? '<div class="nt">' + esc(it.note) + '</div>' : '') +
+          '</div><div class="stars">' + st + '</div></div>';
+      }).join("");
+      return '<div class="cal-day"><div class="cal-d"><span class="dd">' + esc(label) + '</span><span class="dow">(' + esc(day.dow) + ')</span>' +
+        (isToday ? '<span class="today">오늘</span>' : '') + '</div>' + items + '</div>';
+    }).join("");
+    $("calNote").textContent = d.calendar_note || "";
+
+    // watch
+    $("watch").innerHTML = (d.watch||[]).map(function(w){
+      return '<div class="w-i"><b>' + esc(w.title) + '</b><span>' + esc(w.detail) + '</span></div>';
+    }).join("");
+
+    // checklist
+    setupChecklist(d.checklist || {day:[],swing:[]});
+
+    // sources + disclaimer
+    $("srcList").innerHTML = (d.news||[]).map(function(n){
+      return '<li>· <a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a> <span style="color:var(--dim)">— ' + esc(n.source) + ' ' + esc(n.date||"") + '</span></li>';
+    }).join("");
+    $("disclaimer").textContent = d.disclaimer || "";
+    $("updatedFoot").textContent = formatStamp(s.updated_at);
+
+    // ads
+    var client = s.adsense_client || "";
+    if(client && s.ad_slot){
+      var box = $("adTop");
+      box.hidden = false;
+      var ins = box.querySelector("ins.adsbygoogle");
+      ins.setAttribute("data-ad-client", client);
+      ins.setAttribute("data-ad-slot", s.ad_slot);
+      try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){}
+    }
+    if(s.tools_url) $("toolsBanner").href = s.tools_url;
+    if(s.ebook_url) $("ebookBanner").href = s.ebook_url;
+  }
+
+  function formatStamp(iso){
+    if(!iso) return "";
+    try{
+      var t = new Date(iso);
+      return (t.getMonth()+1) + "/" + t.getDate() + " " + String(t.getHours()).padStart(2,"0") + ":" + String(t.getMinutes()).padStart(2,"0");
+    }catch(e){ return ""; }
+  }
+
+  // ---------- checklist ----------
+  var KEY = "kstock.brief.chk.v1";
+  var tab = "day";
+  function store(){
+    try{ return JSON.parse(localStorage.getItem(KEY) || "{}"); }catch(e){ return {}; }
+  }
+  function save(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  function setupChecklist(cl){
+    var state = store();
+    function paint(){
+      var list = cl[tab] || [];
+      var todayKey = new Date().toISOString().slice(0,10);
+      state[tab] = state[tab] || {};
+      $("chkList").innerHTML = list.map(function(txt,i){
+        var done = !!(state[tab][todayKey] && state[tab][todayKey][i]);
+        return '<label class="chk"><input type="checkbox" data-i="' + i + '"' + (done?" checked":"") + '><span>' + esc(txt) + '</span></label>';
+      }).join("");
+      var doneN = list.filter(function(_,i){ return state[tab][todayKey] && state[tab][todayKey][i]; }).length;
+      $("chkCnt").textContent = doneN + " / " + list.length + " 완료" + (doneN===list.length && list.length ? " · 오늘 준비 끝 🔥" : "");
+      Array.prototype.forEach.call($("chkList").querySelectorAll("input"), function(inp){
+        inp.addEventListener("change", function(){
+          var i = inp.getAttribute("data-i");
+          state[tab] = state[tab] || {};
+          state[tab][todayKey] = state[tab][todayKey] || {};
+          state[tab][todayKey][i] = inp.checked;
+          save(state); paint();
+        });
+      });
+    }
+    $("tabDay").onclick = function(){ tab="day"; $("tabDay").classList.add("on"); $("tabSwing").classList.remove("on"); paint(); };
+    $("tabSwing").onclick = function(){ tab="swing"; $("tabSwing").classList.add("on"); $("tabDay").classList.remove("on"); paint(); };
+    $("chkReset").onclick = function(){
+      var todayKey = new Date().toISOString().slice(0,10);
+      state[tab] = state[tab] || {}; state[tab][todayKey] = {};
+      save(state); paint();
+    };
+    paint();
+  }
+
+  // ---------- PWA install ----------
+  var deferred = null;
+  var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+                     (window.navigator.standalone === true);
+
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferred = e;
+    $("installTop").hidden = false;
+  });
+  window.addEventListener("appinstalled", function(){
+    deferred = null;
+    $("installTop").hidden = true;
+    $("installBig").textContent = "✓ 설치 완료";
+  });
+
+  function doInstall(){
+    if(!deferred){ $("sheet").classList.add("on"); return; }
+    deferred.prompt();
+    deferred.userChoice.then(function(res){
+      if(res && res.outcome === "accepted"){ $("installTop").hidden = true; $("installBig").textContent = "✓ 설치 완료"; }
+      deferred = null;
+    }).catch(function(){ $("sheet").classList.add("on"); });
+  }
+  $("installTop").onclick = doInstall;
+  $("installBig").onclick = doInstall;
+  $("sheetClose").onclick = function(){ $("sheet").classList.remove("on"); };
+  $("sheet").addEventListener("click", function(e){ if(e.target === $("sheet")) $("sheet").classList.remove("on"); });
+
+  // hide install UI when already installed as app
+  if(isStandalone){
+    $("installTop").hidden = true;
+    var big = $("installBig"); if(big){ big.textContent = "✓ 앱으로 실행 중"; big.disabled = true; big.style.opacity = ".7"; }
+  }
+
+  // ---------- service worker ----------
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js", {scope:"./"}).catch(function(){});
+    });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
