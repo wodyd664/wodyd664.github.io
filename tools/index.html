@@ -524,6 +524,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
       sizeNow: 'now',
       savedPct: '{pct}% smaller',
       imgBigger: 'slightly larger',
+      keptOrig: 'original kept — smaller',
       dl: 'Download',
       dlAll: 'Download all',
       imgDone: 'Done: {n} image(s), {saved} saved.',
@@ -650,6 +651,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
       sizeNow: '현재',
       savedPct: '{pct}% 감소',
       imgBigger: '약간 커짐',
+      keptOrig: '원본 유지 — 원본이 더 작음',
       dl: '저장',
       dlAll: '전부 저장',
       imgDone: '완료: 이미지 {n}개, {saved} 절약.',
@@ -1447,9 +1449,14 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
           var mime = desiredMime(f, mimeSel);
           try {
             var r = await compressOne(f, mime, quality, maxDim);
+            /* If the format is unchanged and the re-encode came out larger,
+               hand back the original file instead of a bigger one. */
+            var kept = r.mime === f.type && r.blob.size >= f.size;
             out.push({
-              name: f.name, orig: f.size, size: r.blob.size, blob: r.blob,
-              width: r.width, height: r.height, mime: r.mime
+              name: f.name, orig: f.size,
+              size: kept ? f.size : r.blob.size,
+              blob: kept ? f : r.blob,
+              width: r.width, height: r.height, mime: r.mime, kept: kept
             });
           } catch (e) {
             out.push({ name: f.name, orig: f.size, size: 0, error: e.message || t('badImg') });
@@ -1468,8 +1475,12 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
     } catch (e) { /* already shown */ }
   });
 
-  function renderImageResults(list) {
-    var host = $('#imgResults');
+  function outName(r) {
+    if (r.kept) return r.name;
+    return fileNameWithoutExt(r.name) + '-' + Math.round($('#imgQuality').value) + '.' + extFor(r.mime);
+  }
+
+  function renderImageResults(list) {    var host = $('#imgResults');
     host.innerHTML = '';
     list.forEach(function (r, idx) {
       var card = document.createElement('div');
@@ -1494,7 +1505,8 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
         var pct = r.orig ? Math.round((1 - r.size / r.orig) * 100) : 0;
         span.textContent = fmtBytes(r.orig) + ' → ' + fmtBytes(r.size) + ' · ' + r.width + '×' + r.height + ' · ';
         var em = document.createElement('em');
-        if (pct >= 0) { em.textContent = t('savedPct', { pct: pct }); }
+        if (r.kept) { em.textContent = t('keptOrig'); em.style.color = 'var(--muted)'; }
+        else if (pct >= 0) { em.textContent = t('savedPct', { pct: pct }); }
         else { em = document.createElement('em'); em.style.color = 'var(--muted)'; em.textContent = t('imgBigger'); }
         span.appendChild(em);
       }
@@ -1504,7 +1516,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
         var btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'btn sm ghost'; btn.textContent = t('dl');
         btn.onclick = function () {
-          saveBlob(r.blob, fileNameWithoutExt(r.name) + '-' + Math.round($('#imgQuality').value) + '.' + extFor(r.mime));
+          saveBlob(r.blob, outName(r));
         };
         card.appendChild(btn);
       }
@@ -1515,7 +1527,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
   $('#imgDownloadAll').addEventListener('click', async function () {
     var ok = imgResults.filter(function (r) { return !r.error; });
     for (var i = 0; i < ok.length; i++) {
-      saveBlob(ok[i].blob, fileNameWithoutExt(ok[i].name) + '-' + Math.round($('#imgQuality').value) + '.' + extFor(ok[i].mime));
+      saveBlob(ok[i].blob, outName(ok[i]));
       await sleep(320);
     }
   });
