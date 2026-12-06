@@ -63,6 +63,13 @@
   --serif:"Batang","Noto Serif KR","AppleMyungjo",serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:-10% -10% auto -10%;height:120vh;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(38% 30% at 22% 12%, rgba(219,200,166,.10), transparent 70%),
+    radial-gradient(34% 26% at 82% 26%, rgba(128,152,190,.10), transparent 72%),
+    radial-gradient(40% 30% at 50% 62%, rgba(120,170,150,.055), transparent 74%);
+  filter:blur(6px);opacity:.9}
+header.site,main,footer.site{position:relative;z-index:1}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{
   margin:0;color:var(--ink);font-size:15px;line-height:1.62;letter-spacing:-.012em;
@@ -73,6 +80,7 @@ body{
     radial-gradient(40% 30% at 0% 26%, rgba(120,140,160,.04), transparent 70%),
     var(--bg);
   background-attachment:fixed;
+  position:relative;
   min-height:100vh;
   padding-bottom:calc(40px + env(safe-area-inset-bottom));
   word-break:keep-all;overflow-wrap:break-word;
@@ -147,7 +155,7 @@ header.site{position:sticky;top:0;z-index:40;
 .wheel .band{position:absolute;left:2px;right:2px;top:50%;height:44px;transform:translateY(-50%);
   border-radius:10px;background:rgba(255,255,255,.05);border-top:1px solid rgba(255,255,255,.09);
   border-bottom:1px solid rgba(255,255,255,.09);pointer-events:none;z-index:0}
-.wheel .col{position:relative;height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;
+.wheel .col{position:relative;height:100%;overflow-y:scroll;overscroll-behavior:contain;scroll-snap-type:y mandatory;
   scrollbar-width:none;-ms-overflow-style:none;padding:80px 0;-webkit-overflow-scrolling:touch}
 .wheel .col::-webkit-scrollbar{display:none}
 .wheel .opt{display:flex;align-items:center;justify-content:center;width:100%;height:44px;
@@ -217,7 +225,7 @@ header.site{position:sticky;top:0;z-index:40;
 .pcol .ch{font-family:var(--serif);font-weight:600;line-height:1.24;letter-spacing:0}
 .pcol .ch.stem{font-size:clamp(24px,7.6vw,31px);margin-top:6px}
 .pcol .ch.branch{font-size:clamp(24px,7.6vw,31px);margin-top:1px}
-.pcol .hid{font-size:9px;color:var(--dim);margin-top:9px;letter-spacing:0;line-height:1.55;word-break:keep-all}
+.pcol .hid{font-size:8.5px;color:var(--dim);margin-top:10px;letter-spacing:0;line-height:1.6;word-break:keep-all}
 .pcol .hid b{color:var(--muted);font-weight:500}
 .pcol.is-day{background:rgba(219,200,166,.06)}
 .term-line{font-size:11.5px;color:var(--dim);margin-top:16px;line-height:1.7}
@@ -264,7 +272,8 @@ header.site{position:sticky;top:0;z-index:40;
 .mcell[data-s="5"] .g{color:var(--ok)}
 
 /* daewoon */
-.dw{display:flex;overflow-x:auto;scrollbar-width:none;margin-top:16px;border-top:1px solid var(--line)}
+.dw{display:flex;overflow-x:auto;scrollbar-width:none;margin-top:16px;border-top:1px solid var(--line);
+  -webkit-mask-image:linear-gradient(90deg,#000 82%,rgba(0,0,0,.15));mask-image:linear-gradient(90deg,#000 82%,rgba(0,0,0,.15))}
 .dw::-webkit-scrollbar{display:none}
 .dw .item{flex:0 0 auto;min-width:66px;text-align:center;padding:14px 8px 12px;border-bottom:1px solid var(--line);
   border-right:1px solid var(--line)}
@@ -272,6 +281,7 @@ header.site{position:sticky;top:0;z-index:40;
 .dw .item .age{font-size:9.5px;letter-spacing:.08em;color:var(--dim)}
 .dw .item .gz{font-family:var(--serif);font-size:16px;margin:5px 0 4px;color:var(--ink-2)}
 .dw .item .tg{font-size:9px;color:var(--dim)}
+.dw .item.now{background:linear-gradient(180deg,rgba(219,200,166,.10),transparent);box-shadow:inset 0 2px 0 var(--accent)}
 .dw .item.now .gz{color:var(--accent)}
 .dw .item.now .age{color:var(--muted)}
 .foot-note{font-size:11px;color:var(--dim);line-height:1.75;margin-top:14px}
@@ -301,7 +311,7 @@ header.site{position:sticky;top:0;z-index:40;
 /* ---------------- share ---------------- */
 .share{display:grid;grid-template-columns:repeat(3,1fr);margin-top:26px;border-top:1px solid var(--line);
   border-bottom:1px solid var(--line)}
-.share button{background:none;border:0;border-left:1px solid var(--line);color:var(--muted);font:inherit;
+.share button{background:none;border:0;border-left:1px solid var(--line);color:var(--ink-2);font:inherit;
   font-size:12px;padding:16px 4px;cursor:pointer;transition:color .18s}
 .share button:first-child{border-left:0}
 .share button:hover{color:var(--ink)}
@@ -1864,8 +1874,9 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
     var pt = c.prevTerm, nt = c.nextTerm;
     if (pt && nt) {
       var pw = S.kstFromJD(pt.jd), nw = S.kstFromJD(nt.jd);
-      $('termNote').innerHTML = '기준 절기 <b>' + pt.name + '</b> ' + pw.m + '.' + pw.d + ' ' + pad2(pw.h) + ':' + pad2(pw.mi) +
-        ' → 다음 <b>' + nt.name + '</b> ' + nw.m + '.' + nw.d + ' ' + pad2(nw.h) + ':' + pad2(nw.mi) + ' · 월주 ' + S.BRANCHES[c.month.branch] + '월';
+      $('termNote').innerHTML = '월주 <b>' + S.BRANCHES[c.month.branch] + '월</b> · ' +
+        '<b>' + pt.name + '</b> ' + pw.m + '.' + pw.d + ' ' + pad2(pw.h) + ':' + pad2(pw.mi) +
+        ' → <b>' + nt.name + '</b> ' + nw.m + '.' + nw.d + ' ' + pad2(nw.h) + ':' + pad2(nw.mi);
     }
 
     /* 오행 */
@@ -1895,7 +1906,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
     /* 2027 */
     var se = info.seun;
     $('seunTitle').textContent = C.TEN_MEAN[se.ten].n + '의 해 — ' + C.TEN_MEAN[se.ten].k;
-    $('seunSub').textContent = '2027년 2월 4일 10:46 입춘부터 2028년 입춘 전까지 · 띠 양(羊)';
+    $('seunSub').textContent = '2027년 2월 4일 10:46 입춘부터 · 띠 양(羊)';
     $('seunScore').textContent = ['', '조심', '주의', '무난', '좋음', '매우 좋음'][se.score];
     var cats = '';
     var short = { '총운': '총운', '재물': '재물', '일·직장': '일', '연애·관계': '연애', '건강': '건강' };
