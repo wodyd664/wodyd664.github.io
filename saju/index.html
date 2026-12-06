@@ -1847,7 +1847,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
 
     $('sumTag').textContent = '사주 원국 · ' + (inp.cal === 'l' ? '음력 입력' : '양력');
     $('sumTitle').textContent = solar.y + '년 ' + solar.m + '월 ' + solar.d + '일' + (inp.unknown ? '' : ' ' + pad2(inp.h) + ':' + pad2(inp.mi));
-    $('sumMeta').textContent = '음력 ' + (lunar ? lunar.y + '. ' + lunar.m + '. ' + lunar.d + (lunar.leap ? ' (윤달)' : '') : '—') +
+    $('sumMeta').textContent = '음력 ' + (lunar ? lunar.y + '.' + lunar.m + '.' + lunar.d + (lunar.leap ? ' (윤달)' : '') : '—') +
       ' · ' + (c.gender === 'm' ? '남자' : '여자') + ' · ' + (inp.unknown ? '시간 모름' : '시주 포함') +
       ' · ' + (c.jaRule === 'ya' ? '야자시' : '조자시');
 
