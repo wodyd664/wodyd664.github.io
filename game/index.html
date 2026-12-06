@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>이번 생은 상한가 × 대한민국 제패</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="1998년으로 회귀해 3만 원으로 시작하는 주식·정치 시뮬레이션 게임. 반도체·인터넷·바이오·2차전지·부동산으로 자산을 불리고, 그 돈으로 구청장·국회의원·대통령까지.">
+<meta name="keywords" content="주식게임, 정치게임, 회귀, 재벌, 대통령, 1998, 모바일게임, PWA">
+<meta name="theme-color" content="#080a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="상한가">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" href="icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="이번 생은 상한가 × 대한민국 제패">
+<meta property="og:description" content="1998년 3월, 열 살. 용돈 3만 원으로 시작해 반도체로 재벌이 되고, 그 돈으로 대한민국 대통령까지.">
+<meta property="og:locale" content="ko_KR">
+<style>
+:root{
+  --bg:#080a10; --bg2:#0d1120; --panel:#121728; --panel2:#171d31;
+  --gold:#f6c95c; --gold-dim:#c99f3f; --gold-soft:rgba(246,201,92,.12);
+  --ink:#eef2f8; --muted:#8b96ab; --line:rgba(246,201,92,.16);
+  --up:#ff5257; --down:#4d8dff; --ok:#3ddc97;
+  --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#05070c;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Segoe UI,Roboto,sans-serif;
+  font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(246,201,92,.10), transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, rgba(77,141,255,.08), transparent 60%),
+    #05070c;
+  min-height:100vh;
+}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font-family:inherit}
+.hide{display:none !important}
+
+#app{max-width:430px;margin:0 auto;min-height:100vh;position:relative;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#0a0e19 0%,#080b13 40%,#05070c 100%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.04), 0 0 80px rgba(0,0,0,.9)}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:30;padding:10px 14px 8px;
+  background:linear-gradient(180deg,rgba(8,10,16,.98),rgba(8,10,16,.82));
+  backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.05)}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.4px;font-size:16px}
+.brand .mark{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#f6c95c,#a8791f);color:#1a1205;font-size:12px;font-weight:900}
+.brand small{color:var(--gold);font-weight:700;font-size:11px;letter-spacing:0;opacity:.9}
+.timebar{display:flex;align-items:center;justify-content:space-between;margin-top:7px;font-size:12px;color:var(--muted)}
+.timebar b{color:var(--ink);font-weight:700}
+.timebar .era{color:var(--gold);font-weight:700}
+
+/* ---------- views ---------- */
+main{flex:1;padding:12px 13px 104px;overflow-x:hidden}
+.view{display:none;animation:fade .22s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- cards ---------- */
+.card{background:linear-gradient(160deg,var(--panel) 0%,var(--panel2) 100%);
+  border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:14px;margin-bottom:11px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card.gold{border-color:var(--line);background:linear-gradient(160deg,#1a1a11 0%,#141826 60%)}
+.card h3{margin:0 0 10px;font-size:13px;font-weight:800;letter-spacing:-.2px;color:var(--gold);
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h3 span.sub{color:var(--muted);font-weight:600;font-size:11px;letter-spacing:0}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row.tight{gap:6px}
+.muted{color:var(--muted)}
+.tiny{font-size:11px}
+.small{font-size:12px}
+.gold-text{color:var(--gold)}
+.up{color:var(--up)} .down{color:var(--down)}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+
+/* hero wealth */
+.hero{padding:16px 15px}
+.hero .label{font-size:11px;color:var(--muted);letter-spacing:.4px;font-weight:700}
+.hero .amount{font-size:31px;font-weight:900;letter-spacing:-1.2px;margin:2px 0 2px;line-height:1.15}
+.hero .amount .unit{font-size:15px;font-weight:700;color:var(--muted);margin-left:3px;letter-spacing:0}
+.hero .delta{font-size:12px;font-weight:700}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:13px;padding-top:12px;
+  border-top:1px dashed rgba(255,255,255,.08)}
+.hero-grid div{text-align:left}
+.hero-grid .k{font-size:10.5px;color:var(--muted);font-weight:700}
+.hero-grid .v{font-size:13.5px;font-weight:800;margin-top:2px}
+
+/* stats */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.stat{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:8px 6px;text-align:center}
+.stat .k{font-size:10px;color:var(--muted);font-weight:700}
+.stat .v{font-size:14px;font-weight:800;margin-top:1px}
+.stat .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:linear-gradient(90deg,#f6c95c,#ff8a3d);border-radius:3px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 14px;border-radius:12px;font-weight:800;font-size:14px;letter-spacing:-.2px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);transition:transform .08s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(160deg,#f8d47a,#d09b28);color:#191203;border-color:rgba(0,0,0,.2);
+  box-shadow:0 8px 22px rgba(246,201,92,.22)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--gold)}
+.btn.up-b{background:linear-gradient(160deg,#ff6b6f,#d62b31);color:#fff;border-color:rgba(0,0,0,.2)}
+.btn.down-b{background:linear-gradient(160deg,#6a9bff,#2b62d6);color:#fff;border-color:rgba(0,0,0,.2)}
+.btn.block{width:100%}
+.btn.sm{padding:8px 10px;font-size:12.5px;border-radius:10px}
+.btn.xs{padding:6px 9px;font-size:11.5px;border-radius:9px}
+.btn:disabled{opacity:.42;filter:grayscale(.4);cursor:not-allowed}
+.btn-line{display:flex;gap:8px}
+.btn-line .btn{flex:1}
+
+/* assets */
+.asset{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.asset:last-child{border-bottom:0;padding-bottom:2px}
+.asset .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);flex:0 0 auto}
+.asset .nm{flex:1;min-width:0}
+.asset .nm b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asset .nm span{font-size:10.5px;color:var(--muted)}
+.asset .px{text-align:right;min-width:86px}
+.asset .px b{display:block;font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.asset .px span{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.spark{width:52px;height:26px;flex:0 0 auto;opacity:.95}
+
+.chg{display:inline-block;padding:2px 6px;border-radius:6px;font-size:10.5px;font-weight:800}
+.chg.p{background:rgba(255,82,87,.14);color:var(--up)}
+.chg.n{background:rgba(77,141,255,.14);color:var(--down)}
+
+/* holdings */
+.hold{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.06);font-size:12.5px}
+.hold:last-child{border-bottom:0}
+.hold .l{display:flex;align-items:center;gap:7px;font-weight:700}
+.hold .r{text-align:right;font-variant-numeric:tabular-nums}
+.hold .r small{color:var(--muted);display:block;font-size:10.5px}
+
+/* tabs */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:40;
+  width:100%;max-width:430px;display:grid;grid-template-columns:repeat(4,1fr);
+  background:linear-gradient(180deg,rgba(10,13,22,.92),rgba(6,8,14,.99));
+  backdrop-filter:blur(14px);border-top:1px solid rgba(246,201,92,.14);
+  padding:7px 6px calc(7px + env(safe-area-inset-bottom))}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;border-radius:12px;
+  color:#6f7a8f;font-size:10.5px;font-weight:800;letter-spacing:-.2px;transition:color .15s,background .15s}
+.tabbar button .ti{font-size:19px;line-height:1;filter:grayscale(.65) opacity(.75)}
+.tabbar button.active{color:var(--gold);background:rgba(246,201,92,.09)}
+.tabbar button.active .ti{filter:none}
+
+/* timeline log */
+.log-item{display:flex;gap:9px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.06);font-size:12.5px}
+.log-item:last-child{border-bottom:0}
+.log-item .d{color:var(--gold);font-weight:800;font-size:11px;flex:0 0 62px;padding-top:1px}
+.log-item .m{flex:1;color:#cfd7e6}
+
+/* regions */
+.regions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.region{position:relative;border-radius:12px;padding:9px 8px;text-align:left;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.region b{display:block;font-size:12px;font-weight:800}
+.region span{font-size:10px;color:var(--muted)}
+.region .barc{height:4px;border-radius:4px;background:rgba(255,255,255,.09);margin-top:6px;overflow:hidden}
+.region .barc i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#f6c95c,#ff7a3d)}
+.region.hot{border-color:rgba(246,201,92,.55);box-shadow:0 0 0 1px rgba(246,201,92,.25) inset}
+.region.hot:after{content:"";position:absolute;top:7px;right:7px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+
+/* modal */
+.sheet-bg{position:fixed;inset:0;background:rgba(3,5,9,.72);backdrop-filter:blur(3px);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:430px;background:linear-gradient(180deg,#141a2b,#0c101b);border-radius:20px 20px 0 0;
+  border-top:1px solid rgba(246,201,92,.3);padding:16px 16px calc(20px + env(safe-area-inset-bottom));
+  max-height:92vh;overflow:auto;animation:up .24s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 4px;font-size:17px;font-weight:900;letter-spacing:-.5px}
+.sheet .close{position:absolute;right:14px;top:12px;font-size:20px;color:var(--muted);padding:6px}
+.sheet-head{position:relative;padding-right:30px;margin-bottom:12px}
+
+/* stepper */
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.07);font-size:18px;font-weight:800}
+.stepper input{flex:1;min-width:0;height:38px;text-align:center;font-size:15px;font-weight:800;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:11px;color:var(--ink);outline:none}
+
+/* chart */
+.chartwrap{margin:8px 0 6px;position:relative}
+#dtChart{width:100%;height:190px;display:block;border-radius:12px;background:radial-gradient(120% 100% at 50% 0%,rgba(246,201,92,.07),transparent 70%)}
+.dt-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px}
+.dt-price{font-size:26px;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.dt-timer{font-size:13px;font-weight:900;color:var(--gold);padding:4px 10px;border-radius:20px;background:rgba(246,201,92,.12)}
+.dt-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:9px 0}
+.dt-stats div{background:rgba(255,255,255,.04);border-radius:10px;padding:7px;text-align:center}
+.dt-stats .k{font-size:10px;color:var(--muted);font-weight:700}
+.dt-stats .v{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:1px}
+
+/* banner / misc */
+.install-banner{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;margin-bottom:11px;
+  background:linear-gradient(120deg,rgba(246,201,92,.13),rgba(246,201,92,.04));border:1px solid var(--line)}
+.install-banner .t{flex:1;font-size:11.5px;color:#e7dcc0;line-height:1.35}
+.install-banner .t b{color:var(--gold)}
+.ad-slot{display:grid;place-items:center;min-height:62px;border-radius:12px;margin-bottom:11px;
+  border:1px dashed rgba(255,255,255,.13);color:#4d576b;font-size:11px;letter-spacing:.5px;font-weight:700;text-align:center;padding:8px}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:80;max-width:400px;width:calc(100% - 40px);
+  background:rgba(20,24,38,.97);border:1px solid var(--line);color:var(--ink);border-radius:12px;
+  padding:10px 13px;font-size:12.5px;font-weight:700;box-shadow:var(--shadow);animation:fade .2s ease}
+.toast.bad{border-color:rgba(255,82,87,.5)}
+.toast.good{border-color:rgba(61,220,151,.5)}
+
+/* ending */
+.ending{padding:20px 16px;text-align:center}
+.ending .grade{font-size:56px;font-weight:900;letter-spacing:-3px;
+  background:linear-gradient(160deg,#fff2c4,#f6c95c 45%,#a8791f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ending .title{font-size:18px;font-weight:900;margin-top:2px}
+.ending .desc{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+
+/* rank list */
+.rank-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.07);font-size:12.5px}
+.rank-row .n{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:rgba(246,201,92,.14);color:var(--gold);font-weight:900;font-size:11px}
+.rank-row .g{font-weight:900;color:var(--gold);width:34px}
+.rank-row .w{flex:1;font-weight:700}
+.rank-row .d{color:var(--muted);font-size:10.5px}
+
+/* choice list */
+.choice{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:12px;margin-top:8px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:13px;font-weight:700}
+.choice:active{background:rgba(246,201,92,.13)}
+.choice small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:2px}
+
+/* election */
+.office-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+.office-row:last-child{border-bottom:0}
+.office-row .oi{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:rgba(246,201,92,.1)}
+.office-row .on{flex:1}
+.office-row .on b{display:block;font-size:13px;font-weight:800}
+.office-row .on small{color:var(--muted);font-size:10.5px}
+.tag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px;background:rgba(255,255,255,.08);color:#c8d2e4;margin-left:5px}
+.tag.on{background:rgba(61,220,151,.15);color:var(--ok)}
+.tag.off{background:rgba(255,255,255,.05);color:#74809a}
+
+/* progress */
+.prog{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f6c95c,#ff7a3d);transition:width .3s}
+.hr{height:1px;background:rgba(255,255,255,.07);margin:11px 0}
+.center{text-align:center}
+.mt{margin-top:10px}
+.flex1{flex:1}
+.nowrap{white-space:nowrap}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="mark">上</span>이번 생은 상한가 <small>× 대한민국 제패</small></div>
+    <div class="timebar">
+      <div><b id="tb-date">1998.03</b> <span class="era" id="tb-era">IMF</span></div>
+      <div>만 <b id="tb-age">10</b>세 · <span id="tb-office">무직</span></div>
+    </div>
+  </header>
+  <main id="view"></main>
+  <nav class="tabbar">
+    <button data-act="tab" data-arg="home"><span class="ti">🏠</span>인생</button>
+    <button data-act="tab" data-arg="invest"><span class="ti">📈</span>투자</button>
+    <button data-act="tab" data-arg="politics"><span class="ti">🏛️</span>정치</button>
+    <button data-act="tab" data-arg="rank"><span class="ti">🏆</span>기록</button>
+  </nav>
+  <div id="modal"></div>
+  <div id="toast"></div>
+</div>
+<script>
+/* =====================================================================
+   『이번 생은 상한가 × 대한민국 제패』 데이터
+   1998년 회귀 · 3만 원 → 2026년
+   ===================================================================== */
+var Y0 = 1998, M0 = 3;              /* 시작: 1998년 3월 */
+var END_Y = 2026;
+var END_T = (END_Y - Y0) * 12 + (12 - M0);   /* 345 */
+
+/* ---------------- 자산(종목) ---------------- */
+/* anchors: [연도, 지수(1998=100)] */
+var ASSETS = [
+  {
+    id: 'SEMI', name: '한빛반도체', theme: '반도체', ico: '💾', base: 3000, vol: 0.055, yield: 0.015,
+    hist: '1997년 IMF 직격탄을 맞고 바닥을 찍은 뒤, 2000년 닷컴 랠리와 2018·2021년 슈퍼사이클을 지나며 대한민국 수출의 심장이 된다.',
+    anchors: [[1998,100],[1999,230],[2000,300],[2001,150],[2002,220],[2003,260],[2004,330],[2005,380],
+      [2006,420],[2007,520],[2008,300],[2009,520],[2010,640],[2011,600],[2012,700],[2013,820],[2014,900],
+      [2015,880],[2016,1050],[2017,1600],[2018,1750],[2019,1350],[2020,1900],[2021,2600],[2022,1900],
+      [2023,2400],[2024,3300],[2025,3600],[2026,4300]]
+  },
+  {
+    id: 'NET', name: '코스모넷', theme: '인터넷', ico: '🌐', base: 5000, vol: 0.10, yield: 0.004,
+    hist: '1999년 PC통신을 밀어낸 포털. 2000년 닷컴버블에 24배 폭등했다가 2001년 -90%로 무너진다. 살아남으면 검색·커머스 제국.',
+    anchors: [[1998,100],[1999,600],[2000,2400],[2001,250],[2002,400],[2003,700],[2004,900],[2005,1200],
+      [2006,1500],[2007,1900],[2008,800],[2009,1100],[2010,1600],[2011,1900],[2012,2200],[2013,2600],
+      [2014,2800],[2015,3200],[2016,3500],[2017,4200],[2018,4600],[2019,4000],[2020,5800],[2021,6500],
+      [2022,3800],[2023,4200],[2024,5000],[2025,5600],[2026,6400]]
+  },
+  {
+    id: 'BIO', name: '제넥스바이오', theme: '바이오', ico: '🧬', base: 8000, vol: 0.09, yield: 0.0,
+    hist: '신약 하나로 3배, 임상 실패 하나로 반토막. 2018년 바이오 버블과 2020년 팬데믹 랠리를 두 번 맞는다.',
+    anchors: [[1998,100],[1999,180],[2000,420],[2001,200],[2003,260],[2005,340],[2007,420],[2009,560],
+      [2011,800],[2013,1100],[2015,1600],[2016,2400],[2017,3200],[2018,3600],[2019,2800],[2020,5200],
+      [2021,6200],[2022,4200],[2023,3200],[2024,3800],[2025,4600],[2026,5600]]
+  },
+  {
+    id: 'BAT', name: '코리아배터리', theme: '2차전지', ico: '🔋', base: 4000, vol: 0.08, yield: 0.0,
+    hist: '2000년대엔 아무도 주목하지 않던 축전지 회사. 2017년 전기차 시대가 열리며 2021년 44배까지 폭주하고, 그 뒤 조정을 겪는다.',
+    anchors: [[1998,100],[2002,140],[2005,200],[2008,230],[2010,340],[2012,420],[2015,600],[2016,800],
+      [2017,1300],[2018,1600],[2019,1400],[2020,2800],[2021,4400],[2022,3000],[2023,2600],[2024,2800],
+      [2025,3600],[2026,4600]]
+  },
+  {
+    id: 'RE', name: '강남 빌딩', theme: '부동산', ico: '🏢', base: 50000, vol: 0.018, yield: 0.022,
+    hist: '외환위기로 반값이 된 강남 땅. 이후 20년간 "버티는 자가 이긴다"를 증명한다. 등락은 작지만 배당이 꾸준하다.',
+    anchors: [[1998,100],[1999,105],[2000,112],[2001,125],[2002,150],[2003,170],[2004,185],[2005,205],
+      [2006,230],[2007,245],[2008,230],[2009,225],[2010,235],[2011,255],[2012,270],[2013,285],[2014,310],
+      [2015,340],[2016,375],[2017,410],[2018,440],[2019,450],[2020,520],[2021,610],[2022,600],[2023,520],
+      [2024,505],[2025,520],[2026,545]]
+  },
+  {
+    id: 'GOLD', name: '금괴 1kg', theme: '안전자산', ico: '🪙', base: 20000, vol: 0.035, yield: 0.0,
+    hist: '1998년 금 모으기 운동의 그 금. 위기가 올 때마다 빛을 발하는 안전자산.',
+    anchors: [[1998,100],[2000,95],[2003,130],[2005,150],[2007,180],[2008,230],[2009,270],[2011,340],
+      [2013,300],[2015,260],[2018,300],[2019,370],[2020,460],[2021,440],[2022,430],[2023,480],[2024,600],
+      [2025,680],[2026,760]]
+  }
+];
+var ASSET_MAP = {};
+for (var ai = 0; ai < ASSETS.length; ai++) ASSET_MAP[ASSETS[ai].id] = ASSETS[ai];
+
+/* ---------------- 지역 (전국 16개 권역) ---------------- */
+var REGIONS = [
+  { id:'seoul',   name:'서울',   weight:1.00, w:1.0 },
+  { id:'gyeonggi',name:'경기',   weight:0.95, w:0.95 },
+  { id:'busan',   name:'부산',   weight:0.62, w:0.62 },
+  { id:'incheon', name:'인천',   weight:0.55, w:0.55 },
+  { id:'daegu',   name:'대구',   weight:0.48, w:0.48 },
+  { id:'daejeon', name:'대전',   weight:0.38, w:0.38 },
+  { id:'gwangju', name:'광주',   weight:0.35, w:0.35 },
+  { id:'ulsan',   name:'울산',   weight:0.28, w:0.28 },
+  { id:'gyeongnam',name:'경남',  weight:0.55, w:0.55 },
+  { id:'gyeongbuk',name:'경북',  weight:0.48, w:0.48 },
+  { id:'jeonnam', name:'전남',   weight:0.36, w:0.36 },
+  { id:'jeonbuk', name:'전북',   weight:0.33, w:0.33 },
+  { id:'chungnam',name:'충남',   weight:0.38, w:0.38 },
+  { id:'chungbuk',name:'충북',   weight:0.30, w:0.30 },
+  { id:'gangwon', name:'강원',   weight:0.28, w:0.28 },
+  { id:'jeju',    name:'제주',   weight:0.15, w:0.15 }
+];
+var REGION_MAP = {};
+for (var ri = 0; ri < REGIONS.length; ri++) REGION_MAP[REGIONS[ri].id] = REGIONS[ri];
+
+/* 진영별 지역 성향 (0.75 ~ 1.25) */
+var TILT = {
+  prog:  { seoul:1.12, gwangju:1.25, jeonnam:1.22, jeonbuk:1.20, gyeonggi:1.10, incheon:1.06,
+           daegu:0.78, gyeongbuk:0.80, busan:0.88, ulsan:0.90, gyeongnam:0.90, gangwon:0.98,
+           daejeon:1.02, chungnam:0.99, chungbuk:1.00, jeju:1.04 },
+  mid:   { seoul:1.05, gyeonggi:1.04, incheon:1.02, daejeon:1.04, chungnam:1.03, chungbuk:1.03,
+           jeju:1.05, gangwon:1.02, busan:0.99, gwangju:1.00, jeonnam:1.00, jeonbuk:1.00,
+           daegu:0.98, gyeongbuk:0.98, ulsan:0.99, gyeongnam:0.99 },
+  cons:  { seoul:0.98, gyeonggi:0.98, incheon:0.97, daegu:1.24, gyeongbuk:1.24, busan:1.13,
+           ulsan:1.10, gyeongnam:1.12, gangwon:1.04, chungnam:1.02, daejeon:0.98,
+           gwangju:0.76, gyeonnam:0.76, jeonnam:0.76, jeonbuk:0.78, chungbuk:1.00, jeju:0.98 }
+};
+
+var IDEO = {
+  prog: { name:'진보', ico:'🟦', desc:'복지·노동·평등. 세금으로 나눈다.', taxBias:+6, supBias:1.0 },
+  mid:  { name:'중도', ico:'🟪', desc:'실용과 균형. 표를 넓게 모은다.',  taxBias:0,  supBias:1.12 },
+  cons: { name:'보수', ico:'🟥', desc:'감세·성장·시장. 자산가에 유리.', taxBias:-7, supBias:1.0 }
+};
+
+/* ---------------- 선거 직책 ---------------- */
+var OFFICES = [
+  { id:'basic', name:'구청장·시장', ico:'🏛', sup:22, cost:3000000, fame:0,  salary:3800000, term:48,
+    need:'지지도 22% · 만 25세', tier:1 },
+  { id:'metro', name:'광역단체장', ico:'🏙', sup:38, cost:60000000, fame:12, salary:9500000, term:48,
+    need:'지지도 38% · 인지도 12 · 기초단체장 경력', tier:2 },
+  { id:'assembly', name:'국회의원', ico:'🗳', sup:48, cost:180000000, fame:22, salary:14500000, term:48,
+    need:'지지도 48% · 인지도 22', tier:3 },
+  { id:'president', name:'대통령', ico:'🇰🇷', sup:55, cost:3000000000, fame:45, salary:21000000, term:60,
+    need:'지지도 55% · 전국 평균 40% · 국회의원/광역 경력', tier:4 }
+];
+var OFFICE_MAP = {};
+for (var oi = 0; oi < OFFICES.length; oi++) OFFICE_MAP[OFFICES[oi].id] = OFFICES[oi];
+
+/* ---------------- 공약 ---------------- */
+var PLEDGES = [
+  { id:'welfare', name:'복지 확대', ico:'🤝', tax:+9, approval:+8, market:-0.0025, corp:'세금 늘리고 복지 늘린다',
+    desc:'세율 +9%p · 지지도 상승 · 자산 수익률 소폭 감소' },
+  { id:'growth',  name:'감세·성장', ico:'📈', tax:-9, approval:-6, market:+0.0025, corp:'세금 줄이고 시장을 키운다',
+    desc:'세율 -9%p · 자산 수익률 소폭 상승 · 지지도 하락' },
+  { id:'balance', name:'균형 재정', ico:'⚖️', tax:0, approval:+2, market:0, corp:'지출을 줄이고 빚을 갚는다',
+    desc:'세율 유지 · 지지도 소폭 상승 · 안정적' }
+];
+
+/* ---------------- 역사 타임라인 (연도별 한 줄) ---------------- */
+var HISTORY = {
+  1998:'IMF 외환위기 · 금 모으기 운동 · 노사정 합의',
+  1999:'벤처 붐 · 코스닥 폭등 · Y2K 준비',
+  2000:'닷컴버블 정점 · 남북정상회담',
+  2001:'닷컴버블 붕괴 · 9·11 테러',
+  2002:'한일 월드컵 4강 신화 · 대선',
+  2003:'카드대란 · 노무현 정부 출범',
+  2004:'탄핵 정국 · 총선',
+  2005:'황우석 논란 · 부동산 급등',
+  2006:'지방선거 · 북핵 실험',
+  2007:'버블세븐 · 대선',
+  2008:'글로벌 금융위기 · 리먼 사태',
+  2009:'환율 1,500원 · 저금리 시대',
+  2010:'G20 서울 · 천안함',
+  2011:'가계부채 1,000조 · SNS 확산',
+  2012:'대선 · 강남 재건축',
+  2013:'박근혜 정부 · 창조경제',
+  2014:'세월호 · 지방선거',
+  2015:'메르스 · 저성장',
+  2016:'촛불집회 · 탄핵',
+  2017:'조기 대선 · 반도체 슈퍼사이클',
+  2018:'평창올림픽 · 바이오 버블',
+  2019:'일본 수출규제 · 반도체 조정',
+  2020:'코로나19 팬데믹 · 동학개미',
+  2021:'전세대란 · 2차전지 광풍',
+  2022:'금리 인상 · 대선',
+  2023:'부동산 침체 · 반도체 한파',
+  2024:'밸류업 · AI 붐',
+  2025:'K-컬처 · 수출 회복',
+  2026:'여의도, 새로운 판이 열린다'
+};
+
+/* ---------------- 인생 이벤트 ---------------- */
+/* when: 최소/최대 t, once: 1회성, weight */
+var EVENTS = [
+  { id:'pocket', once:1, minT:0, maxT:30, w:10, title:'용돈 3만 원',
+    body:'초등학교 5학년. 어머니가 형편이 어려운데도 3만 원을 쥐여주신다. "이번 생엔 다르게 살아야지."',
+    choices:[ {t:'저축한다 (현금 +3만)', fx:{cash:30000}, r:'저금통이 조금 무거워졌다.'},
+              {t:'주식을 산다 (반도체 10주)', fx:{buy:'SEMI', qty:10}, r:'아버지가 웃으셨다. "이 자식이 벌써."'} ] },
+  { id:'study', once:0, minT:6, maxT:120, w:12, title:'시험 기간',
+    body:'밤 10시. 학원 숙제와 게임 사이에서 갈등한다.',
+    choices:[ {t:'공부한다', fx:{iq:4, health:-2}, r:'성적이 올랐다. 인생의 기초 체력.'},
+              {t:'게임한다', fx:{fame:2, iq:-1, cash:-5000}, r:'랭커가 됐다. 별 도움은 안 되지만 즐겁다.'} ] },
+  { id:'pcbang', once:1, minT:14, maxT:40, w:8, title:'PC방 알바 제안',
+    body:'친구가 PC방 야간 알바를 하자고 한다. 한 달에 60만 원.',
+    choices:[ {t:'한다 (+60만, 체력 -4)', fx:{cash:600000, health:-4}, r:'밤새 손님이 끊이지 않았다.'},
+              {t:'공부에 집중', fx:{iq:6}, r:'성적이 더 올랐다.'},
+              {t:'거절하고 주식을 본다', fx:{fame:1}, r:'차트를 보는 눈이 조금 늘었다.'} ] },
+  { id:'venture', once:1, minT:36, maxT:96, w:7, title:'벤처 창업 제안',
+    body:'대학 선배가 "나는 벤처를 한다"며 동업을 제안한다. 500만 원이 필요하다.',
+    choices:[ {t:'투자한다 (-500만)', fx:{cash:-5000000, fame:6, iq:3}, r:'회사는 3년 만에 접었다. 하지만 사람은 남았다.'},
+              {t:'거절한다', fx:{}, r:'선배는 나중에 크게 성공했다는 소문이 들린다.'} ] },
+  { id:'lottery', once:0, minT:24, maxT:200, w:5, title:'로또 당첨?',
+    body:'복권방 앞을 지나다 1등 12억 얘기를 듣는다.',
+    choices:[ {t:'5천 원어치 산다', fx:{gamble:5000}, r:''},
+              {t:'지나친다', fx:{}, r:'오늘도 성실하게 산다.'} ] },
+  { id:'love', once:1, minT:48, maxT:120, w:7, title:'첫 연애',
+    body:'소개팅에서 마음에 드는 사람을 만났다. 주말마다 데이트는 돈이 든다.',
+    choices:[ {t:'정성껏 만난다 (-200만, 인맥 +6)', fx:{cash:-2000000, net:6}, r:'좋은 사람과 오래 만났다.'},
+              {t:'바쁘다며 미룬다', fx:{fame:-1}, r:'계속 혼자였다.'} ] },
+  { id:'crisis98', once:1, minT:2, maxT:24, w:6, title:'IMF, 아버지의 실직',
+    body:'1998년 겨울. 아버지가 회사에서 나오셨다. 집안에 긴장이 흐른다.',
+    choices:[ {t:'같이 힘을 보탠다 (체력 -3, 인맥 +5)', fx:{health:-3, net:5}, r:'가족이 단단해졌다.'},
+              {t:'책에만 집중한다 (학업 +5)', fx:{iq:5}, r:'공부로 도망쳤다. 후회는 남는다.'} ] },
+  { id:'dotcom', once:1, minT:18, maxT:36, w:9, title:'닷컴 열풍',
+    body:'2000년, 거리마다 "인터넷이 세상을 바꾼다"는 말뿐이다. 친구가 코스모넷을 산다며 자랑한다.',
+    choices:[ {t:'인터넷 주식에 몰빵', fx:{hint:'net'}, r:'차트가 매일 위로 뻗는다.'},
+              {t:'이성적으로 분산한다', fx:{iq:2}, r:'버블은 늘 조용히 시작된다.'} ] },
+  { id:'gfc', once:1, minT:118, maxT:132, w:10, title:'리먼 브라더스',
+    body:'2008년 9월. 뉴스마다 빨간 화면이다. 전 세계가 무너진다는 말이 돈다.',
+    choices:[ {t:'공포에 팔아버린다', fx:{panic:1}, r:'현금을 쥐었다. 다음 달을 보자.'},
+              {t:'오히려 담는다', fx:{hint:'buy'}, r:'피는 땅에 있다더니.'} ] },
+  { id:'covid', once:1, minT:246, maxT:270, w:10, title:'코로나19',
+    body:'2020년 3월. 바이러스가 세상을 멈췄다. 지수는 폭락하고 아무도 예측하지 못한다.',
+    choices:[ {t:'현금을 확보한다', fx:{panic:1}, r:'일단 살아남는 게 먼저다.'},
+              {t:'백신·바이오에 베팅', fx:{hint:'bio'}, r:'의료는 절대 수요가 있다.'} ] },
+  { id:'battery', once:1, minT:276, maxT:306, w:9, title:'2차전지 광풍',
+    body:'2021년. 전기차, 전기차, 전기차. 친척까지 배터리 주식을 묻는다.',
+    choices:[ {t:'여기 맞춰 산다', fx:{hint:'bat'}, r:'광풍은 광풍이었다.'},
+              {t:'고점은 판다', fx:{iq:2, fame:2}, r:'사람들은 나를 고수라 부른다.'} ] },
+  { id:'marry', once:1, minT:170, maxT:230, w:6, title:'결혼',
+    body:'오랜 사람과 결혼을 이야기한다. 집도, 예식도, 보금자리도 돈이다.',
+    choices:[ {t:'결혼한다 (-3,000만, 인맥 +12)', fx:{cash:-30000000, net:12, health:3}, r:'새로운 가족이 생겼다.'},
+              {t:'미룬다', fx:{net:-2}, r:'이번 생엔 일이 먼저라고 했다.'} ] },
+  { id:'health', once:0, minT:150, maxT:330, w:6, title:'건강검진',
+    body:'서른이 넘고 몸이 예전 같지 않다. 병원에서 경고가 나온다.',
+    choices:[ {t:'운동을 시작한다 (-200만, 체력 +8)', fx:{cash:-2000000, health:8}, r:'아침이 가벼워졌다.'},
+              {t:'무시한다 (체력 -6)', fx:{health:-6}, r:'몸은 후회한다.'} ] },
+  { id:'bribe', once:1, minT:96, maxT:340, w:5, onceIf:'politics', title:'지역 유지의 제안',
+    body:'어느 날 저녁 식사 자리. "형님, 이번 개발 사업만 도와주시면 5억은 문제없습니다."',
+    choices:[ {t:'받는다 (+5억, 부패 +2)', fx:{cash:500000000, corrupt:2, fame:-6}, r:'계좌가 가벼워졌다. 마음은 무거워졌다.'},
+              {t:'거절한다 (+인맥)', fx:{fame:4, net:3}, r:'"역시 그사람은 다르군."'} ] },
+  { id:'press', once:1, minT:120, maxT:344, w:5, onceIf:'office', title:'언론 인터뷰 요청',
+    body:'지역 언론이 단독 인터뷰를 요청했다.',
+    choices:[ {t:'받는다 (인지도 +6)', fx:{fame:6}, r:'얼굴이 나갔다.'},
+              {t:'거절한다', fx:{fame:-1}, r:'조용한 게 좋다.'} ] },
+  { id:'bet', once:0, minT:36, maxT:200, w:4, title:'친구의 투자 정보',
+    body:'"나만 알려주는 건데, 이거 이번 달에 두 배 간다."',
+    choices:[ {t:'뛰어든다 (-300만)', fx:{gamble:-3000000}, r:'결과는 반반이었다.'},
+              {t:'흘려듣는다', fx:{iq:1}, r:'정보보다 원칙.'} ] }
+];
+
+/* ---------------- 종결 등급 ---------------- */
+var GRADES = [
+  { g:'S+', min:1000000000000, office:4, label:'이번 생의 신화', desc:'반도체로 시작해 청와대까지. 교과서에 실릴 인물이다.' },
+  { g:'S',  min:1000000000000, office:0, label:'재벌 회장', desc:'1조 원의 자산을 세웠다. 이번 생은 확실히 성공했다.' },
+  { g:'S',  min:0, office:4, label:'대통령', desc:'대한민국의 최고 지도자. 권력과 자산을 모두 쥐었다.' },
+  { g:'A+', min:100000000000, office:3, label:'여의도 거물', desc:'국회와 자본을 동시에 쥔 실세.' },
+  { g:'A',  min:100000000000, office:0, label:'억만장자', desc:'1000억 원. 상위 0.01%의 삶.' },
+  { g:'A',  min:0, office:3, label:'국회의원', desc:'여의도에 이름을 올렸다.' },
+  { g:'B+', min:10000000000, office:2, label:'광역단체장', desc:'한 광역시를 움직이는 힘.' },
+  { g:'B',  min:10000000000, office:0, label:'중견 자산가', desc:'100억 원. 남부럽지 않다.' },
+  { g:'B',  min:0, office:2, label:'광역단체장', desc:'한 광역시를 움직이는 힘.' },
+  { g:'C+', min:1000000000, office:1, label:'동네 유지', desc:'구청장쯤은 해먹었다. 동네에서 인정받는 삶.' },
+  { g:'C',  min:1000000000, office:0, label:'열심히 산 사람', desc:'10억 원. 그래도 남들보다 부자다.' },
+  { g:'C',  min:0, office:1, label:'기초단체장', desc:'구청장. 작지만 진짜 권력이다.' },
+  { g:'D',  min:100000000, office:0, label:'아파트 한 채', desc:'1억 원. 대한민국 중간 정도.' },
+  { g:'E',  min:0, office:0, label:'평범한 삶', desc:'돈은 없지만 살아남았다. 이번 생도 그럭저럭.' }
+];
+
+/* ---------------- 단타 뉴스 (30초 미니게임) ---------------- */
+var TAPE_NEWS = [
+  { t:'외국인 순매수 유입', d:+1 }, { t:'기관 매도 물량', d:-1 },
+  { t:'실적 서프라이즈', d:+1 }, { t:'악재 루머 확산', d:-1 },
+  { t:'환율 급등', d:-1 }, { t:'수출 계약 체결', d:+1 },
+  { t:'경쟁사 신기술 발표', d:-1 }, { t:'정부 정책 지원 발표', d:+1 },
+  { t:'대량 매수 주문', d:+1 }, { t:'신용 경고', d:-1 }
+];
+
+/* =====================================================================
+   엔진 — 상태, 시세, 턴 진행, 선거, 엔딩
+   ===================================================================== */
+var SAVE_KEY = 'jaebul_save_v2';
+var RANK_KEY = 'jaebul_rank_v2';
+
+function hash(n) {
+  var x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* ---------- 날짜 ---------- */
+function tToDate(t) {
+  var m = (M0 - 1) + t;
+  return { y: Y0 + Math.floor(m / 12), mo: (m % 12 + 12) % 12 + 1 };
+}
+function dateStr(t) {
+  var d = tToDate(t);
+  return d.y + '.' + (d.mo < 10 ? '0' : '') + d.mo;
+}
+function anchorT(y) { return (y - Y0) * 12 + (1 - M0); }
+
+/* ---------- 시세 ---------- */
+function idxAt(a, t) {
+  var A = a.anchors, i, t0, t1, f;
+  if (t <= anchorT(A[0][0])) return A[0][1];
+  for (i = 0; i < A.length - 1; i++) {
+    t0 = anchorT(A[i][0]); t1 = anchorT(A[i + 1][0]);
+    if (t >= t0 && t <= t1) {
+      f = (t - t0) / (t1 - t0);
+      return Math.exp(Math.log(A[i][1]) * (1 - f) + Math.log(A[i + 1][1]) * f);
+    }
+  }
+  return A[A.length - 1][1];
+}
+function priceAt(id, t) {
+  var a = ASSET_MAP[id], i = ASSETS.indexOf(a);
+  if (!a) return 0;
+  var n = hash((t + 71) * 13.37 + i * 29.7);
+  var n2 = hash((t + 71) * 7.11 + i * 53.3);
+  var wob = (n - 0.5) * 2 * a.vol * 0.55 + (n2 - 0.5) * 2 * a.vol * 0.35;
+  var p = a.base * (idxAt(a, t) / 100) * (1 + wob);
+  if (p > 100000) return Math.round(p / 100) * 100;
+  if (p > 1000) return Math.round(p / 10) * 10;
+  return Math.max(10, Math.round(p / 1) * 10);
+}
+function pctChange(id, t) {
+  var p1 = priceAt(id, t - 1), p2 = priceAt(id, t);
+  if (p1 <= 0) return 0;
+  return (p2 / p1 - 1) * 100;
+}
+function series(id, t, n) {
+  var out = [], i;
+  for (i = n - 1; i >= 0; i--) out.push(priceAt(id, t - i));
+  return out;
+}
+
+/* ---------- 새 게임 ---------- */
+function newGame() {
+  var S = {
+    ver: 2, t: 0, cash: 30000, debt: 0,
+    hold: {}, avg: {}, realized: 0,
+    iq: 22, net: 12, fame: 2, health: 100,
+    ideo: null, homeRegion: 'gyeonggi',
+    support: {}, office: null, career: [], pledge: null,
+    approval: 50, taxRate: 20, corrupt: 0,
+    married: 0, children: 0,
+    log: [], seen: {}, evtCool: {},
+    yearStartNW: 30000, best: 30000, plays: 0,
+    dtLeft: 1, history: [], ended: null, govCount: 0,
+    lastYearGain: 0
+  };
+  var i;
+  for (i = 0; i < ASSETS.length; i++) { S.hold[ASSETS[i].id] = 0; S.avg[ASSETS[i].id] = 0; }
+  for (i = 0; i < REGIONS.length; i++) S.support[REGIONS[i].id] = 0;
+  S.log.push({ t: 0, m: '1998년 3월. 열 살, 용돈 3만 원을 손에 쥐었다. 이번 생은 다르게 살겠다.' });
+  S.history.push({ t: 0, nw: 30000 });
+  return S;
+}
+var S = null;
+
+/* ---------- 계산 ---------- */
+function holdingValue(id) { return S.hold[id] * priceAt(id, S.t); }
+function stockValue() {
+  var v = 0, i;
+  for (i = 0; i < ASSETS.length; i++) v += holdingValue(ASSETS[i].id);
+  return v;
+}
+function netWorth() { return S.cash + stockValue() - S.debt; }
+function totalShares() {
+  var n = 0, i;
+  for (i = 0; i < ASSETS.length; i++) n += S.hold[ASSETS[i].id];
+  return n;
+}
+function avgSupport() {
+  var s = 0, w = 0, i;
+  for (i = 0; i < REGIONS.length; i++) {
+    s += S.support[REGIONS[i].id] * REGIONS[i].weight;
+    w += REGIONS[i].weight;
+  }
+  return w ? s / w : 0;
+}
+function topRegion() {
+  var best = null, i;
+  for (i = 0; i < REGIONS.length; i++) {
+    var r = REGIONS[i];
+    if (best === null || S.support[r.id] > S.support[best.id]) best = r;
+  }
+  return best;
+}
+function age() { return 10 + Math.floor((S.t + 9) / 12); }
+
+function fmt(v) {
+  var n = Math.round(v), sign = n < 0 ? '-' : '';
+  n = Math.abs(n);
+  if (n >= 1000000000000) return sign + (n / 1000000000000).toFixed(2) + '조';
+  if (n >= 100000000) return sign + (n / 100000000).toFixed(n >= 1000000000 ? 1 : 2) + '억';
+  if (n >= 10000) return sign + Math.round(n / 10000).toLocaleString('ko-KR') + '만';
+  return sign + n.toLocaleString('ko-KR');
+}
+function won(v) { return fmt(v) + '원'; }
+
+/* ---------- 매매 ---------- */
+function buy(id, qty) {
+  var p = priceAt(id, S.t), cost = p * qty;
+  if (qty <= 0) return { ok: false, msg: '수량을 입력하세요.' };
+  if (cost > S.cash) return { ok: false, msg: '현금이 부족합니다. (' + won(cost) + ' 필요)' };
+  var old = S.hold[id], oldCost = S.avg[id] * old;
+  S.cash -= cost;
+  S.hold[id] = old + qty;
+  S.avg[id] = (oldCost + cost) / S.hold[id];
+  return { ok: true, msg: ASSET_MAP[id].name + ' ' + qty + '주 매수 완료' };
+}
+function sell(id, qty) {
+  var p = priceAt(id, S.t);
+  if (qty <= 0) return { ok: false, msg: '수량을 입력하세요.' };
+  if (S.hold[id] < qty) return { ok: false, msg: '보유 수량이 부족합니다.' };
+  var gain = (p - S.avg[id]) * qty;
+  S.cash += p * qty;
+  S.hold[id] -= qty;
+  S.realized += gain;
+  if (S.hold[id] === 0) S.avg[id] = 0;
+  return { ok: true, msg: ASSET_MAP[id].name + ' ' + qty + '주 매도 · ' + (gain >= 0 ? '+' : '') + fmt(gain) + '원' };
+}
+function maxBuyQty(id) { return Math.floor(S.cash / priceAt(id, S.t)); }
+
+/* ---------- 지지도 ---------- */
+function supCostPerPoint(regionId) {
+  var r = REGION_MAP[regionId];
+  var base = 120000 * (0.4 + r.weight);           /* 기본 단가 */
+  var era = 1 + S.t / 180;                        /* 시대별 물가 */
+  var cur = S.support[regionId];
+  return base * era * (1 + cur / 100 * 0.9);
+}
+function supportGain(regionId, money) {
+  var r = REGION_MAP[regionId], tilt = 1;
+  if (S.ideo) tilt = TILT[S.ideo][regionId] || 1;
+  var gain = money / supCostPerPoint(regionId) * tilt;
+  return gain;
+}
+function investSupport(regionId, money) {
+  if (money < 10000) return { ok: false, msg: '최소 1만 원부터 가능합니다.' };
+  if (money > S.cash) return { ok: false, msg: '현금이 부족합니다.' };
+  var gain = supportGain(regionId, money);
+  S.cash -= money;
+  S.support[regionId] = clamp(S.support[regionId] + gain, 0, 100);
+  return { ok: true, msg: REGION_MAP[regionId].name + ' 지지도 +' + gain.toFixed(1) + '%' };
+}
+
+/* ---------- 선거 ---------- */
+function electionReady(oid) {
+  var o = OFFICE_MAP[oid], r;
+  var res = { ok: false, why: [] };
+  if (age() < 25) res.why.push('만 25세 이상');
+  if (oid === 'basic') {
+    var best = topRegion();
+    res.region = best.id;
+    if (S.support[best.id] < o.sup) res.why.push('최고 지역 지지도 ' + o.sup + '%');
+  }
+  if (oid === 'metro') {
+    var b2 = topRegion(); res.region = b2.id;
+    if (S.support[b2.id] < o.sup) res.why.push('지지도 ' + o.sup + '%');
+    if (S.fame < o.fame) res.why.push('인지도 ' + o.fame);
+    if (!hasCareer('basic')) res.why.push('기초단체장 경력');
+  }
+  if (oid === 'assembly') {
+    var b3 = topRegion(); res.region = b3.id;
+    if (S.support[b3.id] < o.sup) res.why.push('지지도 ' + o.sup + '%');
+    if (S.fame < o.fame) res.why.push('인지도 ' + o.fame);
+  }
+  if (oid === 'president') {
+    if (avgSupport() < 40) res.why.push('전국 평균 지지도 40%');
+    if (S.fame < o.fame) res.why.push('인지도 ' + o.fame);
+    if (!hasCareer('assembly') && !hasCareer('metro')) res.why.push('국회의원/광역단체장 경력');
+    res.region = null;
+  }
+  if (S.cash < o.cost) res.why.push('선거비용 ' + fmt(o.cost) + '원');
+  res.ok = res.why.length === 0;
+  return res;
+}
+function hasCareer(id) {
+  var i;
+  for (i = 0; i < S.career.length; i++) if (S.career[i].id === id) return true;
+  return false;
+}
+function runElection(oid, regionId) {
+  var o = OFFICE_MAP[oid], r = electionReady(oid);
+  if (!r.ok) return { ok: false, msg: r.why[0] + ' 부족' };
+  var score, chance;
+  if (oid === 'president') {
+    var s = 0, w = 0, i;
+    for (i = 0; i < REGIONS.length; i++) {
+      var rg = REGIONS[i];
+      s += S.support[rg.id] * (TILT[S.ideo || 'mid'][rg.id] || 1) * rg.weight;
+      w += rg.weight;
+    }
+    score = (s / w) * 0.9 + S.fame * 0.55 + (S.approval - 50) * 0.55 - S.corrupt * 9 + rnd(-14, 14);
+  } else {
+    var rid = regionId || r.region;
+    score = S.support[rid] * (TILT[S.ideo || 'mid'][rid] || 1) * 0.92 + S.fame * 0.5 + (S.approval - 50) * 0.35 + rnd(-12, 12);
+  }
+  chance = clamp((score - 42) / 34, 0.05, 0.95);
+  S.cash -= o.cost;
+  if (Math.random() < chance) {
+    S.office = { id: oid, region: regionId || r.region, since: S.t, end: S.t + o.term };
+    S.career.push({ id: oid, name: o.name, region: regionId || r.region, year: tToDate(S.t).y });
+    S.fame += oid === 'president' ? 20 : (oid === 'assembly' ? 8 : 5);
+    S.approval = 52;
+    S.log.push({ t: S.t, m: '🎉 ' + o.name + ' 당선! 역사에 이름을 남겼다.' });
+    return { ok: true, win: true, msg: o.name + ' 당선!', office: S.office };
+  }
+  S.fame += 2;
+  S.support[regionId || r.region || 'seoul'] = Math.max(0, S.support[regionId || r.region || 'seoul'] - 4);
+  S.log.push({ t: S.t, m: o.name + ' 선거에서 낙선했다. (' + Math.round(chance * 100) + '% 승산이었는데...)' });
+  return { ok: true, win: false, msg: '낙선. 인지도는 +2 남았다.' };
+}
+function setPledge(pid) {
+  var p = null, i;
+  for (i = 0; i < PLEDGES.length; i++) if (PLEDGES[i].id === pid) p = PLEDGES[i];
+  if (!p) return;
+  S.pledge = p;
+  S.taxRate = clamp(S.taxRate + p.tax, 5, 45);
+  S.approval = clamp(S.approval + Math.round(p.approval / 2), 0, 100);
+  S.log.push({ t: S.t, m: '공약 발표: ' + p.name + ' — ' + p.corp });
+}
+function setIdeo(id) {
+  S.ideo = id;
+  S.log.push({ t: S.t, m: '정치 진영을 선택했다: ' + IDEO[id].name });
+}
+
+/* ---------- 이벤트 ---------- */
+function eventPool() {
+  var pool = [], i, e;
+  for (i = 0; i < EVENTS.length; i++) {
+    e = EVENTS[i];
+    if (e.minT > S.t || e.maxT < S.t) continue;
+    if (e.once && S.seen[e.id]) continue;
+    if (e.onceIf === 'politics' && !S.ideo) continue;
+    if (e.onceIf === 'office' && !S.office) continue;
+    if (S.evtCool[e.id] && S.evtCool[e.id] > S.t) continue;
+    pool.push(e);
+  }
+  return pool;
+}
+function rollEvent(force) {
+  if (!force && Math.random() > 0.26) return null;
+  var pool = eventPool();
+  if (!pool.length) return null;
+  var total = 0, i;
+  for (i = 0; i < pool.length; i++) total += pool[i].w;
+  var x = Math.random() * total, acc = 0;
+  for (i = 0; i < pool.length; i++) {
+    acc += pool[i].w;
+    if (x <= acc) return pool[i];
+  }
+  return pool[pool.length - 1];
+}
+function applyChoice(ev, idx) {
+  var c = ev.choices[idx];
+  var fx = c.fx || {}, k, msg = c.r || '';
+  for (k in fx) {
+    if (!fx.hasOwnProperty(k)) continue;
+    var v = fx[k];
+    if (k === 'cash') S.cash += v;
+    else if (k === 'iq') S.iq += v;
+    else if (k === 'net') S.net += v;
+    else if (k === 'fame') S.fame += v;
+    else if (k === 'health') S.health += v;
+    else if (k === 'corrupt') S.corrupt += v;
+    else if (k === 'buy') { var q = fx.qty || 10; var canBuy = Math.min(q, maxBuyQty(fx.buy)); if (canBuy > 0) buy(fx.buy, canBuy); }
+    else if (k === 'gamble') {
+      if (v < 0) { var lose = Math.min(-v, S.cash); if (lose > 0) { S.cash -= lose; msg = '정보는 틀렸다. ' + fmt(lose) + '원을 잃었다.'; } }
+      else if (Math.random() < 0.28) { S.cash += 1200000000; msg = '1등 당첨! 12억 원이 들어왔다.'; S.log.push({ t: S.t, m: '🎰 로또 1등 당첨! 12억 원.' }); }
+      else { msg = '꽝. 5천 원이 사라졌다.'; }
+    }
+    else if (k === 'panic') { msg = '시장 공포에 휩쓸렸다. 다음 달 차트를 지켜보자.'; }
+    else if (k === 'hint') {
+      if (v === 'net') { var q2 = Math.min(maxBuyQty('NET'), Math.floor(S.cash * 0.7 / priceAt('NET', S.t))); if (q2 > 0) { buy('NET', q2); msg = '코스모넷 ' + q2 + '주를 담았다.'; } }
+      if (v === 'buy') { var tgt = pick(['SEMI', 'RE']); var q3 = Math.min(maxBuyQty(tgt), Math.floor(S.cash * 0.6 / priceAt(tgt, S.t))); if (q3 > 0) { buy(tgt, q3); msg = ASSET_MAP[tgt].name + ' ' + q3 + '주를 담았다.'; } }
+      if (v === 'bio') { var q4 = Math.min(maxBuyQty('BIO'), Math.floor(S.cash * 0.5 / priceAt('BIO', S.t))); if (q4 > 0) { buy('BIO', q4); msg = '제넥스바이오 ' + q4 + '주를 담았다.'; } }
+      if (v === 'bat') { var q5 = Math.min(maxBuyQty('BAT'), Math.floor(S.cash * 0.5 / priceAt('BAT', S.t))); if (q5 > 0) { buy('BAT', q5); msg = '코리아배터리 ' + q5 + '주를 담았다.'; } }
+    }
+  }
+  if (ev.once) S.seen[ev.id] = 1;
+  S.evtCool[ev.id] = S.t + 6;
+  if (msg) S.log.push({ t: S.t, m: msg });
+  return msg;
+}
+
+/* ---------- 한 달 진행 ---------- */
+function advanceMonth() {
+  S.t += 1;
+  var d = tToDate(S.t), a = age();
+  S.dtLeft = 1;
+
+  /* 소득 */
+  var income = 0;
+  if (S.office) {
+    income += OFFICE_MAP[S.office.id].salary;
+    if (S.office.id === 'president') S.approval = clamp(S.approval + rnd(-1.2, 1.2), 0, 100);
+  } else if (a < 20) income += 30000;
+  else if (a < 25) income += 700000;
+  else income += 2600000 + Math.min(S.iq, 40) * 60000;
+
+  /* 생활비 */
+  var cost = 0;
+  if (a >= 20) cost += a < 30 ? 620000 : 1350000;
+  if (S.married) cost += 550000;
+  if (S.children > 0) cost += 420000 * S.children;
+  S.cash += income - cost;
+
+  /* 자산가면 이자수익(연 2.4% / 월) */
+  if (S.cash > 50000000) S.cash += S.cash * 0.002;
+
+  /* 공약 시장효과 */
+  if (S.pledge) S.cash += stockValue() * S.pledge.market;
+
+  /* 지지도 자연 감소 */
+  var i;
+  for (i = 0; i < REGIONS.length; i++) {
+    var rid = REGIONS[i].id;
+    if (S.support[rid] > 0) S.support[rid] = Math.max(0, S.support[rid] * (S.office && S.office.region === rid ? 0.998 : 0.988));
+  }
+  /* 임기 내 지지도 상승 */
+  if (S.office) {
+    var hr = S.office.region;
+    if (hr) S.support[hr] = clamp(S.support[hr] + 0.55 + (S.approval - 50) / 120, 0, 100);
+    S.approval = clamp(S.approval + (S.office.id === 'president' ? 0 : 0.25) - S.corrupt * 0.05, 0, 100);
+    if (S.t >= S.office.end) {
+      S.log.push({ t: S.t, m: OFFICE_MAP[S.office.id].name + ' 임기 종료. 다음 선거를 노린다.' });
+      S.office = null;
+      S.pledge = null;
+    }
+  }
+  if (a > 40) S.health = Math.max(0, S.health - 0.12);
+
+  /* 12월 결산: 배당 + 양도세 */
+  if (d.mo === 12) {
+    var div = 0;
+    for (i = 0; i < ASSETS.length; i++) div += holdingValue(ASSETS[i].id) * ASSETS[i].yield;
+    var nw = netWorth();
+    var gain = nw - S.yearStartNW;
+    var tax = 0;
+    if (gain > 0) tax = gain * (S.taxRate / 100) * 0.5;
+    S.cash += div - tax;
+    S.lastYearGain = gain;
+    S.yearStartNW = nw - tax + div;
+    S.log.push({ t: S.t, m: d.y + '년 결산 — 배당 ' + fmt(div) + '원, 세금 ' + fmt(tax) + '원 (세율 ' + S.taxRate + '%)' });
+  }
+
+  /* 최고 자산 갱신 */
+  var nw2 = netWorth();
+  if (nw2 > S.best) S.best = nw2;
+  if (S.t % 3 === 0) S.history.push({ t: S.t, nw: nw2 });
+  S.dtLeft = 1;
+
+  /* 엔딩 */
+  if (S.t >= END_T && !S.ended) endGame('2026년. 시간이 다 됐다.');
+  return nw2;
+}
+
+/* ---------- 단타 미니게임 결과 반영 ---------- */
+function dtSettle(profit) {
+  S.plays += 1;
+  if (profit > 0) S.fame += 0;
+}
+
+/* ---------- 엔딩 ---------- */
+function endGame(reason) {
+  var nw = netWorth(), g = null, i;
+  var officeTier = 0;
+  if (S.office) officeTier = OFFICE_MAP[S.office.id].tier;
+  else {
+    for (i = 0; i < S.career.length; i++) {
+      var t2 = OFFICE_MAP[S.career[i].id].tier;
+      if (t2 > officeTier) officeTier = t2;
+    }
+  }
+  for (i = 0; i < GRADES.length; i++) {
+    var cand = GRADES[i];
+    if (nw >= cand.min && (cand.office === 0 ? true : officeTier >= cand.office)) { g = cand; break; }
+  }
+  if (!g) g = GRADES[GRADES.length - 1];
+  S.ended = { grade: g.g, label: g.label, desc: g.desc, nw: nw, year: tToDate(S.t).y, reason: reason, tier: officeTier };
+  saveRank(S.ended);
+  save();
+}
+function saveRank(e) {
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem(RANK_KEY) || '[]'); } catch (err) { list = []; }
+  list.push({ g: e.grade, label: e.label, nw: e.nw, year: e.year, at: Date.now() });
+  list.sort(function (a, b) { return b.nw - a.nw; });
+  list = list.slice(0, 10);
+  try { localStorage.setItem(RANK_KEY, JSON.stringify(list)); } catch (err2) {}
+}
+function getRanks() {
+  try { return JSON.parse(localStorage.getItem(RANK_KEY) || '[]'); } catch (e) { return []; }
+}
+
+/* ---------- 저장/불러오기 ---------- */
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); return true; } catch (e) { return false; }
+}
+function load() {
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    var o = JSON.parse(raw);
+    if (!o || !o.ver) return null;
+    return o;
+  } catch (e) { return null; }
+}
+function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
+
+/* ---------- 요약 ---------- */
+function summary() {
+  return {
+    nw: netWorth(), cash: S.cash, stocks: stockValue(),
+    support: avgSupport(), top: topRegion()
+  };
+}
+
+/* =====================================================================
+   UI — 화면 렌더링, 시트(모달), 30초 단타 미니게임
+   ===================================================================== */
+var TAB = 'home';
+var SHEET = null;          /* 현재 열린 시트 종류 */
+var DW = { id: null, side: 'buy', qty: 1 };
+var dtTimer = null, dtRaf = null;
+
+function $(s) { return document.querySelector(s); }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function moneyParts(v) {
+  var n = Math.abs(v), sign = v < 0 ? '-' : '';
+  if (n >= 1000000000000) return { n: sign + (n / 1000000000000).toFixed(2), u: '조' };
+  if (n >= 100000000) return { n: sign + (n / 100000000).toFixed(2), u: '억' };
+  if (n >= 10000) return { n: sign + Math.round(n / 10000).toLocaleString('ko-KR'), u: '만원' };
+  return { n: sign + Math.round(n).toLocaleString('ko-KR'), u: '원' };
+}
+function moneyHTML(v, cls) {
+  var p = moneyParts(v);
+  return '<span class="num ' + (cls || '') + '">' + p.n + '<span class="unit" style="font-size:.5em;color:#8b96ab;margin-left:2px">' + p.u + '</span></span>';
+}
+
+function toast(msg, kind) {
+  var t = $('#toast');
+  if (!t) return;
+  t.innerHTML = '<div class="toast ' + (kind || '') + '">' + esc(msg) + '</div>';
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function () { t.innerHTML = ''; }, 2600);
+}
+
+/* ---------- 상단 ---------- */
+function renderTop() {
+  var d = tToDate(S.t);
+  var era = (HISTORY[d.y] || '').split(' · ')[0];
+  $('#tb-date').textContent = dateStr(S.t);
+  $('#tb-era').textContent = era;
+  $('#tb-age').textContent = age();
+  var off = S.office ? OFFICE_MAP[S.office.id].name : (S.career.length ? '전직 ' + S.career[S.career.length - 1].name : '무직');
+  $('#tb-office').textContent = off;
+}
+
+/* ---------- 홈 ---------- */
+function viewHome() {
+  var nw = netWorth(), p = moneyParts(nw);
+  var day = tToDate(S.t);
+  var inst = '';
+  try {
+    var dis = localStorage.getItem('jaebul_install_hide');
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if (!dis && !standalone) {
+      inst = '<div class="install-banner"><div style="font-size:20px">📲</div><div class="t">' +
+        '<b>홈 화면에 추가</b>하면 앱처럼 전체화면으로 즐길 수 있어요.<br>아이폰은 <b>공유 → 홈 화면에 추가</b>, 안드로이드는 <b>메뉴 → 앱 설치</b></div>' +
+        '<button class="btn xs ghost" data-act="hideinstall">닫기</button></div>';
+    }
+  } catch (e) {}
+
+  var logs = S.log.slice(-5).reverse().map(function (l) {
+    return '<div class="log-item"><div class="d">' + dateStr(l.t) + '</div><div class="m">' + esc(l.m) + '</div></div>';
+  }).join('');
+
+  var officeLine = S.office
+    ? '<div class="tag on">' + OFFICE_MAP[S.office.id].name + ' 재임 중 · ' + (S.office.end - S.t) + '개월 남음</div>'
+    : '';
+
+  return '<div class="view active">' +
+    inst +
+    '<div class="card gold hero">' +
+      '<div class="label">총자산</div>' +
+      '<div class="amount num">' + p.n + '<span class="unit">' + p.u + '</span></div>' +
+      '<div class="delta ' + (nw >= S.yearStartNW ? 'up' : 'down') + '">' +
+        (nw >= S.yearStartNW ? '▲ ' : '▼ ') + fmt(Math.abs(nw - S.yearStartNW)) + '원 올해 변동</div>' +
+      '<div class="hero-grid">' +
+        '<div><div class="k">현금</div><div class="v num">' + fmt(S.cash) + '원</div></div>' +
+        '<div><div class="k">주식 평가</div><div class="v num">' + fmt(stockValue()) + '원</div></div>' +
+        '<div><div class="k">평균 지지도</div><div class="v num">' + avgSupport().toFixed(1) + '%</div></div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>' + day.y + '년 ' + day.mo + '월 · ' + age() + '세 <span class="sub">' + officeLine + '</span></h3>' +
+      '<div class="stat-grid">' +
+        statBox('학업', S.iq, 100) + statBox('인맥', S.net, 100) +
+        statBox('인지도', S.fame, 100) + statBox('체력', S.health, 100) +
+      '</div>' +
+      '<div class="hr"></div>' +
+      '<div class="btn-line">' +
+        '<button class="btn primary" data-act="next">다음 달 ▶</button>' +
+        '<button class="btn ghost" data-act="year">1년 진행 ⏩</button>' +
+      '</div>' +
+      '<div class="btn-line mt">' +
+        '<button class="btn" data-act="dt">⚡ 30초 단타</button>' +
+        '<button class="btn" data-act="retire">🏁 인생 정리</button>' +
+      '</div>' +
+      '<div class="prog"><i style="width:' + (S.t / END_T * 100).toFixed(1) + '%"></i></div>' +
+      '<div class="row tiny muted" style="margin-top:5px"><span>1998</span><span>' + Math.round(S.t / END_T * 100) + '% · 2026까지</span></div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>' + day.y + '년, 세상은 <span class="sub">' + esc(HISTORY[day.y] || '조용한 해') + '</span></h3>' +
+      '<div class="small muted">' + esc(ASSETS[0].theme) + ' 지수는 올해 ' +
+        (pctChange('SEMI', S.t) >= 0 ? '상승' : '하락') + ' 흐름. 당신의 선택이 자산을 바꾼다.</div>' +
+    '</div>' +
+
+    '<div class="ad-slot">AD · 광고 영역 (수익화 슬롯)</div>' +
+
+    '<div class="card">' +
+      '<h3>최근 기록 <span class="sub">' + S.log.length + '건</span></h3>' +
+      (logs || '<div class="small muted">아직 기록이 없습니다.</div>') +
+    '</div>' +
+  '</div>';
+}
+function statBox(k, v, max) {
+  var pct = clamp(v / max * 100, 0, 100);
+  return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + Math.round(v) + '</div>' +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+}
+
+/* ---------- 투자 ---------- */
+function spark(id) {
+  var data = series(id, S.t, 18), min = Math.min.apply(null, data), max = Math.max.apply(null, data);
+  var w = 52, h = 26, i, pts = [];
+  for (i = 0; i < data.length; i++) {
+    var x = (i / (data.length - 1)) * w;
+    var y = max === min ? h / 2 : h - ((data[i] - min) / (max - min)) * (h - 4) - 2;
+    pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+  }
+  var up = data[data.length - 1] >= data[0];
+  return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' +
+    '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + (up ? '#ff5257' : '#4d8dff') + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '</svg>';
+}
+function viewInvest() {
+  var total = stockValue(), cost = 0, i;
+  for (i = 0; i < ASSETS.length; i++) cost += S.avg[ASSETS[i].id] * S.hold[ASSETS[i].id];
+  var pnl = total - cost, pnlPct = cost > 0 ? pnl / cost * 100 : 0;
+
+  var rows = ASSETS.map(function (a) {
+    var pc = pctChange(a.id, S.t), hold = S.hold[a.id];
+    return '<div class="asset" data-act="trade" data-arg="' + a.id + '">' +
+      '<div class="ico">' + a.ico + '</div>' +
+      '<div class="nm"><b>' + a.name + '</b><span>' + a.theme + (hold > 0 ? ' · 보유 ' + hold + '주' : '') + '</span></div>' +
+      spark(a.id) +
+      '<div class="px"><b>' + priceAt(a.id, S.t).toLocaleString('ko-KR') + '</b>' +
+      '<span class="' + (pc >= 0 ? 'up' : 'down') + '">' + (pc >= 0 ? '+' : '') + pc.toFixed(1) + '%</span></div>' +
+    '</div>';
+  }).join('');
+
+  var holds = '';
+  for (i = 0; i < ASSETS.length; i++) {
+    var a2 = ASSETS[i];
+    if (S.hold[a2.id] > 0) {
+      var val = holdingValue(a2.id), c2 = S.avg[a2.id] * S.hold[a2.id], g2 = val - c2;
+      holds += '<div class="hold"><div class="l">' + a2.ico + ' ' + a2.name + '</div>' +
+        '<div class="r">' + fmt(val) + '원<small class="' + (g2 >= 0 ? 'up' : 'down') + '">' +
+        (g2 >= 0 ? '+' : '') + fmt(g2) + '원 (' + (c2 > 0 ? (g2 / c2 * 100).toFixed(1) : '0') + '%)</small></div></div>';
+    }
+  }
+  if (!holds) holds = '<div class="small muted">보유 종목이 없습니다. 아래 종목을 눌러 매수하세요.</div>';
+
+  return '<div class="view active">' +
+    '<div class="card gold">' +
+      '<h3>내 포트폴리오</h3>' +
+      '<div class="row"><div><div class="tiny muted">주식 평가금액</div><div class="num" style="font-size:22px;font-weight:900">' + fmt(total) + '원</div></div>' +
+      '<div class="center"><div class="tiny muted">평가손익</div><div class="num ' + (pnl >= 0 ? 'up' : 'down') + '" style="font-weight:900;font-size:15px">' +
+      (pnl >= 0 ? '+' : '') + fmt(pnl) + '원<br><span class="tiny">' + (pnl >= 0 ? '+' : '') + pnlPct.toFixed(1) + '%</span></div></div></div>' +
+      '<div class="hr"></div>' +
+      '<div class="row tiny muted"><span>현금 ' + fmt(S.cash) + '원</span><span>실현손익 ' + (S.realized >= 0 ? '+' : '') + fmt(S.realized) + '원</span></div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>⚡ 30초 단타 <span class="sub">' + (S.dtLeft > 0 ? '이번 달 1회 가능' : '이번 달 완료') + '</span></h3>' +
+      '<div class="small muted">실시간 캔들 차트에서 30초간 매수·매도. 종잣돈을 굴리는 가장 빠른 길.</div>' +
+      '<button class="btn primary block mt" data-act="dt" ' + (S.dtLeft > 0 ? '' : 'disabled') + '>단타 시작하기</button>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>종목 시세 <span class="sub">1998~2026 실존 테마</span></h3>' + rows +
+    '</div>' +
+
+    '<div class="card"><h3>보유 종목</h3>' + holds + '</div>' +
+    '<div class="ad-slot">AD · 광고 영역</div>' +
+  '</div>';
+}
+
+/* ---------- 정치 ---------- */
+function viewPolitics() {
+  if (!S.ideo) {
+    var b = '';
+    ['prog', 'mid', 'cons'].forEach(function (k) {
+      b += '<button class="choice" data-act="ideo" data-arg="' + k + '">' + IDEO[k].ico + ' <b>' + IDEO[k].name + '</b> 진영' +
+        '<small>' + IDEO[k].desc + ' · 지역 성향에 따라 지지도 획득이 달라집니다</small></button>';
+    });
+    return '<div class="view active">' +
+      '<div class="card gold"><h3>정치 입문</h3>' +
+      '<div class="small muted">돈만으로는 권력이 되지 않는다. 진영을 정하고, 지역을 사고, 선거에 나서라. 진보·중도·보수에 따라 지역별 지지도 획득률이 달라진다.</div></div>' +
+      '<div class="card"><h3>진영 선택</h3>' + b + '</div></div>';
+  }
+  var cells = REGIONS.map(function (r) {
+    var s = S.support[r.id];
+    var hot = (S.office && S.office.region === r.id);
+    return '<button class="region ' + (hot ? 'hot' : '') + '" data-act="region" data-arg="' + r.id + '">' +
+      '<b>' + r.name + '</b><span>지지도 ' + s.toFixed(1) + '%</span>' +
+      '<div class="barc"><i style="width:' + Math.min(100, s) + '%"></i></div></button>';
+  }).join('');
+
+  var offices = OFFICES.map(function (o) {
+    var r = electionReady(o.id);
+    var tag = r.ok ? '<span class="tag on">출마 가능</span>' : '<span class="tag off">조건 미달</span>';
+    var detail = r.ok ? (o.cost ? '선거비용 ' + fmt(o.cost) + '원' : '') : esc(r.why.join(' · '));
+    return '<div class="office-row">' +
+      '<div class="oi">' + o.ico + '</div>' +
+      '<div class="on"><b>' + o.name + ' ' + tag + '</b><small>' + detail + '</small></div>' +
+      '<button class="btn xs ' + (r.ok ? 'primary' : '') + '" data-act="elect" data-arg="' + o.id + '" ' + (r.ok ? '' : 'disabled') + '>출마</button>' +
+    '</div>';
+  }).join('');
+
+  var cur = '';
+  if (S.office) {
+    var o2 = OFFICE_MAP[S.office.id];
+    var pl = S.pledge ? S.pledge.ico + ' ' + S.pledge.name : '공약 미정';
+    cur = '<div class="card gold"><h3>' + o2.ico + ' ' + o2.name + ' <span class="sub">' + (S.office.end - S.t) + '개월 남음</span></h3>' +
+      '<div class="row"><div><div class="tiny muted">국정 지지도</div><div style="font-size:24px;font-weight:900">' + Math.round(S.approval) + '%</div></div>' +
+      '<div class="right center"><div class="tiny muted">현재 세율</div><div style="font-size:24px;font-weight:900">' + S.taxRate + '%</div></div></div>' +
+      '<div class="prog"><i style="width:' + clamp(S.approval, 0, 100) + '%"></i></div>' +
+      '<div class="hr"></div>' +
+      '<div class="row"><div class="small">' + pl + '</div>' +
+      '<button class="btn xs ghost" data-act="pledge">공약 다시 정하기</button></div>' +
+      '<div class="btn-line mt">' +
+        '<button class="btn sm" data-act="tax" data-arg="-2">세율 -2%p</button>' +
+        '<button class="btn sm" data-act="tax" data-arg="2">세율 +2%p</button>' +
+      '</div>' +
+      '<div class="tiny muted mt">세율은 매년 12월 양도세로 보유 자산에 실제 적용됩니다.</div>' +
+    '</div>';
+  }
+
+  var career = S.career.length
+    ? S.career.map(function (c) { return '<span class="tag">' + c.year + ' ' + c.name + '</span>'; }).join(' ')
+    : '<span class="small muted">아직 경력이 없습니다.</span>';
+
+  return '<div class="view active">' +
+    cur +
+    '<div class="card">' +
+      '<h3>전국 지지도 <span class="sub">평균 ' + avgSupport().toFixed(1) + '%</span></h3>' +
+      '<div class="regions">' + cells + '</div>' +
+      '<div class="tiny muted mt">지역을 눌러 자금을 투입하면 지지도가 오른다. 시간이 지나면 조금씩 빠진다.</div>' +
+    '</div>' +
+    '<div class="card"><h3>선거 출마</h3>' + offices +
+      '<div class="tiny muted mt">대통령은 전국 평균 지지도 40%와 국회의원·광역단체장 경력이 필요합니다.</div>' +
+    '</div>' +
+    '<div class="card"><h3>정치 경력</h3>' + career + '</div>' +
+    '<div class="ad-slot">AD · 광고 영역</div>' +
+  '</div>';
+}
+
+/* ---------- 기록 ---------- */
+function viewRank() {
+  var ranks = getRanks();
+  var list = ranks.length ? ranks.map(function (r, i) {
+    var d2 = new Date(r.at);
+    return '<div class="rank-row"><div class="n">' + (i + 1) + '</div><div class="g">' + r.g + '</div>' +
+      '<div class="w">' + esc(r.label) + '<div class="d">' + r.year + '년 · ' + fmt(r.nw) + '원</div></div>' +
+      '<div class="d">' + (d2.getMonth() + 1) + '/' + d2.getDate() + '</div></div>';
+  }).join('') : '<div class="small muted">아직 기록이 없습니다. 인생을 정리하면 여기에 남습니다.</div>';
+
+  return '<div class="view active">' +
+    '<div class="card gold"><h3>명예의 전당 <span class="sub">기기 저장</span></h3>' + list + '</div>' +
+    '<div class="card"><h3>게임 정보</h3>' +
+      '<div class="small muted">1998년 3월, 열 살의 당신에게 주어진 3만 원.<br>반도체·인터넷·바이오·2차전지·부동산으로 자산을 불리고, 그 돈으로 지역을 사서 대통령까지.<br><br>' +
+      '· 매달 <b>다음 달</b>을 눌러 시간이 흐릅니다 (1998.03 ~ 2026.12)<br>' +
+      '· 단타는 한 달에 1회, 30초<br>· 진행 상황은 자동 저장됩니다</div>' +
+      '<div class="hr"></div>' +
+      '<div class="btn-line"><button class="btn sm" data-act="save">저장</button><button class="btn sm" data-act="load">불러오기</button></div>' +
+      '<button class="btn ghost block mt" data-act="newgame">새 게임 시작</button>' +
+    '</div>' +
+    '<div class="ad-slot">AD · 광고 영역</div>' +
+  '</div>';
+}
+
+/* ---------- 렌더 ---------- */
+function render() {
+  renderTop();
+  var v = TAB === 'home' ? viewHome() : TAB === 'invest' ? viewInvest() : TAB === 'politics' ? viewPolitics() : viewRank();
+  $('#view').innerHTML = v;
+  var tabs = document.querySelectorAll('.tabbar button');
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].className = tabs[i].getAttribute('data-arg') === TAB ? 'active' : '';
+  }
+  if (!SHEET) window.scrollTo(0, 0);
+}
+
+/* ---------- 시트 공통 ---------- */
+function openSheet(html, cls) {
+  SHEET = cls || 'x';
+  $('#modal').innerHTML = '<div class="sheet-bg" data-act="bgclose"><div class="sheet" onclick="event.stopPropagation()">' + html + '</div></div>';
+}
+function closeSheet() {
+  SHEET = null;
+  $('#modal').innerHTML = '';
+  stopDayTrade();
+  render();
+}
+
+/* ---------- 거래 시트 ---------- */
+function openTrade(id) {
+  var a = ASSET_MAP[id];
+  DW = { id: id, side: 'buy', qty: 1 };
+  var html = '<div class="sheet-head"><h2>' + a.ico + ' ' + a.name + '</h2>' +
+    '<div class="small muted">' + a.theme + ' · 현재가 <b class="gold-text">' + priceAt(id, S.t).toLocaleString('ko-KR') + '원</b> · 보유 ' + S.hold[id] + '주</div>' +
+    '<button class="close" data-act="close">✕</button></div>' +
+    '<div class="small muted" style="margin-bottom:10px">' + esc(a.hist) + '</div>' +
+    '<div class="btn-line">' +
+      '<button class="btn up-b" data-act="side" data-arg="buy" id="sdBuy">매수</button>' +
+      '<button class="btn" data-act="side" data-arg="sell" id="sdSell">매도</button>' +
+    '</div>' +
+    '<div class="stepper mt"><button data-act="qdelta" data-arg="-1">−</button>' +
+      '<input id="qty" type="number" inputmode="numeric" value="1" min="1">' +
+      '<button data-act="qdelta" data-arg="1">+</button></div>' +
+    '<div class="btn-line mt">' +
+      '<button class="btn xs" data-act="qfrac" data-arg="0.1">10%</button>' +
+      '<button class="btn xs" data-act="qfrac" data-arg="0.25">25%</button>' +
+      '<button class="btn xs" data-act="qfrac" data-arg="0.5">50%</button>' +
+      '<button class="btn xs" data-act="qfrac" data-arg="1">최대</button>' +
+    '</div>' +
+    '<div class="card" style="margin-top:12px;padding:11px"><div class="row small"><span class="muted">주문 금액</span><b id="ordAmt">-</b></div>' +
+      '<div class="row small mt"><span class="muted">주문 가능 현금</span><b>' + fmt(S.cash) + '원</b></div></div>' +
+    '<button class="btn primary block" data-act="dotrade" id="doTrade">매수 실행</button>';
+  openSheet(html, 'trade');
+  updTradeSheet();
+}
+function updTradeSheet() {
+  var p = priceAt(DW.id, S.t);
+  var inp = $('#qty');
+  if (inp) DW.qty = Math.max(1, Math.floor(Number(inp.value) || 1));
+  var amt = p * DW.qty;
+  var oa = $('#ordAmt');
+  if (oa) oa.textContent = amt.toLocaleString('ko-KR') + '원';
+  var b = $('#doTrade');
+  if (b) {
+    b.textContent = DW.side === 'buy' ? '매수 실행' : '매도 실행';
+    b.className = 'btn block ' + (DW.side === 'buy' ? 'up-b' : 'down-b');
+    b.disabled = DW.side === 'buy' ? amt > S.cash : DW.qty > S.hold[DW.id];
+  }
+  var bb = $('#sdBuy'), ss = $('#sdSell');
+  if (bb && ss) {
+    if (DW.side === 'buy') { bb.className = 'btn up-b'; ss.className = 'btn'; }
+    else { bb.className = 'btn'; ss.className = 'btn down-b'; }
+  }
+}
+
+/* ---------- 지역 시트 ---------- */
+function openRegion(rid) {
+  var r = REGION_MAP[rid], cur = S.support[rid];
+  var per = supCostPerPoint(rid);
+  var html = '<div class="sheet-head"><h2>' + r.name + '</h2>' +
+    '<div class="small muted">현재 지지도 <b class="gold-text">' + cur.toFixed(1) + '%</b> · 1%당 약 ' + fmt(per) + '원</div>' +
+    '<button class="close" data-act="close">✕</button></div>' +
+    '<div class="prog"><i style="width:' + Math.min(100, cur) + '%"></i></div>' +
+    '<div class="tiny muted mt">진영 성향 배율 ' + (S.ideo ? (TILT[S.ideo][rid] || 1).toFixed(2) : '1.00') + '배 · 지지도는 매달 조금씩 빠집니다.</div>' +
+    '<div class="btn-line mt">' +
+      '<button class="btn sm" data-act="sup" data-arg="' + (Math.min(S.cash, per * 5) | 0) + '">+5%</button>' +
+      '<button class="btn sm" data-act="sup" data-arg="' + (Math.min(S.cash, per * 15) | 0) + '">+15%</button>' +
+      '<button class="btn sm" data-act="sup" data-arg="' + (Math.floor(S.cash * 0.3)) + '">30% 자금</button>' +
+    '</div>' +
+    '<div class="btn-line mt"><button class="btn primary block" data-act="sup" data-arg="' + (Math.floor(S.cash)) + '">가진 현금 전부 투입 (' + fmt(S.cash) + '원)</button></div>' +
+    '<div class="tiny muted mt">투입 금액이 클수록 지지도가 오르지만, 지지도가 높을수록 1%당 비용이 비싸집니다.</div>';
+  openSheet(html, 'region');
+}
+
+/* ---------- 선거 확인 ---------- */
+function openElection(oid) {
+  var o = OFFICE_MAP[oid], r = electionReady(oid);
+  if (!r.ok) { toast(r.why[0] + ' 조건이 부족합니다.', 'bad'); return; }
+  var rid = r.region;
+  if (oid !== 'president' && S.support[curRegion] >= o.sup) rid = curRegion;
+  window._elec = { oid: oid, rid: rid };
+  var chance = '?';
+  if (oid === 'president') chance = Math.round(clamp((avgSupport() * 0.9 + S.fame * 0.55 + (S.approval - 50) * 0.55 - S.corrupt * 9 - 42) / 34, 0.05, 0.95) * 100);
+  else chance = Math.round(clamp((S.support[rid] * (TILT[S.ideo || 'mid'][rid] || 1) * 0.92 + S.fame * 0.5 + (S.approval - 50) * 0.35 - 42) / 34, 0.05, 0.95) * 100);
+
+  var html = '<div class="sheet-head"><h2>' + o.ico + ' ' + o.name + ' 선거</h2>' +
+    '<div class="small muted">' + (rid ? REGION_MAP[rid].name + ' 지역구' : '전국') + ' · 예상 승산 <b class="gold-text">' + chance + '%</b></div>' +
+    '<div class="tiny muted">지역 선택은 정치 탭에서 지지도가 높은 지역을 누른 뒤 출마하면 그 지역으로 나갑니다. (현재 ' + (REGION_MAP[curRegion] ? REGION_MAP[curRegion].name : '-') + ')</div>' +
+    '<button class="close" data-act="close">✕</button></div>' +
+    '<div class="card" style="padding:12px">' +
+      '<div class="row small"><span class="muted">선거비용</span><b>' + fmt(o.cost) + '원</b></div>' +
+      '<div class="row small mt"><span class="muted">지역 지지도</span><b>' + (rid ? S.support[rid].toFixed(1) : avgSupport().toFixed(1)) + '%</b></div>' +
+      '<div class="row small mt"><span class="muted">인지도</span><b>' + Math.round(S.fame) + '</b></div>' +
+      '<div class="row small mt"><span class="muted">국정 지지도</span><b>' + Math.round(S.approval) + '%</b></div>' +
+      (S.corrupt > 0 ? '<div class="row small mt"><span class="muted">부패 지수</span><b class="down">' + S.corrupt + '</b></div>' : '') +
+    '</div>' +
+    '<div class="tiny muted">선거비용은 결과와 무관하게 소모됩니다. 낙선해도 인지도는 남습니다.</div>' +
+    '<button class="btn primary block mt" data-act="doelect" data-arg="' + oid + '">선거운동 시작</button>';
+  openSheet(html, 'election');
+}
+
+/* ---------- 공약 ---------- */
+function openPledge() {
+  var b = PLEDGES.map(function (p) {
+    return '<button class="choice" data-act="dopledge" data-arg="' + p.id + '">' + p.ico + ' <b>' + p.name + '</b>' +
+      '<small>' + p.desc + '</small></button>';
+  }).join('');
+  openSheet('<div class="sheet-head"><h2>공약 발표</h2><div class="small muted">세율과 예산, 그리고 당신의 자산이 함께 움직입니다.</div>' +
+    '<button class="close" data-act="close">✕</button></div>' + b, 'pledge');
+}
+
+/* ---------- 이벤트 ---------- */
+function openEvent(ev) {
+  var b = ev.choices.map(function (c, i) {
+    return '<button class="choice" data-act="cho" data-arg="' + i + '">' + esc(c.t) + '</button>';
+  }).join('');
+  openSheet('<div class="sheet-head"><h2>' + esc(ev.title) + '</h2>' +
+    '<div class="small muted">' + dateStr(S.t) + ' · ' + age() + '세</div>' +
+    '<button class="close" data-act="skip">✕</button></div>' +
+    '<div class="small" style="line-height:1.6;margin-bottom:4px">' + esc(ev.body) + '</div>' + b, 'event');
+  window._ev = ev;
+}
+
+/* ---------- 엔딩 ---------- */
+function openEnding() {
+  var e = S.ended;
+  if (!e) return;
+  var html = '<div class="ending"><div class="tiny muted">' + e.year + '년 · 최종 자산 ' + fmt(e.nw) + '원</div>' +
+    '<div class="grade">' + e.grade + '</div>' +
+    '<div class="title">' + esc(e.label) + '</div>' +
+    '<div class="desc">' + esc(e.desc) + '<br><br>' + esc(e.reason) + '</div>' +
+    '<div class="hr"></div>' +
+    '<div class="small muted">이번 생도, 당신의 선택이었다.</div>' +
+    '<button class="btn primary block mt" data-act="newgame">새 게임 시작</button>' +
+    '<button class="btn ghost block mt" data-act="close">기록 보기</button></div>';
+  openSheet(html, 'ending');
+}
+
+/* =====================================================================
+   30초 단타 미니게임
+   ===================================================================== */
+var DT = null;
+function openDayTrade() {
+  if (S.dtLeft <= 0) { toast('이번 달 단타는 이미 했습니다.', 'bad'); return; }
+  var startCash = S.cash;
+  if (startCash < 10000) { toast('현금이 1만 원 이상 필요합니다.', 'bad'); return; }
+  DT = {
+    price: 10000, start: startCash, pool: startCash, qty: 0, avg: 0,
+    ticks: [], candles: [], left: 30, running: true, startPrice: 10000,
+    fee: 0.0015, news: '', newsT: 0, best: startCash
+  };
+  var html = '<div class="sheet-head"><h2>⚡ 30초 단타</h2>' +
+    '<div class="small muted">시작가 10,000원 · 보유 현금 ' + fmt(startCash) + '원</div>' +
+    '<button class="close" data-act="close">✕</button></div>' +
+    '<div class="dt-top"><div><div class="tiny muted">현재가</div><div class="dt-price" id="dtPrice">10,000</div></div>' +
+    '<div class="dt-timer" id="dtTimer">30.0s</div></div>' +
+    '<div class="chartwrap"><canvas id="dtChart"></canvas></div>' +
+    '<div class="center tiny" id="dtNews" style="height:16px;color:#f6c95c"></div>' +
+    '<div class="dt-stats">' +
+      '<div><div class="k">보유</div><div class="v" id="dtQty">0주</div></div>' +
+      '<div><div class="k">평균단가</div><div class="v" id="dtAvg">-</div></div>' +
+      '<div><div class="k">평가손익</div><div class="v" id="dtPnl">0</div></div>' +
+    '</div>' +
+    '<div class="btn-line">' +
+      '<button class="btn up-b" data-act="dtbuy" style="padding:16px">매수</button>' +
+      '<button class="btn down-b" data-act="dtsell" style="padding:16px">매도</button>' +
+    '</div>' +
+    '<div class="tiny muted mt center">매수는 현금의 25%씩, 매도는 전량. 30초 뒤 자동 청산됩니다.</div>';
+  openSheet(html, 'dt');
+  setupDT();
+}
+
+function setupDT() {
+  var cv = $('#dtChart');
+  if (!cv) return;
+  var rect = cv.getBoundingClientRect();
+  var dpr = window.devicePixelRatio || 1;
+  cv.width = rect.width * dpr;
+  cv.height = 190 * dpr;
+  DT.ctx = cv.getContext('2d');
+  DT.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  DT.w = rect.width; DT.h = 190;
+
+  dtTimer = setInterval(function () {
+    if (!DT || !DT.running) return;
+    DT.left -= 0.1;
+    var el = $('#dtTimer');
+    if (el) {
+      el.textContent = Math.max(0, DT.left).toFixed(1) + 's';
+      el.style.color = DT.left < 10 ? '#ff5257' : '#f6c95c';
+    }
+    if (DT.left <= 0) endDayTrade();
+  }, 100);
+
+  dtRaf = setInterval(function () {
+    if (!DT || !DT.running) return;
+    tickDT();
+  }, 120);
+
+  drawDT();
+}
+
+function tickDT() {
+  var drift = -0.00035;
+  if (DT.newsT > 0) { drift += DT.newsDir * 0.004; DT.newsT -= 1; if (DT.newsT <= 0) { DT.news = ''; } }
+  var vol = 0.0075 + Math.random() * 0.004;
+  var p = DT.price * (1 + drift + (Math.random() - 0.5) * 2 * vol);
+  DT.price = Math.max(500, p);
+  DT.ticks.push(DT.price);
+
+  /* 캔들 1개 = 5틱 */
+  if (DT.ticks.length % 5 === 0) {
+    var seg = DT.ticks.slice(-5);
+    DT.candles.push({
+      o: seg[0], c: seg[seg.length - 1],
+      h: Math.max.apply(null, seg), l: Math.min.apply(null, seg)
+    });
+    if (DT.candles.length > 46) DT.candles.shift();
+  }
+  if (Math.random() < 0.035 && DT.newsT <= 0) {
+    var n = TAPE_NEWS[Math.floor(Math.random() * TAPE_NEWS.length)];
+    DT.news = (n.d > 0 ? '▲ ' : '▼ ') + n.t;
+    DT.newsDir = n.d; DT.newsT = 12;
+  }
+  updDT();
+  drawDT();
+}
+
+function updDT() {
+  var pr = $('#dtPrice'); if (pr) pr.textContent = Math.round(DT.price).toLocaleString('ko-KR');
+  var q = $('#dtQty'); if (q) q.textContent = DT.qty + '주';
+  var av = $('#dtAvg'); if (av) av.textContent = DT.qty > 0 ? Math.round(DT.avg).toLocaleString('ko-KR') : '-';
+  var pn = $('#dtPnl');
+  if (pn) {
+    var v = DT.qty > 0 ? (DT.price - DT.avg) * DT.qty : 0;
+    pn.textContent = (v >= 0 ? '+' : '') + Math.round(v).toLocaleString('ko-KR');
+    pn.className = 'v ' + (v >= 0 ? 'up' : 'down');
+  }
+  var ns = $('#dtNews'); if (ns) { ns.textContent = DT.news; ns.style.color = DT.newsDir > 0 ? '#ff5257' : '#4d8dff'; }
+}
+
+function drawDT() {
+  if (!DT || !DT.ctx) return;
+  var c = DT.ctx, w = DT.w, h = DT.h;
+  c.clearRect(0, 0, w, h);
+  var cs = DT.candles;
+  if (!cs.length) return;
+  var lo = Infinity, hi = -Infinity, i;
+  for (i = 0; i < cs.length; i++) { if (cs[i].l < lo) lo = cs[i].l; if (cs[i].h > hi) hi = cs[i].h; }
+  var pad = (hi - lo) * 0.18 || 100;
+  lo -= pad; hi += pad;
+  var y = function (v) { return h - ((v - lo) / (hi - lo)) * (h - 18) - 9; };
+  /* 그리드 */
+  c.strokeStyle = 'rgba(255,255,255,.055)'; c.lineWidth = 1;
+  for (i = 1; i < 4; i++) { c.beginPath(); c.moveTo(0, h * i / 4); c.lineTo(w, h * i / 4); c.stroke(); }
+  /* 현재가 라인 */
+  var py = y(DT.price);
+  c.setLineDash([4, 4]); c.strokeStyle = 'rgba(246,201,92,.55)';
+  c.beginPath(); c.moveTo(0, py); c.lineTo(w, py); c.stroke(); c.setLineDash([]);
+  /* 캔들 */
+  var cw = w / 46;
+  var startX = w - cs.length * cw;
+  for (i = 0; i < cs.length; i++) {
+    var k = cs[i], x = startX + i * cw + cw / 2;
+    var up = k.c >= k.o;
+    c.strokeStyle = up ? '#ff5257' : '#4d8dff';
+    c.fillStyle = up ? 'rgba(255,82,87,.85)' : 'rgba(77,141,255,.85)';
+    c.beginPath(); c.moveTo(x, y(k.h)); c.lineTo(x, y(k.l)); c.lineWidth = 1; c.stroke();
+    var bw = Math.max(2, cw * 0.6);
+    var yo = y(k.o), yc = y(k.c);
+    var top = Math.min(yo, yc), hh = Math.max(1.2, Math.abs(yo - yc));
+    c.fillRect(x - bw / 2, top, bw, hh);
+  }
+  /* 평균단가 라인 */
+  if (DT.qty > 0) {
+    var ay = y(DT.avg);
+    c.strokeStyle = 'rgba(61,220,151,.7)'; c.setLineDash([2, 3]);
+    c.beginPath(); c.moveTo(0, ay); c.lineTo(w, ay); c.stroke(); c.setLineDash([]);
+  }
+}
+
+function dtBuy() {
+  if (!DT || !DT.running) return;
+  var spend = DT.pool * 0.25;
+  var qty = Math.floor(spend / DT.price);
+  if (qty < 1) { toast('현금이 부족합니다.', 'bad'); return; }
+  var cost = qty * DT.price * (1 + DT.fee);
+  var oldCost = DT.avg * DT.qty;
+  DT.pool -= cost;
+  DT.qty += qty;
+  DT.avg = (oldCost + qty * DT.price) / DT.qty;
+  updDT();
+}
+function dtSell() {
+  if (!DT || !DT.running || DT.qty <= 0) { toast('보유 주식이 없습니다.', 'bad'); return; }
+  DT.pool += DT.qty * DT.price * (1 - DT.fee);
+  DT.qty = 0; DT.avg = 0;
+  updDT();
+}
+function endDayTrade() {
+  if (!DT || !DT.running) return;
+  DT.running = false;
+  if (DT.qty > 0) { DT.pool += DT.qty * DT.price * (1 - DT.fee); DT.qty = 0; }
+  var profit = DT.pool - DT.start;
+  S.cash = Math.max(0, Math.round(DT.pool));
+  S.dtLeft = 0;
+  S.plays += 1;
+  var pct = DT.start > 0 ? profit / DT.start * 100 : 0;
+  S.log.push({ t: S.t, m: '30초 단타 종료 — ' + (profit >= 0 ? '+' : '') + fmt(profit) + '원 (' + pct.toFixed(1) + '%)' });
+  save();
+  clearInterval(dtTimer); clearInterval(dtRaf);
+  var html = '<div class="ending"><div class="tiny muted">단타 결과</div>' +
+    '<div class="grade" style="font-size:40px">' + (profit >= 0 ? '+' : '') + fmt(profit) + '</div>' +
+    '<div class="title">' + (profit >= 0 ? '수익 실현' : '손실 확정') + '</div>' +
+    '<div class="desc">수익률 ' + pct.toFixed(1) + '% · 남은 현금 ' + fmt(S.cash) + '원<br>이번 달 단타는 끝났습니다. 다음 달에 다시.</div>' +
+    '<button class="btn primary block mt" data-act="close">확인</button></div>';
+  openSheet(html, 'dtend');
+}
+function stopDayTrade() {
+  if (dtTimer) clearInterval(dtTimer);
+  if (dtRaf) clearInterval(dtRaf);
+  dtTimer = null; dtRaf = null;
+  if (DT && DT.running) DT.running = false;
+  DT = null;
+}
+
+/* =====================================================================
+   액션
+   ===================================================================== */
+function doNext(n) {
+  for (var i = 0; i < n; i++) {
+    if (S.ended) break;
+    advanceMonth();
+    if (S.ended) break;
+    var ev = rollEvent(false);
+    if (ev) {
+      if (n === 1) { openEvent(ev); renderTop(); return; }
+      applyChoice(ev, 0);
+    }
+  }
+  save();
+  render();
+  if (S.ended) { openEnding(); }
+}
+function doYear() {
+  var start = netWorth();
+  doNext(12);
+  var diff = netWorth() - start;
+  toast('1년이 흘렀다. 자산 ' + (diff >= 0 ? '+' : '') + fmt(diff) + '원', diff >= 0 ? 'good' : 'bad');
+}
+
+function checkEnding() {
+  if (S.ended && SHEET !== 'ending') openEnding();
+}
+
+/* =====================================================================
+   이벤트 위임
+   ===================================================================== */
+document.addEventListener('click', function (e) {
+  var t = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!t) return;
+  var act = t.getAttribute('data-act');
+  var arg = t.getAttribute('data-arg');
+
+  if (act === 'tab') { TAB = arg; render(); return; }
+  if (act === 'bgclose') { if (SHEET !== 'event' && SHEET !== 'dt') closeSheet(); return; }
+  if (act === 'close') { closeSheet(); return; }
+
+  if (act === 'next') { doNext(1); return; }
+  if (act === 'year') { doYear(); return; }
+  if (act === 'dt') { openDayTrade(); return; }
+  if (act === 'retire') {
+    openSheet('<div class="sheet-head"><h2>인생 정리</h2><div class="small muted">지금까지의 인생을 정산하고 기록에 남깁니다.</div></div>' +
+      '<button class="btn primary block" data-act="doreti">정산하기</button>' +
+      '<button class="btn ghost block mt" data-act="close">조금 더 살기</button>', 'retire');
+    return;
+  }
+  if (act === 'doreti') { endGame('당신이 스스로 인생을 정리했다.'); save(); render(); openEnding(); return; }
+
+  if (act === 'hideinstall') { try { localStorage.setItem('jaebul_install_hide', '1'); } catch (er) {} render(); return; }
+
+  if (act === 'trade') { openTrade(arg); return; }
+  if (act === 'side') { DW.side = arg; updTradeSheet(); return; }
+  if (act === 'qdelta') { var q = $('#qty'); if (q) { q.value = Math.max(1, (Number(q.value) || 1) + Number(arg)); } updTradeSheet(); return; }
+  if (act === 'qfrac') {
+    var p = priceAt(DW.id, S.t), n;
+    if (DW.side === 'buy') n = Math.floor(S.cash * Number(arg) / p);
+    else n = Math.floor(S.hold[DW.id] * Number(arg));
+    n = Math.max(1, n);
+    var q2 = $('#qty'); if (q2) q2.value = n;
+    updTradeSheet(); return;
+  }
+  if (act === 'dotrade') {
+    var res = DW.side === 'buy' ? buy(DW.id, DW.qty) : sell(DW.id, DW.qty);
+    toast(res.msg, res.ok ? 'good' : 'bad');
+    if (res.ok) { save(); openTrade(DW.id); renderTop(); }
+    return;
+  }
+
+  if (act === 'ideo') { setIdeo(arg); save(); render(); toast(IDEO[arg].name + ' 진영을 선택했습니다.', 'good'); return; }
+  if (act === 'region') { openRegion(arg); return; }
+  if (act === 'sup') {
+    var money = Number(arg);
+    var rr = investSupport(curRegion, money);
+    toast(rr.msg, rr.ok ? 'good' : 'bad');
+    if (rr.ok) { save(); openRegion(curRegion); renderTop(); }
+    return;
+  }
+  if (act === 'elect') { openElection(arg); return; }
+  if (act === 'doelect') {
+    var ec = window._elec || {};
+    var out = runElection(arg, ec.rid);
+    save();
+    var win = out.win;
+    openSheet('<div class="ending"><div class="tiny muted">' + OFFICE_MAP[arg].name + ' 선거 결과</div>' +
+      '<div class="grade" style="font-size:38px">' + (win ? '당선' : '낙선') + '</div>' +
+      '<div class="title">' + (win ? '축하합니다, ' + OFFICE_MAP[arg].name + '입니다' : '다음 기회를 노리세요') + '</div>' +
+      '<div class="desc">' + (win ? '이제 당신의 결정이 세상과 자산에 영향을 줍니다. 공약을 정하세요.' : '선거비용은 사라졌지만 인지도는 남았습니다.') + '</div>' +
+      '<button class="btn primary block mt" data-act="' + (win ? 'pledge' : 'close') + '">' + (win ? '공약 정하기' : '확인') + '</button></div>', 'result');
+    render();
+    return;
+  }
+  if (act === 'pledge') { openPledge(); return; }
+  if (act === 'dopledge') { setPledge(arg); save(); closeSheet(); toast('공약이 적용되었습니다. 세율 ' + S.taxRate + '%', 'good'); return; }
+  if (act === 'tax') {
+    S.taxRate = clamp(S.taxRate + Number(arg), 5, 45);
+    save(); render(); toast('세율 ' + S.taxRate + '%', 'good'); return;
+  }
+
+  if (act === 'cho') {
+    var ev = window._ev;
+    if (!ev) { closeSheet(); return; }
+    var msg = applyChoice(ev, Number(arg));
+    save();
+    closeSheet();
+    toast(msg || '선택이 기록되었습니다.', 'good');
+    render();
+    return;
+  }
+  if (act === 'skip') { closeSheet(); render(); return; }
+
+  if (act === 'dtbuy') { dtBuy(); return; }
+  if (act === 'dtsell') { dtSell(); return; }
+
+  if (act === 'save') { toast(save() ? '저장되었습니다.' : '저장 실패', save() ? 'good' : 'bad'); return; }
+  if (act === 'load') {
+    var l = load();
+    if (!l) { toast('저장된 게임이 없습니다.', 'bad'); return; }
+    S = l; save(); render(); toast(dateStr(S.t) + ' 시점으로 불러왔습니다.', 'good'); return;
+  }
+  if (act === 'newgame') {
+    openSheet('<div class="sheet-head"><h2>새 게임</h2><div class="small muted">지금 진행 상황은 사라집니다. 정말 새로 시작할까요?</div></div>' +
+      '<button class="btn primary block" data-act="donew">1998년 3월로 돌아가기</button>' +
+      '<button class="btn ghost block mt" data-act="close">취소</button>', 'newgame');
+    return;
+  }
+  if (act === 'donew') {
+    try { localStorage.removeItem(SAVE_KEY); } catch (er) {}
+    S = newGame(); save(); TAB = 'home'; closeSheet(); render();
+    toast('1998년, 다시 시작합니다.', 'good');
+    return;
+  }
+});
+
+var curRegion = 'seoul';
+
+/* 입력 이벤트 */
+document.addEventListener('input', function (e) {
+  if (e.target && e.target.id === 'qty') updTradeSheet();
+});
+document.addEventListener('change', function (e) {
+  if (e.target && e.target.id === 'qty') updTradeSheet();
+});
+
+/* 지역 시트를 열 때 현재 지역 기억 */
+var _openRegion = openRegion;
+openRegion = function (rid) { curRegion = rid; _openRegion(rid); };
+
+/* =====================================================================
+   부팅
+   ===================================================================== */
+function boot() {
+  var saved = load();
+  if (saved) S = saved; else S = newGame();
+  try {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  } catch (e) {}
+  render();
+  if (S.ended) openEnding();
+}
+window.addEventListener('load', boot);
+
+</script>
+</body>
+</html>
