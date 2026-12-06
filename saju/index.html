@@ -1397,14 +1397,14 @@ var SajuContent = (function () {
       var inside = S.kstFromJD(t.jd + 1);   /* 절입 직후이므로 하루 뒤 시점으로 월주 계산 */
       var mid = { y: inside.y, m: inside.m, d: inside.d, h: 12, mi: 0 };
       var mp = S.monthPillar(mid);
-      var ten = S.tenGod(c.day.stem, mp.stem);
+      var mten = S.tenGod(c.day.stem, mp.stem);
       monthList.push({
         label: when.m + '월',
         term: t.name,
         date: when,
         stem: mp.stem, branch: branch,
-        ten: ten,
-        score: monthScore(ten, branch, c.day.branch, c.year.branch)
+        ten: mten,
+        score: monthScore(mten, branch, c.day.branch, c.year.branch)
       });
     }
     return { ten: ten, score: score, lines: lines, rel: rel, months: monthList };
@@ -1623,7 +1623,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
     var html = '';
     cols.forEach(function (col) {
       var se = S.STEM_ELEM[col.p.stem], be = S.BRANCH_ELEM[col.p.branch];
-      var god = col.key === 'day' ? '일간' : S.TEN[S.tenGod(de, col.p.stem)];
+      var god = col.key === 'day' ? '' : S.TEN[S.tenGod(de, col.p.stem)];
       var hid = S.HIDDEN[col.p.branch].map(function (h, i) {
         return S.STEMS[h] + '<span style="opacity:.55">' + S.TEN[S.tenGod(de, h)] + '</span>';
       }).join(' ');
@@ -1668,7 +1668,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
       '<dt>해석</dt><dd style="font-size:.84rem;color:#c8ccd6">' + info.strengthText + '</dd>';
 
     /* 일주 */
-    $('dayjuTitle').textContent = ganji(c.day) + '(' + ganjiH(c.day) + ')일주 · ' + S.TEN[S.tenGod(de, de)] + '의 자리';
+    $('dayjuTitle').textContent = ganji(c.day) + '(' + ganjiH(c.day) + ')일주 · 일간 ' + S.STEMS[de] + S.ELEM[S.STEM_ELEM[de]] + ' · 일지 ' + S.BRANCHES[c.day.branch] + S.ELEM[S.BRANCH_ELEM[c.day.branch]];
     $('dayjuText').textContent = info.dayju;
 
     /* 2027 */
@@ -1694,7 +1694,8 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
     $('months').innerHTML = mHtml;
 
     /* 대운 */
-    var nowAge = 2026 - c.birth.y + ((c.birth.m <= 12) ? 1 : 0);
+    var today = new Date();
+    var nowAge = today.getFullYear() - c.birth.y - ((today.getMonth() + 1 < c.birth.m || (today.getMonth() + 1 === c.birth.m && today.getDate() < c.birth.d)) ? 1 : 0);
     $('dwSub').textContent = (c.daewoon.forward ? '순행' : '역행') + ' · ' + c.daewoon.startAge.toFixed(1) + '세부터 10년마다 · ' +
       (c.gender === 'm' ? '남자' : '여자') + '/' + (Saju.STEM_YANG[c.year.stem] ? '양' : '음') + '년생';
     var dwHtml = '';
@@ -1706,7 +1707,8 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
     });
     $('dwList').innerHTML = dwHtml;
     var termTxt = c.daewoon.term ? (c.daewoon.forward ? '다음 절' : '이전 절') + ' ' + c.daewoon.term.name : '';
-    $('dwNote').innerHTML = termTxt + '까지 <b>' + (Math.abs(Saju.jdFromKST(c.birth.y, c.birth.m, c.birth.d, c.birth.h, c.birth.mi) - c.daewoon.term.jd) / 3).toFixed(2) + '년</b>을 3일=1년으로 환산해 대운 시작 나이를 구했습니다. 대운은 10년 단위 흐름이며, 세운과 겹쳐 읽습니다.';
+    var diffDays = Math.abs(Saju.jdFromKST(c.birth.y, c.birth.m, c.birth.d, c.birth.h, c.birth.mi) - c.daewoon.term.jd);
+    $('dwNote').innerHTML = '출생일에서 ' + termTxt + '까지 <b>' + diffDays.toFixed(1) + '일</b> — 3일을 1년으로 환산해 대운 시작 나이 <b>' + c.daewoon.startAge.toFixed(1) + '세</b>를 구했습니다. 대운은 10년 단위 흐름이며 세운과 겹쳐 읽습니다.';
 
     /* 유료 카드 */
     if (GROBLE_PRODUCT_URL) {
