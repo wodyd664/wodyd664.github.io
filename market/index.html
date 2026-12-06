@@ -20,6 +20,9 @@
 <meta property="og:url" content="https://wodyd664.github.io/market/">
 <meta property="og:locale" content="ko_KR">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="icon" href="icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script type="application/ld+json">
@@ -253,6 +256,159 @@
     background-size:200% 100%;animation:sk 1.3s infinite;margin:8px 0}
   @keyframes sk{0%{background-position:0 0}100%{background-position:-200% 0}}
   .err{border:1px solid rgba(255,77,97,.35);background:rgba(255,77,97,.08);color:#ffb3bc;font-size:13px;padding:12px;border-radius:12px}
+
+  /* ===== 2026-12 night module ===== */
+  :root{--cute:"Jua",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
+  h1,.sec-title,.bubble,.qhead,.sig-btn,.send,.namepill,.gate-h,.cmp-h b,.tabs button,.chk-foot button,.qr-m,.board-m,.today.lbl{font-family:var(--cute);font-weight:400;letter-spacing:0}
+  h1{font-weight:400}
+  .sec-title .n{font-family:-apple-system,"Apple SD Gothic Neo","Pretendard",sans-serif;font-weight:800;font-size:13px}
+  .searching header.hero{display:none}
+
+  /* mood */
+  .mood{display:flex;align-items:center;gap:8px;margin:14px 0 9px}
+  .dog-wrap{flex:0 0 52px;width:52px;height:44px;display:flex;align-items:flex-end;justify-content:center}
+  .dog{width:48px;height:44px;overflow:visible}
+  .dog-b{transform-origin:34px 54px;animation:dogHop .82s cubic-bezier(.4,0,.3,1) infinite}
+  .dog.down .dog-b{animation:dogSlump 2.4s ease-in-out infinite}
+  .dog .tail{transform-origin:21px 33px;animation:wag .5s ease-in-out infinite alternate}
+  .dog.down .tail{animation:none;opacity:.55}
+  .dog .tear{opacity:0}
+  .dog.down .tear{animation:tearDrop 1.7s ease-in infinite}
+  .dog.down .tear.t2{animation-delay:.85s}
+  @keyframes dogHop{0%,100%{transform:translateY(0) rotate(0)}28%{transform:translateY(-6px) rotate(-2deg)}52%{transform:translateY(-2px) rotate(1deg)}}
+  @keyframes dogSlump{0%,100%{transform:translateY(2px) rotate(2deg)}50%{transform:translateY(3.5px) rotate(3deg)}}
+  @keyframes tearDrop{0%{opacity:0;transform:translateY(-2px)}25%{opacity:1}100%{opacity:0;transform:translateY(9px)}}
+  @keyframes wag{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+  .bubble{flex:1;min-width:0;font-size:13.5px;line-height:1.5;color:var(--ink);background:rgba(255,255,255,.06);
+    border:1px solid var(--line2);border-radius:14px;padding:8px 11px;position:relative}
+  .bubble:before{content:"";position:absolute;left:-5px;top:14px;width:9px;height:9px;background:inherit;
+    border-left:1px solid var(--line2);border-bottom:1px solid var(--line2);transform:rotate(45deg)}
+  .bubble.pop{animation:popIn .34s ease}
+  @keyframes popIn{0%{transform:scale(.95)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+  .snd{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);
+    background:rgba(255,255,255,.04);color:var(--dim);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .snd.on{color:var(--neon);border-color:rgba(49,230,192,.45);box-shadow:0 0 12px rgba(49,230,192,.18)}
+  .snd svg{width:16px;height:16px}
+  .snd .slash{display:none}
+  .snd.off .wv{display:none}
+  .snd.off .slash{display:block;color:var(--dim)}
+
+  /* search */
+  .search-box{display:flex;align-items:center;gap:9px;border:1px solid var(--line2);border-radius:14px;
+    background:rgba(255,255,255,.05);padding:0 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .search-box svg.mag{flex:0 0 auto;width:16px;height:16px;color:var(--muted)}
+  .search-box input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-family:inherit;
+    font-size:14px;padding:12px 0;outline:none;-webkit-appearance:none;appearance:none}
+  .search-box input::placeholder{color:var(--dim);font-size:12.5px}
+  .search-box input::-webkit-search-cancel-button,.search-box input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+  .qclear{border:0;background:transparent;color:var(--dim);font-size:15px;padding:6px;cursor:pointer;display:none}
+  .qclear.on{display:block}
+
+  /* quick results */
+  #quick{margin:10px 0 2px}
+  .qhead{font-size:12.5px;color:var(--muted);margin:0 0 7px}
+  .qr{display:block;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;
+    background:rgba(255,255,255,.03);text-decoration:none;color:inherit}
+  .qr-l{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+  .qr-l .ar{color:var(--dim);font-size:11px}
+  .qr-l .p.up{color:var(--up)} .qr-l .p.down{color:var(--down)}
+  .qr-m{color:var(--neon);font-size:13px}
+  .qr-t{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .qchips button{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);
+    font-family:inherit;font-size:12px;padding:6px 10px;border-radius:999px;cursor:pointer}
+
+  /* signal cards */
+  #sigList{margin-top:4px}
+  .sig{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:9px;background:rgba(255,255,255,.02)}
+  .sig-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:800}
+  .sig-h .us{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .sig-h .us em{font-style:normal;color:var(--muted);font-size:10.5px;font-weight:700;margin-right:4px;letter-spacing:0}
+  .sig-h .us b{font-weight:800}
+  .sig-h .us b.up{color:var(--up)} .sig-h .us b.down{color:var(--down)}
+  .sig-h .ar{color:var(--dim);font-size:11px;font-weight:400}
+  .sig-h .kr{color:var(--neon);font-size:14.5px;font-family:var(--cute);font-weight:400}
+  .sig-kr{font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.5}
+  .sig-kr b.up{color:var(--up);font-weight:700} .sig-kr b.down{color:var(--down);font-weight:700}
+  .sig-p{font-size:12.5px;margin:6px 0 0;line-height:1.55;color:var(--ink);letter-spacing:-.01em}
+  .sig-f{display:flex;gap:6px;margin-top:8px}
+  .sig-btn{flex:0 0 auto;border:1px solid var(--line2);background:transparent;color:var(--muted);
+    font-size:12px;padding:5px 10px;border-radius:999px;cursor:pointer}
+  .sig-btn.on{background:rgba(49,230,192,.14);color:var(--neon);border-color:rgba(49,230,192,.4)}
+  .sig-d{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+  .sig-d p{font-size:12px;color:var(--muted);margin:0 0 6px;line-height:1.62}
+  .sig-d p b{color:var(--ink);font-weight:800}
+  .sig-b{font-size:11.5px;margin-top:4px;color:var(--muted);line-height:1.5}
+  .sig-b a{color:var(--muted);border-bottom:1px dotted var(--line2)}
+  .sig.flash{animation:flash 1.4s ease}
+  @keyframes flash{0%{box-shadow:0 0 0 2px rgba(49,230,192,.55)}100%{box-shadow:0 0 0 0 rgba(49,230,192,0)}}
+
+  /* compare */
+  .cmp{border:1px solid rgba(49,230,192,.3);background:rgba(49,230,192,.07);border-radius:14px;padding:11px 12px;margin-top:10px}
+  .cmp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .cmp-h b{font-size:13.5px;color:var(--neon)}
+  .cmp-h button{border:0;background:transparent;color:var(--dim);font-family:inherit;font-size:11.5px;cursor:pointer}
+  .cmp-r{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:12px;padding:5px 0;border-top:1px solid rgba(255,255,255,.07);font-variant-numeric:tabular-nums}
+  .cmp-r:first-of-type{border-top:0}
+  .cmp-r .nm{font-weight:700}
+  .cmp-r .vl{font-weight:800}
+  .cmp-v{font-size:12px;margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.09);line-height:1.55}
+
+  /* boards */
+  .board{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+  .board:first-child{border-top:0}
+  .board-l{display:flex;align-items:baseline;gap:6px}
+  .board-n{font-size:13px;font-weight:800}
+  .board-p{font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums}
+  .board-p.up{color:var(--up)} .board-p.down{color:var(--down)}
+  .board-m{display:block;font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:1px}
+  .board-go{color:var(--dim);font-size:10.5px;margin-left:5px;font-family:inherit}
+
+  /* lounge */
+  .me{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+  .namepill{border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);
+    font-size:13px;padding:5px 11px;border-radius:999px;cursor:pointer}
+  .namepill small{color:var(--dim);font-family:inherit;font-size:10.5px;margin-left:3px}
+  .me input{border:1px solid rgba(49,230,192,.4);background:rgba(0,0,0,.2);color:var(--ink);
+    font-family:inherit;font-size:12.5px;padding:5px 10px;border-radius:999px;width:132px;outline:none}
+  .chat{display:flex;flex-direction:column;gap:7px;max-height:270px;overflow-y:auto;padding-right:2px}
+  .cb{max-width:88%;font-size:12.5px;line-height:1.5;padding:8px 11px;border-radius:13px}
+  .cb.me{align-self:flex-end;background:rgba(49,230,192,.14);border:1px solid rgba(49,230,192,.28);border-bottom-right-radius:5px}
+  .cb.bot{align-self:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .cb small{display:block;font-size:10px;color:var(--dim);margin-top:3px;font-variant-numeric:tabular-nums}
+  .chat-in{display:flex;gap:7px;margin-top:10px}
+  .chat-in input{flex:1;min-width:0;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);
+    font-family:inherit;font-size:13px;padding:10px 12px;border-radius:12px;outline:none}
+  .chat-in input::placeholder{color:var(--dim);font-size:12px}
+  .send{flex:0 0 auto;border:0;border-radius:12px;background:linear-gradient(135deg,var(--neon),#1fb9a0);
+    color:#04120f;font-size:13.5px;padding:0 14px;cursor:pointer}
+
+  /* rewarded gate */
+  #gate{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+    background:rgba(2,4,8,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:18px}
+  #gate.on{display:flex}
+  .gate-in{width:100%;max-width:340px;background:linear-gradient(180deg,var(--panel),var(--bg2));
+    border:1px solid var(--line2);border-radius:20px;padding:16px 15px 14px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .gate-h{font-size:16px;margin:0 0 4px;line-height:1.4}
+  .gate-s{font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.5}
+  .animals{position:relative;height:50px;margin:2px 0 8px;overflow:hidden}
+  .animals .ani{position:absolute;bottom:0;width:36px;height:36px;animation:aniHop .72s cubic-bezier(.4,0,.3,1) infinite}
+  .animals .a1{left:12%;animation-delay:0s}
+  .animals .a2{left:44%;animation-delay:.16s}
+  .animals .a3{left:74%;animation-delay:.32s}
+  @keyframes aniHop{0%,100%{transform:translateY(0) rotate(-3deg)}45%{transform:translateY(-8px) rotate(3deg)}}
+  .gate-card{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);
+    border-radius:12px;padding:9px 11px;margin:6px 0;font-size:12.5px;color:var(--ink);background:rgba(255,255,255,.03);text-decoration:none}
+  .gate-card span{color:var(--neon);font-weight:800}
+  .gate-ad{border:1px dashed var(--line2);border-radius:10px;padding:8px;margin:8px 0 2px;font-size:10.5px;color:var(--dim)}
+  .gate-ad b{display:block;font-size:9px;letter-spacing:.1em;color:var(--dim);margin-bottom:3px}
+  .gate-num{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--neon);line-height:1;margin:10px 0 2px}
+  .gate-num small{font-size:11px;font-weight:700;color:var(--muted);margin-left:2px}
+  .gate-x{border:1px solid var(--line2);background:transparent;color:var(--dim);font-family:inherit;
+    font-size:12px;padding:8px 0;width:100%;border-radius:11px;margin-top:8px;cursor:pointer}
+  @media (prefers-reduced-motion: reduce){
+    .dog-b,.dog .tail,.dog.down .tear,.animals .ani,.bubble.pop{animation:none!important}
+  }
 </style>
 </head>
 <body>
@@ -266,6 +422,37 @@
 </div>
 
 <div class="wrap">
+
+  <div class="mood">
+    <div class="dog-wrap"><svg class="dog" id="moodDog" viewBox="0 0 72 64" aria-hidden="true">
+      <g class="dog-b">
+        <path class="tail" d="M22 36 q-9 -1 -10 -9" fill="none" stroke="#e8c9a0" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="34" cy="41" rx="15" ry="11" fill="#f3d9b5"/>
+        <path d="M27 49 v8 M40 49 v8" stroke="#f3d9b5" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="47" cy="27" r="13" fill="#f8e3c4"/>
+        <ellipse cx="40" cy="17" rx="4.5" ry="7" fill="#c99b6b" transform="rotate(-20 40 17)"/>
+        <ellipse cx="55" cy="17" rx="4.5" ry="7" fill="#c99b6b" transform="rotate(20 55 17)"/>
+        <circle cx="43.5" cy="26" r="1.9" fill="#3a2a1e"/>
+        <circle cx="51" cy="26" r="1.9" fill="#3a2a1e"/>
+        <ellipse cx="47.3" cy="31.5" rx="2.6" ry="2" fill="#3a2a1e"/>
+        <path d="M45 34.5 q2.4 2 4.8 0" stroke="#3a2a1e" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <path class="tear" d="M41.5 29 q-1.7 3.6 0 5.4 q1.7 -1.8 0 -5.4" fill="#4d8dff"/>
+        <path class="tear t2" d="M53.5 29 q-1.7 3.6 0 5.4 q1.7 -1.8 0 -5.4" fill="#4d8dff"/>
+      </g>
+    </svg></div>
+    <div class="bubble" id="bubble">간밤 미국장·코인 살펴보는 중…</div>
+    <button class="snd on" id="sndBtn" type="button" aria-label="소리 끄기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path class="wv" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="wv" d="M18.8 6a8.5 8.5 0 0 1 0 12"/><path class="slash" d="M4 20 20 4"/></svg>
+    </button>
+  </div>
+
+  <form class="search-box" id="searchForm" role="search" autocomplete="off">
+    <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <input id="q" type="search" enterkeyhint="search" placeholder="내 종목·섹터 바로 검색 (삼성전자, 반도체, 원전, 에코프로, 코인)">
+    <button class="qclear" id="qClear" type="button" aria-label="지우기">✕</button>
+  </form>
+  <div id="quick" hidden></div>
+
   <header class="hero">
     <span class="badge" id="sessionBadge">직전 거래일 불러오는 중…</span>
     <h1>장 열기 전 <span class="glow">3분</span>으로<br>오늘 국장 준비 끝.</h1>
@@ -279,6 +466,40 @@
 
   <div id="app" hidden>
 
+    <!-- 01. 밤사이 미국장·코인 → 내일 국장 -->
+    <section class="card" id="sec-night">
+      <span class="sec-title"><span class="n">01</span>🌙 밤사이 美·코인 → 내일 국장</span>
+      <p class="sec-sub" id="nightSub"></p>
+      <p class="fine" id="nightAsof" style="margin:-6px 0 2px"></p>
+      <div id="cmpPanel" hidden></div>
+      <div id="sigList"></div>
+      <p class="fine" id="nightFine" style="margin-top:10px"></p>
+    </section>
+
+    <!-- 02. 종토방 분위기 -->
+    <section class="card" id="sec-board">
+      <span class="sec-title"><span class="n">02</span>🔥 종토방 지금 분위기</span>
+      <p class="sec-sub">주말·야간에 사람들이 뭐라고 하는지 한 줄 요약. 누르면 네이버 종토방으로 이동해요.</p>
+      <div id="boardList"></div>
+      <p class="fine" id="boardNote" style="margin-top:8px"></p>
+    </section>
+
+    <!-- 03. 야간 라운지 -->
+    <section class="card" id="sec-lounge">
+      <span class="sec-title"><span class="n">03</span>💬 야간 심신안정 라운지</span>
+      <p class="sec-sub">닉네임은 자동으로 붙어요. 한 줄 톡 남기면 마스코트가 간밤 데이터로 답해요.</p>
+      <div class="me">
+        <button class="namepill" id="nameBtn" type="button">🐜 <b id="nameText">개미</b><small>✎ 닉네임</small></button>
+        <input id="nameIn" type="text" maxlength="10" placeholder="닉네임" hidden>
+      </div>
+      <div class="chat" id="chatLog"></div>
+      <div class="chat-in">
+        <input id="chatIn" type="text" maxlength="80" enterkeyhint="send" placeholder="한 줄 톡 (예: 물렸어요, 내일 반도체 어때요?)">
+        <button class="send" id="chatSend" type="button">보내기</button>
+      </div>
+      <p class="fine" id="loungeNote" style="margin-top:8px">현재 기기 저장 모드 · 실시간 다중 채팅 서버 연결 준비 중 · 답장은 간밤 시세 기반 자동 코멘트예요.</p>
+    </section>
+
     <!-- 1. 오늘의 한 줄 -->
     <section class="card" id="sec-headline">
       <b id="headlineText" style="font-size:17px;line-height:1.42;display:block;letter-spacing:-.03em"></b>
@@ -291,7 +512,7 @@
 
     <!-- 2. 지수 -->
     <section class="card" id="sec-index">
-      <span class="sec-title"><span class="n">01</span>전일 마감</span>
+      <span class="sec-title"><span class="n">04</span>전일 마감</span>
       <p class="sec-sub" id="indexSub"></p>
       <div class="idx-grid" id="indexGrid"></div>
       <div class="flow-grid" id="flowGrid"></div>
@@ -307,14 +528,14 @@
 
     <!-- 3. 돈이 몰린 곳 -->
     <section class="card" id="sec-volume">
-      <span class="sec-title"><span class="n">02</span>돈이 몰린 섹터</span>
+      <span class="sec-title"><span class="n">05</span>돈이 몰린 섹터</span>
       <p class="sec-sub" id="volumeSub"></p>
       <div class="bars" id="bars"></div>
     </section>
 
     <!-- 4. 테마 -->
     <section class="card" id="sec-theme">
-      <span class="sec-title"><span class="n">03</span>주도 테마 · 특징주</span>
+      <span class="sec-title"><span class="n">06</span>주도 테마 · 특징주</span>
       <p class="sec-sub">전일 거래대금이 붙은 축과 그 이유.</p>
       <div id="themes"></div>
     </section>
@@ -327,7 +548,7 @@
 
     <!-- 5. 캘린더 -->
     <section class="card" id="sec-calendar">
-      <span class="sec-title"><span class="n">04</span>이번 주 경제일정</span>
+      <span class="sec-title"><span class="n">07</span>이번 주 경제일정</span>
       <p class="sec-sub" id="calSub"></p>
       <div id="calendar"></div>
       <p class="fine" id="calNote" style="margin-top:6px"></p>
@@ -335,14 +556,14 @@
 
     <!-- 6. 관전 포인트 -->
     <section class="card" id="sec-watch">
-      <span class="sec-title"><span class="n">05</span>오늘 체크할 것</span>
+      <span class="sec-title"><span class="n">08</span>오늘 체크할 것</span>
       <p class="sec-sub">매매 추천이 아니라, 장 열기 전 확인할 항목입니다.</p>
       <div class="watch" id="watch"></div>
     </section>
 
     <!-- 7. 체크리스트 -->
     <section class="card" id="sec-check">
-      <span class="sec-title"><span class="n">06</span>단타·스윙 체크리스트</span>
+      <span class="sec-title"><span class="n">09</span>단타·스윙 체크리스트</span>
       <p class="sec-sub">체크한 항목은 이 기기에 저장돼 다음 날에도 이어집니다.</p>
       <div class="tabs">
         <button id="tabDay" class="on" type="button">단타 (데이)</button>
@@ -363,7 +584,7 @@
 
     <!-- 8. 설치 -->
     <section class="card" id="sec-install">
-      <span class="sec-title"><span class="n">07</span>홈 화면에 앱으로 추가</span>
+      <span class="sec-title"><span class="n">10</span>홈 화면에 앱으로 추가</span>
       <p class="sec-sub">설치하면 주소창 없이 전체 화면으로 열리고, 한 번 열면 데이터도 남습니다.</p>
       <button class="btn-big" id="installBig" type="button">⬇ 앱 설치하기 (한 번에)</button>
       <div class="inst">
@@ -375,7 +596,7 @@
 
     <!-- 9. 출처 -->
     <section class="card" id="sec-src">
-      <span class="sec-title"><span class="n">08</span>출처</span>
+      <span class="sec-title"><span class="n">11</span>출처</span>
       <div class="src"><ul id="srcList"></ul></div>
       <p class="fine" id="disclaimer" style="margin-top:10px"></p>
     </section>
@@ -399,6 +620,23 @@
       <div class="inst-i"><b>아이폰</b><span>사파리 하단 □↑ → '홈 화면에 추가'</span></div>
     </div>
     <button class="sheet-close" id="sheetClose" type="button">닫기</button>
+  </div>
+</div>
+
+<div id="gate">
+  <div class="gate-in">
+    <div class="animals" aria-hidden="true">
+      <svg class="ani a1" viewBox="0 0 40 40"><circle cx="12" cy="11" r="4.5" fill="#c99b6b"/><circle cx="28" cy="11" r="4.5" fill="#c99b6b"/><circle cx="20" cy="24" r="12.5" fill="#e8c9a0"/><circle cx="15.5" cy="22" r="1.7" fill="#3a2a1e"/><circle cx="24.5" cy="22" r="1.7" fill="#3a2a1e"/><ellipse cx="20" cy="27" rx="4" ry="3" fill="#f7e6cf"/><ellipse cx="20" cy="26" rx="1.4" ry="1" fill="#3a2a1e"/></svg>
+      <svg class="ani a2" viewBox="0 0 40 40"><ellipse cx="14" cy="9" rx="3" ry="8" fill="#f3e9ff"/><ellipse cx="26" cy="9" rx="3" ry="8" fill="#f3e9ff"/><circle cx="20" cy="25" r="12" fill="#faf5ff"/><circle cx="16" cy="23" r="1.6" fill="#3a2a1e"/><circle cx="24" cy="23" r="1.6" fill="#3a2a1e"/><path d="M18 28 q2 2 4 0" stroke="#3a2a1e" fill="none" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <svg class="ani a3" viewBox="0 0 40 40"><circle cx="20" cy="24" r="12" fill="#ffd75e"/><circle cx="16" cy="22" r="1.6" fill="#3a2a1e"/><circle cx="24" cy="22" r="1.6" fill="#3a2a1e"/><path d="M17 27 l3 3 l3 -3" fill="#f08a3c"/><path d="M20 12 v-4" stroke="#f08a3c" stroke-width="2"/><circle cx="20" cy="7" r="2" fill="#f08a3c"/></svg>
+    </div>
+    <h3 class="gate-h" id="gateH">잠깐만 기다려 주세요 🐾</h3>
+    <p class="gate-s" id="gateS">리포트 열쇠 들고 뛰어가는 중!</p>
+    <a class="gate-card" href="https://wodyd664.github.io/saju/" target="_blank" rel="noopener">오늘의 사주 무료로 보기 <span>→</span></a>
+    <a class="gate-card" href="https://wodyd664.github.io/tools/" target="_blank" rel="noopener">계산기·파일 변환 20종 <span>→</span></a>
+    <div class="gate-ad"><b>AD</b><div id="gateAdSlot">스폰서 광고 자리 (AdSense 연동 예정)</div></div>
+    <div class="gate-num"><span id="gateNum">20</span><small>초</small></div>
+    <button class="gate-x" id="gateX" type="button">닫기</button>
   </div>
 </div>
 
@@ -534,6 +772,7 @@
     }).join("");
     $("disclaimer").textContent = d.disclaimer || "";
     $("updatedFoot").textContent = formatStamp(s.updated_at);
+    renderNight(d);
 
     // ads
     var client = s.adsense_client || "";
@@ -638,6 +877,423 @@
     });
   }
 
+  // ================= 🌙 밤사이 美·코인 → 국장 =================
+  var NIGHT = null, SIG = [], CMP = [], UNLOCK = {}, SOUND = true, MSGS = [];
+  var AC = null, GATE_T = null, GATE_CB = null;
+
+  /* 실시간 다중 채팅 서버 자리.
+     Firebase Realtime DB / Supabase REST URL 을 여기에 넣고
+     pushMsg() 안의 저장 부분만 서버 호출로 바꾸면 실시간 모드로 전환됩니다.
+     비어 있으면 지금처럼 기기 저장(localStorage) 모드로 동작합니다. */
+  var CHAT_BACKEND_URL = "";
+
+  var K_NAME = "ks.lounge.name", K_MSG = "ks.lounge.msgs", K_UNLOCK = "ks.unlocked",
+      K_SND = "ks.sound", K_ASK = "ks.asks";
+  var FREE_ASK = 1; // 첫 1회 무료 체험
+  var NICK = ["졸린개미","야간개미","홀딩개미","반짝개미","새벽개미","뚝심개미","물타기개미","눈물개미","참는개미","출근개미"];
+
+  function lsGet(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function ssGet(k,d){ try{ var v=sessionStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } }
+  function ssSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
+
+  // ---------- 귀여운 효과음 (Web Audio 합성) ----------
+  function ac(){
+    if(AC) return AC;
+    try{ var C = window.AudioContext || window.webkitAudioContext; if(!C) return null; AC = new C(); }
+    catch(e){ AC = null; }
+    return AC;
+  }
+  function wake(){ var a = ac(); if(a && a.state === "suspended"){ try{ a.resume(); }catch(e){} } }
+  function beep(f1,f2,dur,type,vol){
+    if(!SOUND) return;
+    var a = ac(); if(!a) return;
+    try{
+      var o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(f1,t);
+      if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.055,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.03);
+    }catch(e){}
+  }
+  function sfx(n){
+    wake();
+    if(n === "tap") beep(660,1020,0.09,"sine",0.05);
+    else if(n === "up"){ beep(988,null,0.09,"triangle",0.05); setTimeout(function(){ beep(1319,null,0.16,"triangle",0.05); },95); }
+    else if(n === "down") beep(330,180,0.30,"sine",0.055);
+    else if(n === "open"){
+      beep(784,null,0.08,"triangle",0.05);
+      setTimeout(function(){ beep(1046,null,0.08,"triangle",0.05); },80);
+      setTimeout(function(){ beep(1319,null,0.2,"triangle",0.05); },160);
+    }
+  }
+  function paintSnd(){
+    var b = $("sndBtn"); if(!b) return;
+    b.classList.toggle("on",SOUND); b.classList.toggle("off",!SOUND);
+    b.setAttribute("aria-label", SOUND ? "소리 끄기" : "소리 켜기");
+  }
+
+  // ---------- 마스코트 ----------
+  function setDog(m){
+    var d = $("moodDog"); if(!d) return;
+    d.classList.toggle("down", m === "down");
+    d.classList.toggle("up", m === "up");
+  }
+  function say(t,m){
+    var b = $("bubble"); if(!b) return;
+    b.textContent = t;
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    if(m) setDog(m);
+  }
+
+  // ---------- 렌더 ----------
+  function pctTxt(p){
+    var n = Number(p); if(isNaN(n)) return "";
+    return (n>0?"+":"") + n.toFixed(2) + "%";
+  }
+  function sigById(id){ for(var i=0;i<SIG.length;i++){ if(SIG[i].id===id) return SIG[i]; } return null; }
+
+  function renderNight(d){
+    NIGHT = (d && d.night) || null;
+    if(!NIGHT) return;
+    SIG = NIGHT.signals || [];
+    $("nightSub").textContent = NIGHT.timeline || "";
+    $("nightAsof").textContent = NIGHT.asof || "";
+    $("nightFine").textContent = NIGHT.disclaimer || "";
+    $("boardNote").textContent = NIGHT.boards_note || "";
+    renderSigs(); renderCmp(); renderBoards(); idleMood();
+  }
+
+  function renderSigs(){
+    var h = "";
+    (SIG||[]).forEach(function(s){
+      var cls = s.us.pct > 0 ? "up" : (s.us.pct < 0 ? "down" : "");
+      var kr = (s.kr.stocks||[]).map(function(k){
+        var c = k.p > 0 ? "up" : (k.p < 0 ? "down" : "");
+        return esc(k.n) + ' <b class="' + c + '">' + pctTxt(k.p) + '</b>';
+      }).join(' <span style="color:var(--dim)">·</span> ');
+      var on = CMP.indexOf(s.id) >= 0;
+      var un = !!UNLOCK[s.id];
+      h += '<article class="sig" id="sig-' + s.id + '" data-sig="' + s.id + '">' +
+        '<div class="sig-h"><span class="us"><em>' + esc(s.short) + '</em>' + esc(s.us.value) +
+        ' <b class="' + cls + '">' + pctTxt(s.us.pct) + '</b></span>' +
+        '<span class="ar">→</span><span class="kr">' + esc(s.kr.sector) + '</span></div>' +
+        '<div class="sig-kr">' + kr + '</div>' +
+        '<p class="sig-p">' + esc(s.point) + '</p>' +
+        '<div class="sig-f">' +
+        '<button class="sig-btn' + (un?" on":"") + '" data-det="' + s.id + '" type="button">' + (un?"상세 보기":"🔒 20초 열기") + '</button>' +
+        '<button class="sig-btn' + (on?" on":"") + '" data-cmp="' + s.id + '" type="button">' + (on?"비교 중":"1:1 비교") + '</button>' +
+        '</div><div class="sig-d" id="det-' + s.id + '" hidden></div></article>';
+    });
+    $("sigList").innerHTML = h;
+  }
+
+  function detailHtml(s){
+    var parts = String(s.detail||"").split("\n");
+    var body = parts.map(function(p){
+      p = p.trim(); if(!p) return "";
+      var i = p.indexOf(":");
+      if(i > 0 && i < 6) return '<p><b>' + esc(p.slice(0,i)) + '</b>' + esc(p.slice(i+1)) + '</p>';
+      return '<p>' + esc(p) + '</p>';
+    }).join("");
+    var bd = (NIGHT.boards||[]).filter(function(b){
+      return (s.kr.stocks||[]).some(function(k){ return k.n === b.n; });
+    });
+    var bl = bd.map(function(b){
+      return '<div class="sig-b">· <a href="https://finance.naver.com/item/board.naver?code=' + esc(b.code) + '" target="_blank" rel="noopener">' + esc(b.n) + ' 종토방</a> — ' + esc(b.mood) + '</div>';
+    }).join("");
+    return body + bl;
+  }
+
+  function openDetail(id){
+    var s = sigById(id), el = $("det-" + id);
+    if(!s || !el) return;
+    if(UNLOCK[id]){
+      if(el.hidden){ el.innerHTML = detailHtml(s); el.hidden = false; } else { el.hidden = true; }
+      sfx("tap"); return;
+    }
+    showRewardedAd(20, function(){
+      UNLOCK[id] = true; ssSet(K_UNLOCK, JSON.stringify(UNLOCK));
+      el.innerHTML = detailHtml(s); el.hidden = false;
+      var card = $("sig-" + id), btn = card ? card.querySelector("[data-det]") : null;
+      if(btn){ btn.textContent = "상세 보기"; btn.classList.add("on"); }
+      say("열렸어요! 「" + s.kr.sector + "」 리포트예요 🐶", s.us.pct > 0 ? "up" : "down");
+    });
+  }
+
+  function renderCmp(){
+    var p = $("cmpPanel");
+    if(!p) return;
+    if(CMP.length < 2){ p.hidden = true; p.innerHTML = ""; return; }
+    var a = sigById(CMP[0]), b = sigById(CMP[1]);
+    if(!a || !b){ p.hidden = true; return; }
+    var weak = a.us.pct < b.us.pct ? a : b;
+    var strong = weak === a ? b : a;
+    var gap = Math.abs(a.us.pct - b.us.pct).toFixed(2);
+    var kg = Math.abs(a.kr.prev - b.kr.prev).toFixed(1);
+    function row(s){
+      return '<div class="cmp-r"><span class="nm">' + esc(s.kr.sector) + '</span>' +
+        '<span class="vl">美 ' + pctTxt(s.us.pct) + ' · 국장 ' + pctTxt(s.kr.prev) + '</span></div>';
+    }
+    p.hidden = false;
+    p.innerHTML = '<div class="cmp"><div class="cmp-h"><b>1:1 비교</b>' +
+      '<button id="cmpClear" type="button">비우기</button></div>' + row(a) + row(b) +
+      '<div class="cmp-v">밤사이 美 신호 ' + gap + '%p 차 · 국장 전일 ' + kg + '%p 차 → <b>' +
+      esc(weak.kr.sector) + '</b> 쪽이 상대적으로 무거움. ' + esc(strong.kr.sector) + '는 상대적으로 버팀.</div></div>';
+    $("cmpClear").onclick = function(){ CMP = []; renderSigs(); renderCmp(); idleMood(); sfx("tap"); };
+  }
+
+  function toggleCmp(id){
+    var i = CMP.indexOf(id);
+    if(i >= 0) CMP.splice(i,1);
+    else { if(CMP.length >= 2) CMP.shift(); CMP.push(id); }
+    sfx("tap");
+    renderSigs(); renderCmp();
+    if(CMP.length === 2){
+      var a = sigById(CMP[0]), b = sigById(CMP[1]);
+      var weak = a.us.pct < b.us.pct ? a : b;
+      var mood = (a.us.pct + b.us.pct) > 0 ? "up" : "down";
+      sfx(mood);
+      say("비교 완료! 둘 중엔 " + weak.kr.sector + "가 더 무거워요 🐶", mood);
+    } else if(CMP.length === 1){
+      say("하나 더 골라 주세요 — 비교는 두 개부터예요!", null);
+    } else {
+      idleMood();
+    }
+  }
+
+  function renderBoards(){
+    var list = $("boardList"); if(!list) return;
+    list.innerHTML = (NIGHT.boards||[]).map(function(x){
+      var c = x.pct > 0 ? "up" : "down";
+      return '<a class="board" href="https://finance.naver.com/item/board.naver?code=' + esc(x.code) + '" target="_blank" rel="noopener">' +
+        '<span class="board-l"><span class="board-n">' + esc(x.n) + '</span>' +
+        '<span class="board-p ' + c + '">' + pctTxt(x.pct) + '</span></span>' +
+        '<span class="board-m">' + esc(x.mood) + '<span class="board-go">종토방 ↗</span></span></a>';
+    }).join("");
+  }
+
+  function idleMood(){
+    if(!SIG.length) return;
+    var min = 99, max = -99;
+    SIG.forEach(function(s){ min = Math.min(min, s.us.pct); max = Math.max(max, s.us.pct); });
+    if(min <= -5) say("훌쩍… 오늘 밤 미국 친구들이 많이 흘렸어요. 물 한 잔 마시고 자요 🐶💧","down");
+    else if(max >= 5) say("야호! 코인 쪽은 살아났어요. 내일 아침은 조금 신나요 🐶✨","up");
+    else say("간밤 美는 줄줄, 코인은 반등. 내일 아침은 반반이에요 🐶",null);
+  }
+
+  // ---------- 검색 ----------
+  function norm(s){ return String(s||"").toLowerCase().replace(/\s+/g,""); }
+  function sigHit(s,q){
+    if(!q) return true;
+    var hay = [s.short, s.us.label, s.us.detail, s.kr.sector, s.point, s.detail]
+      .concat(s.tags||[])
+      .concat((s.kr.stocks||[]).map(function(k){ return k.n; }))
+      .join(" ");
+    return norm(hay).indexOf(q) >= 0;
+  }
+  function renderQuick(){
+    var box = $("quick"), qi = $("q");
+    if(!box || !qi) return;
+    var q = norm(qi.value);
+    if(!q){
+      box.hidden = true; box.innerHTML = "";
+      $("qClear").classList.remove("on");
+      document.body.classList.remove("searching");
+      idleMood(); return;
+    }
+    $("qClear").classList.add("on");
+    document.body.classList.add("searching");
+    var hits = SIG.filter(function(s){ return sigHit(s,q); });
+    var html = '<p class="qhead">' + (hits.length ? hits.length + "개 신호 · 눌러서 카드로" : "일치하는 신호가 없어요 · 아래 예시를 눌러 봐요") + '</p>';
+    html += hits.map(function(s){
+      var c = s.us.pct > 0 ? "up" : "down";
+      return '<a class="qr" href="#sig-' + s.id + '" data-jump="' + s.id + '">' +
+        '<div class="qr-l"><span>' + esc(s.short) + ' ' + esc(s.us.value) + '</span>' +
+        '<span class="p ' + c + '">' + pctTxt(s.us.pct) + '</span>' +
+        '<span class="ar">→</span><span class="qr-m">' + esc(s.kr.sector) + '</span></div>' +
+        '<div class="qr-t">' + esc(s.point) + '</div></a>';
+    }).join("");
+    html += '<div class="qchips">' + ["삼성전자","반도체","원전","에코프로","코인","양자"].map(function(x){
+      return '<button type="button" data-chip="' + x + '">' + x + '</button>';
+    }).join("") + '</div>';
+    box.innerHTML = html; box.hidden = false;
+    if(hits.length === 1){
+      var s = hits[0];
+      say("「" + s.kr.sector + "」 하나 찾았어요 · 美 " + pctTxt(s.us.pct), s.us.pct > 0 ? "up" : "down");
+    } else if(hits.length > 1){
+      say(hits.length + "개 찾았어요. 카드를 눌러 자세히 봐요 🐶", null);
+    } else {
+      say("음… 그 이름은 아직 없어요. 예시 칩을 눌러 봐요!", null);
+    }
+  }
+  function setupSearch(){
+    $("q").addEventListener("input", renderQuick);
+    $("searchForm").addEventListener("submit", function(e){ e.preventDefault(); renderQuick(); });
+    $("qClear").onclick = function(){ $("q").value = ""; renderQuick(); $("q").focus(); sfx("tap"); };
+    $("quick").addEventListener("click", function(e){
+      var a = e.target.closest ? e.target.closest("[data-jump]") : null;
+      if(a){
+        e.preventDefault();
+        var id = a.getAttribute("data-jump");
+        $("q").value = ""; renderQuick();
+        var el = $("sig-" + id);
+        if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+        sfx("tap"); return;
+      }
+      var c = e.target.closest ? e.target.closest("[data-chip]") : null;
+      if(c){ $("q").value = c.getAttribute("data-chip"); renderQuick(); sfx("tap"); }
+    });
+    $("sndBtn").onclick = function(){
+      SOUND = !SOUND; lsSet(K_SND, SOUND ? "1" : "0"); paintSnd();
+      if(SOUND){ wake(); sfx("tap"); say("소리 켰어요! 이제 뿅 소리 나요 🐶", null); }
+      else say("조용히 볼게요 🤫", null);
+    };
+  }
+
+  // ---------- 리워드 광고 게이트 (공용) ----------
+  /* 모바일 앱(WebView)으로 바꿀 때 이 함수 본문만 AdMob 보상형 광고 호출로 갈아끼우면 됩니다. */
+  function showRewardedAd(seconds, onUnlock){
+    GATE_CB = onUnlock || null;
+    var total = Math.max(1, seconds || 20), left = total;
+    $("gateH").textContent = "잠깐만 기다려 주세요 🐾";
+    $("gateS").textContent = "리포트 열쇠 들고 뛰어가는 중! " + total + "초만 보시면 오늘 무료로 열려요.";
+    $("gateNum").textContent = String(left);
+    $("gate").classList.add("on");
+    if(GATE_T){ clearInterval(GATE_T); GATE_T = null; }
+    GATE_T = setInterval(function(){
+      left--;
+      if(left < 0) left = 0;
+      $("gateNum").textContent = String(left);
+      if(left <= 0){ clearInterval(GATE_T); GATE_T = null; gateDone(); }
+    }, 1000);
+  }
+  function gateDone(){
+    $("gateH").textContent = "열렸어요! 🎉";
+    $("gateS").textContent = "오늘은 무료로 열렸어요. 같은 세션에선 다시 기다리지 않아도 돼요.";
+    sfx("open");
+    setTimeout(function(){ closeGate(true); }, 800);
+  }
+  function closeGate(ok){
+    if(GATE_T){ clearInterval(GATE_T); GATE_T = null; }
+    $("gate").classList.remove("on");
+    var cb = GATE_CB; GATE_CB = null;
+    if(ok && cb) cb();
+  }
+  function setupGate(){
+    $("gateX").onclick = function(){ closeGate(false); };
+    $("gate").addEventListener("click", function(e){ if(e.target === $("gate")) closeGate(false); });
+  }
+
+  // ---------- 라운지 ----------
+  function nick(){
+    var n = lsGet(K_NAME,"");
+    if(!n){ n = NICK[Math.floor(Math.random()*NICK.length)]; lsSet(K_NAME,n); }
+    return n;
+  }
+  function loadMsgs(){
+    try{ var a = JSON.parse(lsGet(K_MSG,"[]")); MSGS = Array.isArray(a) ? a : []; }catch(e){ MSGS = []; }
+  }
+  function saveMsgs(){ try{ lsSet(K_MSG, JSON.stringify(MSGS.slice(-30))); }catch(e){} }
+  function paintChat(){
+    var log = $("chatLog"); if(!log) return;
+    log.innerHTML = MSGS.map(function(m){
+      return '<div class="cb ' + (m.who === "me" ? "me" : "bot") + '">' + esc(m.t) +
+        '<small>' + (m.who === "me" ? esc(m.n || "나") : "🐶 마스코트") + (m.tm ? " · " + esc(m.tm) : "") + '</small></div>';
+    }).join("");
+    log.scrollTop = log.scrollHeight;
+  }
+  function pushMsg(who, txt){
+    var d = new Date();
+    var tm = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+    MSGS.push({who:who, t:txt, n:nick(), tm:tm});
+    if(MSGS.length > 30) MSGS = MSGS.slice(-30);
+    saveMsgs(); paintChat();
+    // CHAT_BACKEND_URL 이 채워지면 여기서 서버로 POST 하면 됩니다.
+  }
+  function replyFor(txt){
+    var t = String(txt), low = t.toLowerCase();
+    var semi = sigById("semi"), coin = sigById("coin"), pqc = sigById("pqc"), pw = sigById("power"), bat = sigById("battery");
+    if(/삼성|하이닉스|닉스|반도체|소부장|hbm|칩/.test(t) && semi)
+      return "반도체는 간밤 SOX " + pctTxt(semi.us.pct) + "였어요. 08:00 프리마켓 갭부터 보고, 엔비디아 10-Q(9일) 나오면 표정이 달라져요 🐶";
+    if(/코인|비트|btc|이더|업비트|두나무/.test(t) && coin)
+      return "비트코인 지금 " + coin.us.value + "달러(" + pctTxt(coin.us.pct) + "). 4.85만 저항 못 넘으면 국장 코인주 반등도 하루짜리예요 🪙";
+    if(/원전|전력|변압기|두산|두빌|hd현대/.test(t) && pw)
+      return "원전·전력은 간밤 OKLO " + pctTxt(pw.us.pct) + "로 더 흘렀어요. 국장은 12/4에 이미 -9.9%, 수주 뉴스 전엔 눈치보기 🐶";
+    if(/에코|2차전지|배터리|테슬라|sdi/.test(t) && bat)
+      return "테슬라는 3일 연속 하락(" + pctTxt(bat.us.pct) + "). 에코프로는 헝가리 재료 논쟁 중이라 개별 변동성이 커요 🔋";
+    if(/양자|pqc|보안|지니|정보인증/.test(t) && pqc)
+      return "PQC는 재료가 살아 있어요(한국정보인증 12/4 상한가). 다만 미국 양자주는 " + pctTxt(pqc.us.pct) + "로 조정, 추격은 조심 🐶";
+    if(/물렸|손실|파란|하락|무서|불안|걱정/.test(t))
+      return "오늘 밤 美는 줄줄이었어요. 물 한 잔 마시고, 내일 08:00 갭 확인하고 결정해요. 여기 있는 건 시황 정리지 추천은 아니에요 🐶💧";
+    if(/불장|상한가|급등|오를|간다|사야/.test(t))
+      return "기대는 좋지만 08:00 프리마켓 갭이 먼저예요. 갭 +5% 이상이면 추격보다 관망이 편해요 🐶";
+    if(/잘자|자러|굿나잇|새벽|졸려/.test(t))
+      return "푹 자요! 내일 07:50 프리마켓 열리면 제가 다시 정리해 둘게요 🌙";
+    var rot = [
+      "음, 그건 아직 데이터에 없어요. 종목명이나 섹터(반도체·원전·2차전지·코인·양자)로 물어봐 주세요 🐶",
+      "간밤 美는 반도체가 무거웠고 코인은 반등했어요. 궁금한 섹터를 말해 주세요!",
+      "숫자는 12/4 마감과 12/7 00:20 코인 기준이에요. 무엇이 궁금해요?"
+    ];
+    return rot[Math.floor(Math.random()*rot.length)];
+  }
+  function botSay(txt){
+    setTimeout(function(){
+      pushMsg("bot", replyFor(txt));
+      sfx(/불장|상한가|급등|오를|간다/.test(txt) ? "up" : "tap");
+    }, 240);
+  }
+  function sendChat(){
+    var inp = $("chatIn"), v = (inp.value || "").trim();
+    if(!v) return;
+    v = v.slice(0,80); inp.value = "";
+    pushMsg("me", v); sfx("tap");
+    say("음… 답장 준비 중이에요 🐶", null);
+    var used = parseInt(lsGet(K_ASK,"0"),10) || 0;
+    if(used < FREE_ASK){ lsSet(K_ASK, String(used+1)); botSay(v); }
+    else showRewardedAd(5, function(){ botSay(v); });
+  }
+  function setupLounge(){
+    $("nameText").textContent = nick();
+    $("nameBtn").onclick = function(){
+      var inp = $("nameIn");
+      if(inp.hidden){ inp.hidden = false; inp.value = nick(); inp.focus(); sfx("tap"); }
+      else inp.hidden = true;
+    };
+    $("nameIn").addEventListener("keydown", function(e){
+      if(e.key !== "Enter") return;
+      e.preventDefault();
+      var v = (this.value || "").trim().slice(0,10);
+      if(v){ lsSet(K_NAME, v); $("nameText").textContent = v; }
+      this.hidden = true; sfx("tap");
+    });
+    $("chatSend").onclick = sendChat;
+    $("chatIn").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); sendChat(); } });
+    loadMsgs(); paintChat();
+  }
+
+  function bootNight(){
+    try{ UNLOCK = JSON.parse(ssGet(K_UNLOCK,"{}")) || {}; }catch(e){ UNLOCK = {}; }
+    SOUND = lsGet(K_SND,"1") !== "0";
+    paintSnd();
+    setupSearch(); setupSigs(); setupGate(); setupLounge();
+    document.addEventListener("pointerdown", function(){ wake(); }, {passive:true});
+  }
+  function setupSigs(){
+    $("sigList").addEventListener("click", function(e){
+      var d = e.target.closest ? e.target.closest("[data-det]") : null;
+      if(d){ openDetail(d.getAttribute("data-det")); return; }
+      var c = e.target.closest ? e.target.closest("[data-cmp]") : null;
+      if(c){ toggleCmp(c.getAttribute("data-cmp")); return; }
+      var card = e.target.closest ? e.target.closest(".sig") : null;
+      if(card && !e.target.closest("a")) openDetail(card.getAttribute("data-sig"));
+    });
+  }
+
+  bootNight();
   load();
 })();
 </script>

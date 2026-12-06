@@ -1,5 +1,5 @@
 /* 국장 브리핑 PWA service worker */
-const CACHE = "kstock-brief-v1";
+const CACHE = "kstock-brief-v2";
 const ASSETS = [
   "./",
   "./index.html",
