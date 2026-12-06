@@ -149,8 +149,8 @@
     text-decoration-color:color-mix(in srgb, var(--accent) 34%, transparent)}
   .lede{margin:18px 0 0;font-size:15px;color:var(--ink-2);max-width:46ch;word-break:keep-all}
   .lede b{font-weight:700;color:var(--ink)}
-  .privacy{margin:14px 0 0;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:7px}
-  .privacy::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.7}
+  .privacy{margin:14px 0 0;font-size:12px;line-height:1.6;color:var(--dim)}
+  .privacy::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.7;margin-right:7px;vertical-align:2px}
 
   /* ── ad ──────────────────────────────────────── */
   .ad-slot[hidden]{display:none}
@@ -305,12 +305,14 @@
   .sec .sub{margin:5px 0 14px;font-size:12px;line-height:1.6;color:var(--dim)}
 
   .missed{list-style:none;margin:0;padding:0}
-  .missed li{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;padding:15px 0;border-top:1px solid var(--line-2)}
+  .missed li{display:grid;grid-template-columns:24px 1fr;gap:11px;align-items:start;padding:15px 0;border-top:1px solid var(--line-2)}
+  .missed .mc{min-width:0}
+  .missed .mt{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
   .missed li:first-child{border-top:none;padding-top:6px}
   .missed .rk{font-size:11.5px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;padding-top:2px}
   .missed h3{margin:0;font-size:14.5px;font-weight:750;letter-spacing:-.022em;line-height:1.42}
   .missed p{margin:4px 0 0;font-size:12px;line-height:1.62;color:var(--muted);word-break:keep-all}
-  .missed .amt{font-size:14.5px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:1px}
+  .missed .amt{font-size:14.5px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}
   .missed .amt small{display:block;font-size:10.5px;font-weight:600;color:var(--dim);text-align:right;letter-spacing:0}
   .empty{margin:6px 0 0;font-size:13px;color:var(--muted)}
 
@@ -353,6 +355,15 @@
   .tbl td.law{color:var(--dim);white-space:nowrap;font-size:10.5px;text-align:right;padding-right:0}
   .scope{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line-2);font-size:11.5px;line-height:1.7;color:var(--dim)}
   .scope b{color:var(--muted);font-weight:700}
+
+  @media (max-width:660px){
+    .tbl thead{display:none}
+    .tbl,.tbl tbody,.tbl tr,.tbl th,.tbl td{display:block;width:auto}
+    .tbl tr{padding:11px 0;border-top:1px solid var(--line-2)}
+    .tbl tbody th{font-size:12.5px;margin:0 0 3px;white-space:normal;color:var(--ink)}
+    .tbl td{padding:0;font-size:11.5px;line-height:1.6}
+    .tbl td.law{text-align:left;margin-top:4px;padding:0;font-size:10px}
+  }
 
   /* faq */
   .faq{border-top:1px solid var(--line-2);margin-top:4px}
@@ -416,7 +427,7 @@
     <!-- ─────────── inputs ─────────── -->
     <section class="sheet glass" aria-label="진단 입력">
       <div class="sheet-head">
-        <h2><b>01</b>내 조건</h2>
+        <h2><b>01</b> 내 조건</h2>
         <p>2026년 1~12월 기준</p>
       </div>
 
@@ -495,6 +506,19 @@
               <input type="range" id="rent" min="0" max="2000000" step="10000" value="500000"
                      aria-label="월세" aria-valuetext="월 60만원">
               <p class="note" id="rent-note">연 600만원 · 세액공제 17%</p>
+            </div>
+          </div>
+        </div>
+        <div class="sub" id="jeonse-sub" hidden>
+          <div>
+            <div class="inner">
+              <div class="fh">
+                <label for="jeonseRepay">전세자금대출 원리금 상환액</label>
+                <span class="fv" id="jeonseRepay-v">0원</span>
+              </div>
+              <input type="range" id="jeonseRepay" min="0" max="10000000" step="100000" value="0"
+                     aria-label="전세자금대출 원리금 상환액" aria-valuetext="0원">
+              <p class="note" id="jeonse-note">상환액의 40%, 주택청약저축과 합쳐 연 400만원까지 소득공제</p>
             </div>
           </div>
         </div>
@@ -612,19 +636,19 @@
       </section>
 
       <section class="sec glass" id="missed" aria-label="놓친 공제">
-        <div class="sec-head"><h2><span class="n">02</span>놓친 공제 <span style="color:var(--dim);font-weight:700">TOP 3</span></h2></div>
+        <div class="sec-head"><h2><span class="n">02</span> 놓친 공제 <span style="color:var(--dim);font-weight:700">TOP 3</span></h2></div>
         <p class="sub">지금 입력값에서 더 받을 수 있는 금액이 큰 순서입니다. 12월 31일 전에 끝낼 수 있는 것부터.</p>
         <ol class="missed" id="missed-list"></ol>
       </section>
 
       <section class="sec glass" id="checklist" aria-label="절세 체크리스트">
-        <div class="sec-head"><h2><span class="n">03</span>1월 전에 할 일</h2></div>
+        <div class="sec-head"><h2><span class="n">03</span> 1월 전에 할 일</h2></div>
         <p class="sub">체크한 항목은 이 브라우저에 저장됩니다.</p>
         <div class="check" id="check-list" role="group" aria-label="절세 체크리스트"></div>
       </section>
 
       <section class="sec glass" id="reports" aria-label="상세 리포트">
-        <div class="sec-head"><h2><span class="n">04</span>더 정확하게</h2></div>
+        <div class="sec-head"><h2><span class="n">04</span> 더 정확하게</h2></div>
         <p class="sub">맞벌이 배분·주택자금·감면까지 반영한 개인별 계산서. 그로블 입점 준비 중입니다.</p>
         <div class="tiers">
           <article class="tier">
@@ -964,6 +988,12 @@ function opportunities(s, r){
       body:'연 ' + Math.round(r.rent.annual / 10000) + '만원 중 1,000만원까지만 대상입니다. 초과분은 공제되지 않습니다.' });
   }
 
+  if (s.home === 'jeonse' && !s.jeonseRepay){
+    out.push({ id:'jeonse', amt: Math.min(4000000 * eff, cap),
+      title:'전세자금대출 상환액 400만원 공제',
+      body:'무주택 세대주가 국민주택규모 이하 주택을 임차하려고 빌린 돈을 갚았다면 상환액의 40%를 소득공제합니다. 청약저축과 합쳐 연 400만원까지입니다.' });
+  }
+
   if (!s.insurance){
     out.push({ id:'insurance', amt: Math.min(132000, cap),
       title:'보장성보험 12만원 공제',
@@ -1183,8 +1213,9 @@ function opportunities(s, r){
 
     $('home-v').textContent = S.home === 'rent' ? '월세 ' + man(S.rent) + '만' : (S.home === 'jeonse' ? '전세' : '자가');
     var rentSub = $('rent-sub');
-    if (S.home === 'rent') { rentSub.hidden = false; }
-    else { rentSub.hidden = true; }
+    rentSub.hidden = S.home !== 'rent';
+    var jeonseSub = $('jeonse-sub');
+    jeonseSub.hidden = S.home !== 'jeonse';
     $('rent-v').firstChild.textContent = man(S.rent);
     $('rent').setAttribute('aria-valuetext', '월 ' + man(S.rent) + '만원');
     var rn = S.home === 'rent'
@@ -1194,8 +1225,13 @@ function opportunities(s, r){
     setText($('rent-note'), rn);
     var hn = S.home === 'rent'
       ? '무주택 세대주 · 총급여 8,000만원 이하 · 계약서 주소와 주민등록 주소가 같아야 합니다.'
-      : (S.home === 'jeonse' ? '전세자금대출 원리금 상환액은 40% 소득공제(연 400만 한도). 이 계산에는 넣지 않았습니다.' : '주택담보대출 이자는 이 계산에 넣지 않았습니다. 별도 소득공제 대상입니다.');
+      : (S.home === 'jeonse' ? '무주택 세대주 · 국민주택규모(85㎡) 이하 또는 기준시가 4억원 이하 주택을 임차한 경우.' : '주택담보대출 이자는 이 계산에 넣지 않았습니다. 별도 소득공제 대상입니다.');
     setText($('home-note'), hn);
+    setText($('jeonseRepay-v'), S.jeonseRepay ? won(S.jeonseRepay) : '0원');
+    $('jeonseRepay').setAttribute('aria-valuetext', S.jeonseRepay ? won(S.jeonseRepay) : '0원');
+    setText($('jeonse-note'), S.jeonseRepay
+      ? '소득공제 ' + man(r.housing) + '만원 적용 · 주택청약저축과 합쳐 연 400만원 한도'
+      : '상환액의 40%, 주택청약저축과 합쳐 연 400만원까지 소득공제');
 
     $('card-v').firstChild.textContent = man(S.credit + S.debit);
     setText($('credit-v'), S.credit ? man(S.credit) + '만원' : '0원');
@@ -1278,8 +1314,9 @@ function opportunities(s, r){
     var ops = opportunities(S, r).slice(0, 3);
     el.missed.innerHTML = ops.map(function(o, i){
       var amt = o.amt >= 10000 ? '+' + man(o.amt) + '만원' : (o.amt > 0 ? '+' + won(o.amt) : '확인');
-      return '<li><span class="rk">' + pad(i + 1) + '</span><div><h3>' + o.title + '</h3><p>' + o.body + '</p></div>' +
-             '<span class="amt">' + amt + (o.amt >= 10000 ? '<small>예상 절세</small>' : (o.amt > 0 ? '<small>예상 절세</small>' : '')) + '</span></li>';
+      return '<li><span class="rk">' + pad(i + 1) + '</span><div class="mc"><div class="mt"><h3>' + o.title + '</h3>' +
+             '<span class="amt">' + amt + (o.amt > 0 ? '<small>예상 절세</small>' : '') + '</span></div>' +
+             '<p>' + o.body + '</p></div></li>';
     }).join('') || '<li><p class="empty">지금 입력값에서는 추가로 챙길 공제가 크지 않습니다. 아래 체크리스트에서 빠진 서류만 확인하세요.</p></li>';
 
     /* checklist */
@@ -1330,7 +1367,9 @@ function opportunities(s, r){
     }
     if (s.home === 'jeonse'){
       out.push({ id:'c-jeonse', t:'전세자금대출 원리금 상환액 증명서 챙기기',
-        d:'상환액의 40%, 청약저축과 합쳐 연 400만원까지 소득공제됩니다. 이 계산에는 아직 반영되지 않았습니다.' });
+        d: s.jeonseRepay
+          ? '위 상환액이 계산에 반영되어 있습니다. 금융기관 상환증명서를 회사에 내야 인정됩니다.'
+          : '상환액의 40%, 청약저축과 합쳐 연 400만원까지 소득공제됩니다. 위 칸에 상환액을 넣어보세요.' });
     }
     out.push({ id:'c-hometax', t:'1월 간소화서비스에서 누락 항목 확인',
       d:'안경·콘택트렌즈(1인 50만), 산후조리원(200만), 교복(1인 50만), 현장체험학습비(30만)는 조회되지 않아 영수증이 필요합니다.' });
