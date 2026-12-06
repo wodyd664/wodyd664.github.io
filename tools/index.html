@@ -32,6 +32,7 @@
     --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7); }
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -214,6 +215,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
       <input type="checkbox" id="pdfSplitEach" style="width:17px;height:17px;flex:none">
       <span data-i18n="eachPage">Save every page as a separate PDF</span>
     </label>
+    <div class="hint" style="margin:-6px 0 12px" data-i18n="multiHint">When saving many files, allow multiple downloads if your browser asks.</div>
     <div class="btnrow">
       <button class="btn" id="pdfSplitBtn" type="button" data-i18n="splitBtn">Split &amp; download</button>
     </div>
@@ -416,7 +418,6 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
   </div>
 </footer>
 
-<script src="vendor/pdf-lib.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script>
 (function () {
@@ -467,12 +468,14 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
       rangeLabel: 'Pages to keep',
       rangeHint: 'Example: 1-3, 5, 8-10 — leave empty to keep all pages',
       eachPage: 'Save every page as a separate PDF',
+      multiHint: 'When saving many files, allow multiple downloads if your browser asks.',
       splitBtn: 'Split & download',
       splitInfo: '{n} pages in this file',
       splitBad: 'Check the page numbers — this file has {n} pages.',
       splitDone: 'Saved {n} file(s).',
       needFile: 'Choose a file first.',
       badPdf: 'This file could not be read as a PDF.',
+      pdfFail: 'The PDF engine could not be loaded. Check your connection and try again.',
       encrypted: 'This PDF is password-protected, so it cannot be opened here.',
       dataTitle: 'CSV / Excel ↔ JSON',
       dataDesc: 'Paste or upload data and convert it to JSON, a clean CSV, Excel, or a Markdown table. A JSON array can be turned into a table the same way.',
@@ -508,6 +511,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
       imgTitle: 'Compress & convert images',
       imgDesc: 'Shrink JPG, PNG, and WebP files and switch between formats. Set a quality level, resize if you need to, then download.',
       imgChoose: 'Choose images',
+      imgSelected: '{n} image(s) selected · {size}',
       fmtLabel: 'Output format',
       fmtKeep: 'Keep original',
       maxDim: 'Max width / height',
@@ -590,12 +594,14 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
       rangeLabel: '남길 페이지',
       rangeHint: '예: 1-3, 5, 8-10 — 비워두면 전체 페이지',
       eachPage: '페이지마다 따로 PDF로 저장',
+      multiHint: '파일을 여러 개 저장할 때 브라우저가 ‘여러 개 다운로드 허용’을 물으면 허용을 눌러 주세요.',
       splitBtn: '나눠서 다운로드',
       splitInfo: '이 파일은 {n}쪽입니다',
       splitBad: '페이지 번호를 확인하세요. 이 파일은 {n}쪽입니다.',
       splitDone: '파일 {n}개를 저장했습니다.',
       needFile: '먼저 파일을 선택하세요.',
       badPdf: 'PDF 파일로 읽을 수 없습니다.',
+      pdfFail: 'PDF 처리 엔진을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.',
       encrypted: '암호가 걸린 PDF라 여기서 열 수 없습니다.',
       dataTitle: 'CSV · 엑셀 ↔ JSON',
       dataDesc: '데이터를 붙여넣거나 업로드하면 JSON, 정리된 CSV, 엑셀, 마크다운 표로 바꿔 줍니다. JSON 배열도 같은 방법으로 표로 만들 수 있습니다.',
@@ -631,6 +637,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
       imgTitle: '이미지 압축 · 형식 변환',
       imgDesc: 'JPG·PNG·WebP 용량을 줄이고 형식도 바꿉니다. 품질을 고르고 필요하면 크기를 줄여 저장하세요.',
       imgChoose: '이미지 선택',
+      imgSelected: '이미지 {n}개 선택됨 · {size}',
       fmtLabel: '저장 형식',
       fmtKeep: '원본 유지',
       maxDim: '최대 가로/세로',
@@ -704,10 +711,16 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
       el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
     });
     try { localStorage.setItem('fft-lang', lang); } catch (e) {}
+    document.querySelectorAll('.status').forEach(function (el) { el.className = 'status'; el.textContent = ''; });
     if (lastTable) renderPreview(lastTable);
     renderPdfList();
     updateSplitInfo();
     refreshQrLabels();
+    if (imgResults && imgResults.length) {
+      renderImageResults(imgResults);
+      $('#imgAllRow').hidden = imgResults.filter(function (r) { return !r.error; }).length < 2;
+    }
+    if (qrData) drawQr();
   }
 
   /* ---------------------------- helpers --------------------------- */
@@ -812,6 +825,20 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
 
   /* ============================ PDF ============================== */
   var pdfFiles = [];   // {file, pages, id}
+  var pdfPromise = null;
+
+  function loadPdfLib() {
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    if (pdfPromise) return pdfPromise;
+    pdfPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'vendor/pdf-lib.min.js';
+      s.onload = function () { window.PDFLib ? resolve(window.PDFLib) : reject(new Error(t('pdfFail'))); };
+      s.onerror = function () { pdfPromise = null; reject(new Error(t('pdfFail'))); };
+      document.head.appendChild(s);
+    });
+    return pdfPromise;
+  }
 
   function renderPdfList() {
     var ul = $('#pdfMergeList');
@@ -865,6 +892,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
   async function addPdfFiles(fileList) {
     var st = $('#pdfMergeStatus');
     var added = 0;
+    try { await loadPdfLib(); } catch (e) { setStatus(st, 'err', e.message); return; }
     for (var i = 0; i < fileList.length; i++) {
       var f = fileList[i];
       if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') continue;
@@ -899,6 +927,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
     if (pdfFiles.length < 2) { setStatus(st, 'err', t('mergeNeedTwo')); return; }
     try {
       var out = await withPrep(st, async function () {
+        await loadPdfLib();
         var merged = await PDFLib.PDFDocument.create();
         for (var i = 0; i < pdfFiles.length; i++) {
           var bytes = await pdfFiles[i].file.arrayBuffer();
@@ -936,13 +965,16 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
     var st = $('#pdfSplitStatus');
     splitFile = f; splitDoc = null;
     try {
+      await loadPdfLib();
       var bytes = await f.arrayBuffer();
       splitDoc = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
       updateSplitInfo();
       hideStatus(st);
     } catch (err) {
+      var msg = /encrypt/i.test(err.message || '') ? t('encrypted') : t('badPdf');
+      if (!window.PDFLib) msg = t('pdfFail');
       updateSplitInfo();
-      setStatus(st, 'err', t('badPdf'));
+      setStatus(st, 'err', msg);
     }
   });
 
@@ -981,6 +1013,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
     var each = $('#pdfSplitEach').checked;
     try {
       var jobs = await withPrep(st, async function () {
+        await loadPdfLib();
         if (!splitDoc) throw new Error(t('badPdf'));
         var bytes = await splitFile.arrayBuffer();
         var src = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
@@ -1345,8 +1378,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
     var st = $('#imgStatus');
     hideStatus(st);
     if (imgFiles.length) {
-      setStatus(st, 'busy', t('run'));
-      $('#imgStatus').textContent = t('run') + ' — ' + imgFiles.length + ' · ' + fmtBytes(imgFiles.reduce(function (a, f) { return a + f.size; }, 0));
+      setStatus(st, 'busy', t('imgSelected', { n: imgFiles.length, size: fmtBytes(imgFiles.reduce(function (a, f) { return a + f.size; }, 0)) }));
     }
   }
   $('#imgClearBtn').addEventListener('click', function () {
@@ -1630,7 +1662,6 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
   $('#langToggle').addEventListener('click', function () {
     applyLang(lang === 'en' ? 'ko' : 'en');
     document.querySelectorAll('.ad-ph').forEach(function (p) { p.textContent = t('adPh'); });
-    if (qrData) drawQr();
   });
 })();
 </script>
