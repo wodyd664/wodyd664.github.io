@@ -200,23 +200,24 @@ header.site{position:sticky;top:0;z-index:40;
 .sheet-head .meta{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.6}
 .block{padding:26px 0;border-top:1px solid var(--line)}
 .block:first-of-type{border-top:0}
-.block-title{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin-bottom:16px}
+.block-title{font-size:10.5px;letter-spacing:.16em;color:var(--dim);margin-bottom:14px}
+.block-title em{font-style:normal;color:var(--muted);letter-spacing:.02em;margin-left:8px}
 .block h3{font-size:15px;font-weight:650;letter-spacing:-.03em}
 .block p.lead{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.7}
 .body-copy{font-size:14px;color:var(--ink-2);line-height:1.78;margin-top:12px;letter-spacing:-.005em}
 
 /* pillars */
-.pillars{display:grid;grid-template-columns:repeat(4,1fr);border-radius:16px;overflow:hidden;
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:16px;overflow:hidden;
   background:rgba(255,255,255,.025);border:1px solid var(--line)}
-.pillars.three{grid-template-columns:repeat(3,1fr)}
-.pcol{padding:16px 4px 13px;text-align:center;border-left:1px solid var(--line)}
+.pillars.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pcol{min-width:0;padding:16px 3px 13px;text-align:center;border-left:1px solid var(--line);overflow:hidden}
 .pcol:first-child{border-left:0}
 .pcol .pos{font-size:10px;letter-spacing:.16em;color:var(--dim)}
 .pcol .god{font-size:10.5px;color:var(--muted);height:15px;margin-top:3px}
 .pcol .ch{font-family:var(--serif);font-weight:600;line-height:1.24;letter-spacing:0}
-.pcol .ch.stem{font-size:31px;margin-top:6px}
-.pcol .ch.branch{font-size:31px;margin-top:1px}
-.pcol .hid{font-size:9.5px;color:var(--dim);margin-top:9px;letter-spacing:.02em;line-height:1.5}
+.pcol .ch.stem{font-size:clamp(24px,7.6vw,31px);margin-top:6px}
+.pcol .ch.branch{font-size:clamp(24px,7.6vw,31px);margin-top:1px}
+.pcol .hid{font-size:9px;color:var(--dim);margin-top:9px;letter-spacing:0;line-height:1.55;word-break:keep-all}
 .pcol .hid b{color:var(--muted);font-weight:500}
 .pcol.is-day{background:rgba(219,200,166,.06)}
 .term-line{font-size:11.5px;color:var(--dim);margin-top:16px;line-height:1.7}
@@ -243,16 +244,13 @@ header.site{position:sticky;top:0;z-index:40;
 .kv dd{margin:0;color:var(--ink-2);line-height:1.7}
 
 /* 2027 */
-.year-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-.year-gan{font-family:var(--serif);font-size:26px;letter-spacing:.02em;color:var(--accent);
-  padding:8px 12px;border-radius:12px;background:rgba(219,200,166,.08);border:1px solid rgba(219,200,166,.2)}
-.year-head h3{font-size:15.5px}
-.year-head p{font-size:11.5px;color:var(--dim);margin-top:4px}
+.year-head h3{font-size:16px;letter-spacing:-.03em}
+.year-head p{font-size:11.5px;color:var(--dim);margin-top:5px;line-height:1.6}
 .cats{display:grid;gap:0;margin-top:6px}
-.cat{display:grid;grid-template-columns:52px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.cat{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
 .cat:first-child{border-top:0}
-.cat b{font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:600;padding-top:2px}
-.cat p{font-size:13.5px;color:var(--ink-2);line-height:1.72}
+.cat b{font-size:10.5px;letter-spacing:.06em;color:var(--muted);font-weight:600;padding-top:3px;white-space:nowrap}
+.cat p{font-size:13px;color:var(--ink-2);line-height:1.72}
 .rels{font-size:12px;color:var(--muted);line-height:1.75;margin-top:14px;padding:14px 16px;border-radius:14px;
   background:rgba(219,200,166,.06);border:1px solid rgba(219,200,166,.15)}
 .months{display:grid;grid-template-columns:repeat(6,1fr);margin-top:18px;border-top:1px solid var(--line)}
@@ -490,13 +488,10 @@ footer a:hover{color:var(--accent)}
     </div>
 
     <div class="block">
-      <p class="block-title">2027 정미년</p>
+      <p class="block-title">2027 · 정미년(丁未) <em id="seunScore"></em></p>
       <div class="year-head">
-        <div class="year-gan">丁未</div>
-        <div>
-          <h3 id="seunTitle">—</h3>
-          <p id="seunSub">—</p>
-        </div>
+        <h3 id="seunTitle">—</h3>
+        <p id="seunSub">—</p>
       </div>
       <div class="cats" id="seunCats"></div>
       <div id="seunRel"></div>
@@ -1893,10 +1888,12 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
     /* 2027 */
     var se = info.seun;
     $('seunTitle').textContent = C.TEN_MEAN[se.ten].n + '의 해 — ' + C.TEN_MEAN[se.ten].k;
-    $('seunSub').textContent = '2027년 2월 4일 10:46 입춘부터 · 띠 양(羊) · ' + ['', '조심', '주의', '무난', '좋음', '매우 좋음'][se.score];
+    $('seunSub').textContent = '2027년 2월 4일 10:46 입춘부터 2028년 입춘 전까지 · 띠 양(羊)';
+    $('seunScore').textContent = ['', '조심', '주의', '무난', '좋음', '매우 좋음'][se.score];
     var cats = '';
+    var short = { '총운': '총운', '재물': '재물', '일·직장': '일', '연애·관계': '연애', '건강': '건강' };
     se.lines.forEach(function (l) {
-      cats += '<div class="cat"><b>' + l.t + '</b><p>' + l.body + '</p></div>';
+      cats += '<div class="cat"><b>' + (short[l.t] || l.t) + '</b><p>' + l.body + '</p></div>';
     });
     $('seunCats').innerHTML = cats;
     $('seunRel').innerHTML = se.rel.length ? '<p class="rels">' + se.rel.join('<br>') + '</p>' : '';
