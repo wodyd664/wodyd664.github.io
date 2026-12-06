@@ -2008,7 +2008,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
   }
   function drawCard() {
     if (!last) return null;
-    var c = last.c, info = last.info, W = 1080, H = 1500;
+    var c = last.c, info = last.info, W = 1080, H = 1330;
     var cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
@@ -2065,18 +2065,18 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
 
     g.textAlign = 'left';
     g.fillStyle = sand; g.font = '600 28px ' + sans;
-    g.fillText(info.daymaster.n + ' · ' + info.daymaster.t, ex, 990);
+    g.fillText(info.daymaster.n + ' · ' + info.daymaster.t, ex, 950);
     g.fillStyle = '#c8c6c0'; g.font = '400 24px ' + sans;
-    wrapText(g, info.dayju, ex, 1034, ew, 38, 3);
+    wrapText(g, info.dayju, ex, 994, ew, 38, 3);
 
     g.fillStyle = sand; g.font = '600 28px ' + sans;
-    g.fillText('2027 정미년 · ' + C.TEN_MEAN[info.seun.ten].k, ex, 1200);
+    g.fillText('2027 정미년 · ' + C.TEN_MEAN[info.seun.ten].k, ex, 1110);
     g.fillStyle = '#c8c6c0'; g.font = '400 24px ' + sans;
-    wrapText(g, info.seun.lines[0].body.replace('2027년은 정미(丁未)년, ', ''), ex, 1244, ew, 38, 3);
+    wrapText(g, info.seun.lines[0].body.replace('2027년은 정미(丁未)년, ', ''), ex, 1154, ew, 38, 3);
 
     g.textAlign = 'center';
     g.fillStyle = '#5d5e60'; g.font = '400 22px ' + sans;
-    g.fillText('wodyd664.github.io/saju', W / 2, H - 52);
+    g.fillText('wodyd664.github.io/saju', W / 2, H - 46);
     return cv;
   }
   function saveImage() {
