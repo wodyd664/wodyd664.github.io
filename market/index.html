@@ -298,7 +298,7 @@
       <div class="flow" id="fxBox" style="margin-top:10px"></div>
     </section>
 
-    <div class="ad-wrap">
+    <div class="ad-wrap" id="adWrap" hidden>
       <span class="ad-label">AD</span>
       <div class="ad-slot" id="adTop" hidden>
         <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins>
@@ -538,9 +538,9 @@
     // ads
     var client = s.adsense_client || "";
     if(client && s.ad_slot){
-      var box = $("adTop");
-      box.hidden = false;
-      var ins = box.querySelector("ins.adsbygoogle");
+      $("adWrap").hidden = false;
+      $("adTop").hidden = false;
+      var ins = $("adTop").querySelector("ins.adsbygoogle");
       ins.setAttribute("data-ad-client", client);
       ins.setAttribute("data-ad-slot", s.ad_slot);
       try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){}
