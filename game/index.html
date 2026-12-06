@@ -681,7 +681,7 @@ function maxBuyQty(id) { return Math.floor(S.cash / priceAt(id, S.t)); }
 /* ---------- 지지도 ---------- */
 function supCostPerPoint(regionId) {
   var r = REGION_MAP[regionId];
-  var base = 120000 * (0.4 + r.weight);           /* 기본 단가 */
+  var base = 480000 * (0.4 + r.weight);           /* 기본 단가 */
   var era = 1 + S.t / 180;                        /* 시대별 물가 */
   var cur = S.support[regionId];
   return base * era * (1 + cur / 100 * 0.9);
@@ -824,7 +824,7 @@ function applyChoice(ev, idx) {
     else if (k === 'buy') { var q = fx.qty || 10; var canBuy = Math.min(q, maxBuyQty(fx.buy)); if (canBuy > 0) buy(fx.buy, canBuy); }
     else if (k === 'gamble') {
       if (v < 0) { var lose = Math.min(-v, S.cash); if (lose > 0) { S.cash -= lose; msg = '정보는 틀렸다. ' + fmt(lose) + '원을 잃었다.'; } }
-      else if (Math.random() < 0.28) { S.cash += 1200000000; msg = '1등 당첨! 12억 원이 들어왔다.'; S.log.push({ t: S.t, m: '🎰 로또 1등 당첨! 12억 원.' }); }
+      else if (Math.random() < 0.0004) { S.cash += 1200000000; msg = '1등 당첨! 12억 원이 들어왔다.'; S.log.push({ t: S.t, m: '🎰 로또 1등 당첨! 12억 원.' }); }
       else { msg = '꽝. 5천 원이 사라졌다.'; }
     }
     else if (k === 'panic') { msg = '시장 공포에 휩쓸렸다. 다음 달 차트를 지켜보자.'; }
@@ -1025,8 +1025,7 @@ function viewHome() {
     var dis = localStorage.getItem('jaebul_install_hide');
     var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
     if (!dis && !standalone) {
-      inst = '<div class="install-banner"><div style="font-size:20px">📲</div><div class="t">' +
-        '<b>홈 화면에 추가</b>하면 앱처럼 전체화면으로 즐길 수 있어요.<br>아이폰은 <b>공유 → 홈 화면에 추가</b>, 안드로이드는 <b>메뉴 → 앱 설치</b></div>' +
+      inst = '<div class="install-banner"><div class="t"><b>📲 홈 화면에 추가</b>하면 앱처럼 전체화면으로 즐길 수 있어요.<br>아이폰은 <b>공유 → 홈 화면에 추가</b>, 안드로이드는 <b>메뉴 → 앱 설치</b>.</div>' +
         '<button class="btn xs ghost" data-act="hideinstall">닫기</button></div>';
     }
   } catch (e) {}
@@ -1142,6 +1141,7 @@ function viewInvest() {
       (pnl >= 0 ? '+' : '') + fmt(pnl) + '원<br><span class="tiny">' + (pnl >= 0 ? '+' : '') + pnlPct.toFixed(1) + '%</span></div></div></div>' +
       '<div class="hr"></div>' +
       '<div class="row tiny muted"><span>현금 ' + fmt(S.cash) + '원</span><span>실현손익 ' + (S.realized >= 0 ? '+' : '') + fmt(S.realized) + '원</span></div>' +
+      '<button class="btn primary block mt" data-act="next">다음 달 ▶  ' + dateStr(S.t + 1) + '</button>' +
     '</div>' +
 
     '<div class="card">' +
@@ -1268,7 +1268,7 @@ function render() {
 /* ---------- 시트 공통 ---------- */
 function openSheet(html, cls) {
   SHEET = cls || 'x';
-  $('#modal').innerHTML = '<div class="sheet-bg" data-act="bgclose"><div class="sheet" onclick="event.stopPropagation()">' + html + '</div></div>';
+  $('#modal').innerHTML = '<div class="sheet-bg" id="sheetBg"><div class="sheet">' + html + '</div></div>';
 }
 function closeSheet() {
   SHEET = null;
@@ -1634,7 +1634,7 @@ document.addEventListener('click', function (e) {
   var arg = t.getAttribute('data-arg');
 
   if (act === 'tab') { TAB = arg; render(); return; }
-  if (act === 'bgclose') { if (SHEET !== 'event' && SHEET !== 'dt') closeSheet(); return; }
+  if (act === 'bgclose') { return; }
   if (act === 'close') { closeSheet(); return; }
 
   if (act === 'next') { doNext(1); return; }
@@ -1734,6 +1734,13 @@ document.addEventListener('click', function (e) {
 });
 
 var curRegion = 'seoul';
+
+/* 바깥을 눌러 닫기 (선택이 필요한 시트는 제외) */
+document.addEventListener('click', function (e) {
+  if (e.target && e.target.id === 'sheetBg') {
+    if (SHEET !== 'event' && SHEET !== 'dt' && SHEET !== 'ending') closeSheet();
+  }
+}, true);
 
 /* 입력 이벤트 */
 document.addEventListener('input', function (e) {
