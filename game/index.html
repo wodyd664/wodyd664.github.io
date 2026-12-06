@@ -252,6 +252,11 @@ main{flex:1;padding:12px 13px 104px;overflow-x:hidden}
 .flex1{flex:1}
 .nowrap{white-space:nowrap}
 
+.help{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(246,201,92,.14);border:1px solid rgba(246,201,92,.3);color:var(--gold);
+  font-size:11px;font-weight:900;line-height:1;padding:0}
+.help:active{background:rgba(246,201,92,.3)}
+
 </style>
 </head>
 <body>
@@ -260,7 +265,7 @@ main{flex:1;padding:12px 13px 104px;overflow-x:hidden}
     <div class="brand"><span class="mark">上</span>이번 생은 상한가 <small>× 대한민국 제패</small></div>
     <div class="timebar">
       <div><b id="tb-date">1998.03</b> <span class="era" id="tb-era">IMF</span></div>
-      <div>만 <b id="tb-age">10</b>세 · <span id="tb-office">무직</span></div>
+      <div style="display:flex;align-items:center;gap:7px"><span>만 <b id="tb-age">10</b>세 · <span id="tb-office">무직</span></span><button class="help" data-act="help" aria-label="플레이 가이드">?</button></div>
     </div>
   </header>
   <main id="view"></main>
@@ -1073,7 +1078,7 @@ function viewHome() {
 
     '<div class="card">' +
       '<h3>' + day.y + '년, 세상은 <span class="sub">' + esc(HISTORY[day.y] || '조용한 해') + '</span></h3>' +
-      '<div class="small muted">' + esc(ASSETS[0].theme) + ' 지수는 올해 ' +
+      '<div class="small muted">' + esc(ASSETS[0].theme) + ' 지수는 이번 달 ' +
         (pctChange('SEMI', S.t) >= 0 ? '상승' : '하락') + ' 흐름. 당신의 선택이 자산을 바꾼다.</div>' +
     '</div>' +
 
@@ -1665,6 +1670,23 @@ document.addEventListener('click', function (e) {
   }
   if (act === 'doreti') { endGame('당신이 스스로 인생을 정리했다.'); save(); render(); openEnding(); return; }
 
+  if (act === 'help') {
+    openSheet('<div class="sheet-head"><h2>플레이 가이드</h2>' +
+      '<div class="small muted">1998년 3월, 열 살, 3만 원. 2026년 12월까지 345개월.</div>' +
+      '<button class="close" data-act="close">✕</button></div>' +
+      '<div class="card" style="padding:12px;margin-bottom:0">' +
+      '<div class="small" style="line-height:1.9">' +
+      '<b class="gold-text">1. 인생</b> — <b>다음 달 ▶</b>으로 시간이 흐릅니다. 매달 소득·생활비·사건이 생깁니다.<br>' +
+      '<b class="gold-text">2. 투자</b> — 종목을 눌러 <b>매수/매도</b>. <b>30초 단타</b>는 한 달에 1회, 캔들 차트로 즉석 수익.<br>' +
+      '<b class="gold-text">3. 정치</b> — 진영을 고르고, 지역에 자금을 넣어 <b>지지도</b>를 올린 뒤 선거에 출마합니다.<br>' +
+      '<b class="gold-text">4. 선거 사다리</b> — 구청장·시장 → 광역단체장 → 국회의원 → <b>대통령</b>.<br>' +
+      '<b class="gold-text">5. 권력의 대가</b> — 당선되면 공약과 세율을 정합니다. 세율은 12월 양도세로, 공약은 매달 수익률로 <b>내 자산에 실제 반영</b>.<br>' +
+      '<b class="gold-text">6. 결말</b> — 2026년이 되거나 <b>인생 정리</b>를 누르면 자산·직책으로 등급이 매겨집니다.<br><br>' +
+      '진행 상황은 자동 저장됩니다. 실존 기업이 아닌 가상 종목의 게임입니다.' +
+      '</div></div>' +
+      '<button class="btn primary block mt" data-act="close">알겠습니다</button>', 'help');
+    return;
+  }
   if (act === 'hideinstall') { try { localStorage.setItem('jaebul_install_hide', '1'); } catch (er) {} render(); return; }
 
   if (act === 'trade') { openTrade(arg); return; }
