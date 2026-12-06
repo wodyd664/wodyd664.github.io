@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Online PDF, Excel &amp; Image Tools — Merge PDF, Compress Images, QR Code</title>
+<meta name="description" content="Free browser-based file tools: merge and split PDFs, convert CSV and Excel to JSON, compress images to JPG/PNG/WebP, and generate high-resolution QR codes. No sign-up, no upload — every file is processed inside your browser.">
+<link rel="canonical" href="https://wodyd664.github.io/tools/">
+<link rel="alternate" hreflang="en" href="https://wodyd664.github.io/tools/">
+<link rel="alternate" hreflang="ko" href="https://wodyd664.github.io/tools/?lang=ko">
+<link rel="alternate" hreflang="x-default" href="https://wodyd664.github.io/tools/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Online PDF, Excel &amp; Image Tools">
+<meta property="og:description" content="Merge PDFs, convert CSV/Excel to JSON, compress images, and create QR codes — free, in your browser.">
+<meta property="og:url" content="https://wodyd664.github.io/tools/">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Cpath d='M30 26h28l14 14v34H30z' fill='%23fff'/%3E%3Cpath d='M58 26v14h14' fill='%23bfdbfe'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Free File Tools","url":"https://wodyd664.github.io/tools/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free in-browser tools to merge and split PDFs, convert CSV and Excel to JSON, compress and convert images, and generate QR codes.","inLanguage":["en","ko"]}
+</script>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --ink:#111827; --muted:#5b6472; --line:#e5e7eb;
+  --brand:#2563eb; --brand-ink:#1d4ed8; --brand-soft:#eff4ff;
+  --ok:#0f9d58; --ok-soft:#eaf7ef; --err:#d93025; --err-soft:#fdecea;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -12px rgba(16,24,40,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1117; --card:#151b23; --ink:#e6edf3; --muted:#98a2b3; --line:#242c37;
+    --brand:#5b8cff; --brand-ink:#8ab0ff; --brand-soft:#17233c;
+    --ok:#3ddc84; --ok-soft:#122a1e; --err:#ff6b6b; --err-soft:#2a1315;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7); }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Roboto,"Helvetica Neue",Arial,sans-serif;
+  word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--brand-ink);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:940px;margin:0 auto;padding:0 18px}
+header.site{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--line)}
+.site-in{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:750;letter-spacing:-.02em;color:var(--ink);font-size:1.02rem}
+.brand:hover{text-decoration:none}
+.logo{width:26px;height:26px;border-radius:8px;background:var(--brand);display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800}
+.spacer{flex:1}
+.langbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+  padding:7px 14px;font-size:.85rem;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.langbtn:hover{border-color:var(--brand);color:var(--brand-ink)}
+.hero{padding:34px 0 6px}
+h1{font-size:clamp(1.55rem,4vw,2.15rem);line-height:1.25;margin:0 0 10px;letter-spacing:-.03em}
+.hero p{margin:0;color:var(--muted);max-width:66ch;font-size:1rem}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--ok-soft);color:var(--ok);
+  font-size:.78rem;font-weight:700;border-radius:999px;padding:4px 11px;margin-bottom:12px}
+main{padding:18px 0 40px}
+.ad-slot{border:1px dashed var(--line);border-radius:var(--radius);background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;margin:18px 0;min-height:96px}
+.ad-tag{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);opacity:.75}
+.ad-ph{color:var(--muted);font-size:.8rem;opacity:.6}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;box-shadow:var(--shadow);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;white-space:nowrap;border:0;background:transparent;color:var(--muted);font:inherit;
+  font-size:.87rem;font-weight:650;padding:9px 15px;border-radius:999px;cursor:pointer;transition:.15s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--brand);color:#fff;box-shadow:0 2px 10px -2px rgba(37,99,235,.55)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;margin-top:16px;box-shadow:var(--shadow)}
+.panel[hidden]{display:none}
+h2{font-size:1.12rem;margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+h3{font-size:.95rem;margin:22px 0 8px}
+.field{margin:0 0 14px}
+label.lbl{display:block;font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:.92rem;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+textarea{min-height:120px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1 1 160px;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;
+  background:var(--brand);color:#fff;font:inherit;font-size:.92rem;font-weight:700;padding:11px 20px;cursor:pointer;
+  transition:.15s;box-shadow:0 2px 10px -4px rgba(37,99,235,.6)}
+.btn:hover:not(:disabled){background:var(--brand-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:650}
+.btn.ghost:hover:not(:disabled){border-color:var(--brand);color:var(--brand-ink);background:transparent}
+.btn.sm{padding:7px 13px;font-size:.82rem;border-radius:9px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);
+  font-size:.88rem;cursor:pointer;transition:.15s;background:var(--bg)}
+.drop:hover,.drop.over{border-color:var(--brand);color:var(--brand-ink);background:var(--brand-soft)}
+.drop input{display:none}
+.hint{font-size:.78rem;color:var(--muted);margin-top:5px}
+.status{margin-top:14px;font-size:.87rem;border-radius:10px;padding:0;display:none}
+.status.show{display:block;padding:11px 14px}
+.status.busy{background:var(--brand-soft);color:var(--brand-ink);display:block;padding:11px 14px}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.err{background:var(--err-soft);color:var(--err)}
+.status .bar{height:5px;border-radius:99px;background:rgba(37,99,235,.18);margin-top:9px;overflow:hidden}
+.status .bar i{display:block;height:100%;width:2%;border-radius:99px;background:var(--brand);transition:width .18s linear}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;
+  border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+ul.filelist{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+ul.filelist li{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;padding:9px 11px;font-size:.86rem}
+ul.filelist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.filelist .pg{color:var(--muted);font-size:.78rem;white-space:nowrap}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:8px;
+  width:28px;height:28px;line-height:1;cursor:pointer;font-size:.8rem;padding:0}
+.iconbtn:hover{color:var(--err);border-color:var(--err)}
+.iconbtn.mv:hover{color:var(--brand-ink);border-color:var(--brand)}
+.tblwrap{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+table.data{border-collapse:collapse;font-size:.82rem;width:100%}
+table.data th,table.data td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;
+  white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+table.data th{position:sticky;top:0;background:var(--card);font-weight:700;color:var(--muted);z-index:1}
+table.data tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.res{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.rescard{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:10px;background:var(--bg)}
+.rescard img{width:52px;height:52px;object-fit:cover;border-radius:8px;background:#fff;flex:none;border:1px solid var(--line)}
+.rescard .meta{flex:1;min-width:0}
+.rescard .meta b{display:block;font-size:.86rem;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rescard .meta span{font-size:.78rem;color:var(--muted)}
+.rescard .meta em{font-size:.78rem;color:var(--ok);font-style:normal;font-weight:700}
+.qrbox{display:grid;place-items:center;padding:18px;margin-top:14px;border:1px solid var(--line);
+  border-radius:12px;background:#fff;min-height:0}
+.qrbox:empty{display:none}
+#qrCanvas{max-width:min(100%,320px);height:auto;image-rendering:pixelated;border-radius:4px}
+.faq{margin-top:34px}
+.faq h2{font-size:1.02rem}
+details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin-bottom:9px}
+details summary{font-weight:650;font-size:.9rem;cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"＋";color:var(--brand);margin-right:8px;font-weight:800}
+details[open] summary::before{content:"−"}
+details p{margin:9px 0 0;color:var(--muted);font-size:.87rem}
+footer.site{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:.8rem}
+footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:560px){
+  .panel{padding:16px}
+  .hero{padding-top:24px}
+  ul.filelist li{font-size:.8rem}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap site-in">
+    <a class="brand" href="./"><span class="logo">F</span><span data-i18n="brand">Free File Tools</span></a>
+    <span class="spacer"></span>
+    <button class="langbtn" id="langToggle" type="button" aria-label="Change language">
+      <span aria-hidden="true">🌐</span><span id="langLabel">한국어</span>
+    </button>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <span class="badge">🔒 <span data-i18n="privacy">100% in your browser</span></span>
+  <h1 data-i18n="heroTitle">Free PDF, Excel, and image tools</h1>
+  <p data-i18n="heroSub">Merge or split PDFs, convert CSV and Excel to JSON, compress images and change their format, and create high-resolution QR codes. No sign-up, no upload, no limits — your files never leave your device.</p>
+</div>
+
+<main class="wrap">
+
+  <aside class="ad-slot" data-slot="top" aria-label="Advertisement">
+    <span class="ad-tag" data-i18n="adLabel">Advertisement</span>
+    <div class="ad-body"></div>
+  </aside>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-pdf" aria-controls="panel-pdf" aria-selected="true" data-panel="pdf" data-i18n="tabPdf">PDF Merge &amp; Split</button>
+    <button class="tab" role="tab" id="tab-data" aria-controls="panel-data" aria-selected="false" data-panel="data" data-i18n="tabData">CSV / Excel ↔ JSON</button>
+    <button class="tab" role="tab" id="tab-image" aria-controls="panel-image" aria-selected="false" data-panel="image" data-i18n="tabImage">Image Compressor</button>
+    <button class="tab" role="tab" id="tab-qr" aria-controls="panel-qr" aria-selected="false" data-panel="qr" data-i18n="tabQr">QR Code</button>
+  </div>
+
+  <!-- ============ PDF ============ -->
+  <section class="panel" id="panel-pdf" role="tabpanel" aria-labelledby="tab-pdf">
+    <h2 data-i18n="mergeTitle">Merge PDF files</h2>
+    <p class="lead" data-i18n="mergeDesc">Combine several PDFs into one document. Use the arrows to set the order.</p>
+
+    <div class="drop" id="pdfDrop">
+      <input type="file" id="pdfMergeFiles" accept="application/pdf,.pdf" multiple>
+      <span data-i18n="choosePdf">Choose PDF files</span>
+    </div>
+    <ul class="filelist" id="pdfMergeList"></ul>
+    <div class="btnrow">
+      <button class="btn" id="pdfMergeBtn" type="button" data-i18n="mergeBtn">Merge &amp; download</button>
+      <button class="btn ghost sm" id="pdfClearBtn" type="button" data-i18n="clearList">Clear</button>
+    </div>
+    <div class="status" id="pdfMergeStatus" role="status" aria-live="polite"></div>
+
+    <h3 data-i18n="splitTitle">Split a PDF</h3>
+    <p class="lead" data-i18n="splitDesc">Extract a page range, or save every page as its own PDF.</p>
+
+    <div class="drop" id="pdfSplitDrop">
+      <input type="file" id="pdfSplitFile" accept="application/pdf,.pdf">
+      <span data-i18n="chooseOne">Choose one PDF file</span>
+    </div>
+    <div id="pdfSplitInfo" class="hint"></div>
+
+    <div class="field" style="margin-top:14px">
+      <label class="lbl" for="pdfSplitRange" data-i18n="rangeLabel">Pages to keep</label>
+      <input type="text" id="pdfSplitRange" placeholder="1-3, 5, 8-10" inputmode="numeric">
+      <div class="hint" data-i18n="rangeHint">Example: 1-3, 5, 8-10 — leave empty to keep all pages</div>
+    </div>
+    <label class="field" style="display:flex;gap:9px;align-items:center;font-size:.87rem">
+      <input type="checkbox" id="pdfSplitEach" style="width:17px;height:17px;flex:none">
+      <span data-i18n="eachPage">Save every page as a separate PDF</span>
+    </label>
+    <div class="btnrow">
+      <button class="btn" id="pdfSplitBtn" type="button" data-i18n="splitBtn">Split &amp; download</button>
+    </div>
+    <div class="status" id="pdfSplitStatus" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ DATA ============ -->
+  <section class="panel" id="panel-data" role="tabpanel" aria-labelledby="tab-data" hidden>
+    <h2 data-i18n="dataTitle">CSV / Excel ↔ JSON</h2>
+    <p class="lead" data-i18n="dataDesc">Paste or upload data and convert it to JSON, a clean CSV, Excel, or a Markdown table. A JSON array can be turned into a table the same way.</p>
+
+    <div class="field">
+      <label class="lbl" for="csvFile" data-i18n="fileLabel">Upload a file</label>
+      <input type="file" id="csvFile" accept=".csv,.tsv,.txt,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      <div class="hint" data-i18n="fileHint">CSV, TSV, or Excel (.xlsx / .xls), up to a few thousand rows</div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="csvPaste" data-i18n="pasteLabel">…or paste data here</label>
+      <textarea id="csvPaste" spellcheck="false" data-i18n-ph="pasteHint" placeholder="name,email,plan&#10;Kim, kim@example.com, pro&#10;Lee, lee@example.com, free"></textarea>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label class="lbl" for="csvDelim" data-i18n="delimLabel">Delimiter</label>
+        <select id="csvDelim">
+          <option value="auto" data-i18n="delimAuto">Auto-detect</option>
+          <option value="," data-i18n="delimComma">Comma (,)</option>
+          <option value=";" data-i18n="delimSemi">Semicolon (;)</option>
+          <option value="\t" data-i18n="delimTab">Tab</option>
+          <option value="|" data-i18n="delimPipe">Pipe (|)</option>
+        </select>
+      </div>
+      <div class="field" id="sheetField" hidden>
+        <label class="lbl" for="csvSheet" data-i18n="sheetLabel">Sheet</label>
+        <select id="csvSheet"></select>
+      </div>
+    </div>
+
+    <label class="field" style="display:flex;gap:9px;align-items:center;font-size:.87rem">
+      <input type="checkbox" id="csvHeader" checked style="width:17px;height:17px;flex:none">
+      <span data-i18n="headerOpt">First row is a header</span>
+    </label>
+
+    <div class="btnrow">
+      <button class="btn" id="csvLoadBtn" type="button" data-i18n="loadBtn">Convert</button>
+    </div>
+    <div class="status" id="csvStatus" role="status" aria-live="polite"></div>
+
+    <div id="csvResult" hidden>
+      <div class="hint" id="csvStats" style="margin-top:14px"></div>
+      <div class="tblwrap" id="csvPreview"></div>
+      <div class="row" style="margin-top:14px">
+        <div class="field">
+          <label class="lbl" for="csvOutFormat" data-i18n="outLabel">Download as</label>
+          <select id="csvOutFormat">
+            <option value="json" data-i18n="jsonOut">JSON</option>
+            <option value="csv" data-i18n="csvOut">CSV</option>
+            <option value="tsv" data-i18n="tsvOut">TSV</option>
+            <option value="xlsx" data-i18n="xlsxOut">Excel (.xlsx)</option>
+            <option value="md" data-i18n="mdOut">Markdown table</option>
+          </select>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="csvDownload" type="button" data-i18n="dlBtn">Download</button>
+        <button class="btn ghost" id="csvCopy" type="button" data-i18n="copyBtn">Copy JSON</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IMAGE ============ -->
+  <section class="panel" id="panel-image" role="tabpanel" aria-labelledby="tab-image" hidden>
+    <h2 data-i18n="imgTitle">Compress &amp; convert images</h2>
+    <p class="lead" data-i18n="imgDesc">Shrink JPG, PNG, and WebP files and switch between formats. Set a quality level, resize if you need to, then download.</p>
+
+    <div class="drop" id="imgDrop">
+      <input type="file" id="imgFiles" accept="image/*" multiple>
+      <span data-i18n="imgChoose">Choose images</span>
+    </div>
+
+    <div class="row" style="margin-top:14px">
+      <div class="field">
+        <label class="lbl" for="imgFormat" data-i18n="fmtLabel">Output format</label>
+        <select id="imgFormat">
+          <option value="auto" data-i18n="fmtKeep">Keep original</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/webp">WebP</option>
+          <option value="image/png">PNG</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="lbl" for="imgMax" data-i18n="maxDim">Max width / height</label>
+        <select id="imgMax">
+          <option value="0" data-i18n="noResize">No resize</option>
+          <option value="1920">1920 px</option>
+          <option value="1280">1280 px</option>
+          <option value="1024">1024 px</option>
+          <option value="800">800 px</option>
+          <option value="640">640 px</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="imgQuality"><span data-i18n="quality">Quality</span> — <span id="imgQualityVal">75</span>%</label>
+      <input type="range" id="imgQuality" min="20" max="100" value="75" step="5" style="width:100%;accent-color:var(--brand)">
+      <div class="hint" data-i18n="qualityHint">Lower means a smaller file. 70–80% is usually hard to tell from the original. PNG ignores this setting.</div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn" id="imgRun" type="button" data-i18n="run">Compress images</button>
+      <button class="btn ghost sm" id="imgClearBtn" type="button" data-i18n="clearList">Clear</button>
+    </div>
+    <div class="status" id="imgStatus" role="status" aria-live="polite"></div>
+    <div class="res" id="imgResults"></div>
+    <div class="btnrow" id="imgAllRow" hidden>
+      <button class="btn" id="imgDownloadAll" type="button" data-i18n="dlAll">Download all</button>
+    </div>
+  </section>
+
+  <!-- ============ QR ============ -->
+  <section class="panel" id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" hidden>
+    <h2 data-i18n="qrTitle">QR code generator</h2>
+    <p class="lead" data-i18n="qrDesc">Type a link or any text. The code is drawn instantly and downloads as a crisp PNG or SVG you can print.</p>
+
+    <div class="field">
+      <label class="lbl" for="qrText" data-i18n="qrLabel">Link or text</label>
+      <textarea id="qrText" style="min-height:74px;font-family:inherit;font-size:.92rem" spellcheck="false" placeholder="https://example.com" data-i18n-ph="qrPlaceholder"></textarea>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label class="lbl" for="qrSize" data-i18n="qrSize">Size</label>
+        <select id="qrSize">
+          <option value="256">256 × 256</option>
+          <option value="512">512 × 512</option>
+          <option value="1024" selected>1024 × 1024</option>
+          <option value="2048">2048 × 2048</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="lbl" for="qrEcc" data-i18n="qrEcc">Error correction</label>
+        <select id="qrEcc">
+          <option value="L">L — 7%</option>
+          <option value="M" selected>M — 15%</option>
+          <option value="Q">Q — 25%</option>
+          <option value="H">H — 30%</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="lbl" for="qrMargin" data-i18n="qrMargin">Margin</label>
+        <select id="qrMargin">
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="4">4</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label class="lbl" for="qrFg" data-i18n="qrFg">Color</label>
+        <input type="color" id="qrFg" value="#111111" style="width:100%;height:42px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">
+      </div>
+      <div class="field">
+        <label class="lbl" for="qrBg" data-i18n="qrBg">Background</label>
+        <input type="color" id="qrBg" value="#ffffff" style="width:100%;height:42px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">
+      </div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn" id="qrGen" type="button" data-i18n="qrGen">Generate QR code</button>
+      <button class="btn ghost" id="qrDlPng" type="button" disabled data-i18n="qrDlPng">Download PNG</button>
+      <button class="btn ghost" id="qrDlSvg" type="button" disabled data-i18n="qrDlSvg">Download SVG</button>
+    </div>
+    <div class="status" id="qrStatus" role="status" aria-live="polite"></div>
+    <div class="qrbox" id="qrBox" hidden><canvas id="qrCanvas" width="0" height="0"></canvas></div>
+  </section>
+
+  <aside class="ad-slot" data-slot="bottom" aria-label="Advertisement">
+    <span class="ad-tag" data-i18n="adLabel">Advertisement</span>
+    <div class="ad-body"></div>
+  </aside>
+
+  <section class="faq">
+    <h2 data-i18n="faqTitle">Frequently asked questions</h2>
+    <details><summary data-i18n="q1">Are my files uploaded to a server?</summary><p data-i18n="a1">No. Every tool here runs inside your browser using JavaScript. The file you pick is read locally, converted on your device, and saved straight back to your download folder. Nothing is uploaded, and nothing is stored.</p></details>
+    <details><summary data-i18n="q2">Is it really free? Do I need an account?</summary><p data-i18n="a2">It is free and needs no account. The page is supported by ads, so there is no paywall, no watermark, and no daily limit on the number of files.</p></details>
+    <details><summary data-i18n="q3">How do I merge PDFs in the right order?</summary><p data-i18n="a3">Add your PDFs, then use the ▲ and ▼ buttons next to each file. The merged document follows the order shown in the list from top to bottom.</p></details>
+    <details><summary data-i18n="q4">Why is my PNG not getting smaller?</summary><p data-i18n="a4">The quality slider only affects lossy formats (JPEG and WebP). PNG is lossless, so to shrink a photo dramatically, choose JPEG or WebP — or set a maximum width to resize it.</p></details>
+    <details><summary data-i18n="q5">Can I use the QR codes commercially?</summary><p data-i18n="a5">Yes. The codes are generated on your device and carry no watermark. Download the SVG for print work or a 1024–2048 px PNG for screens. Keep a margin of white space around the code so scanners read it reliably.</p></details>
+    <details><summary data-i18n="q6">Does the Excel converter keep Korean or other non-English text?</summary><p data-i18n="a6">Yes. CSV and Excel files are read as UTF-8, so Korean, Japanese, and Chinese text stays intact. The JSON output keeps the original characters as-is rather than escaping them.</p></details>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap frow">
+    <span data-i18n="footNote">All tools run entirely in your browser. No files are uploaded.</span>
+    <span><a href="https://wodyd664.github.io/" data-i18n="footHome">More free tools</a> · <span data-i18n="footYear">© 2026 Free File Tools</span></span>
+  </div>
+</footer>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     AdSense configuration.
+     Paste your publisher ID and ad-slot IDs below to serve real ads.
+     Until then each slot shows a neutral "Ad space" placeholder so the
+     layout is ready. No ad is ever forced or overlapped with a button.
+     ------------------------------------------------------------------ */
+  var ADSENSE_CLIENT = '';                 // e.g. 'ca-pub-1234567890123456'
+  var AD_SLOTS = { top: '', bottom: '' };  // data-ad-slot values
+
+  var PREP_MS = 2000;                      // "Preparing…" dwell for file conversions
+
+  /* ----------------------------- i18n ----------------------------- */
+  var I18N = {
+    en: {
+      brand: 'Free File Tools',
+      langBtn: '한국어',
+      privacy: '100% in your browser',
+      heroTitle: 'Free PDF, Excel, and image tools',
+      heroSub: 'Merge or split PDFs, convert CSV and Excel to JSON, compress images and change their format, and create high-resolution QR codes. No sign-up, no upload, no limits — your files never leave your device.',
+      docTitle: 'Free Online PDF, Excel & Image Tools — Merge PDF, Compress Images, QR Code',
+      docDesc: 'Free browser-based file tools: merge and split PDFs, convert CSV and Excel to JSON, compress images to JPG/PNG/WebP, and generate high-resolution QR codes. No sign-up, no upload.',
+      adLabel: 'Advertisement',
+      adPh: 'Ad space',
+      tabPdf: 'PDF Merge & Split',
+      tabData: 'CSV / Excel ↔ JSON',
+      tabImage: 'Image Compressor',
+      tabQr: 'QR Code',
+      preparing: 'Preparing your file… (2 s)',
+      prepReady: 'Done — your file is ready.',
+      mergeTitle: 'Merge PDF files',
+      mergeDesc: 'Combine several PDFs into one document. Use the arrows to set the order.',
+      choosePdf: 'Choose PDF files',
+      mergeBtn: 'Merge & download',
+      clearList: 'Clear',
+      emptyList: 'No PDFs added yet.',
+      mergeNeedTwo: 'Add at least two PDF files to merge.',
+      mergeDone: 'Merged {n} files into one {pages}-page PDF.',
+      page: 'page',
+      pages: 'pages',
+      splitTitle: 'Split a PDF',
+      splitDesc: 'Extract a page range, or save every page as its own PDF.',
+      chooseOne: 'Choose one PDF file',
+      rangeLabel: 'Pages to keep',
+      rangeHint: 'Example: 1-3, 5, 8-10 — leave empty to keep all pages',
+      eachPage: 'Save every page as a separate PDF',
+      splitBtn: 'Split & download',
+      splitInfo: '{n} pages in this file',
+      splitBad: 'Check the page numbers — this file has {n} pages.',
+      splitDone: 'Saved {n} file(s).',
+      needFile: 'Choose a file first.',
+      badPdf: 'This file could not be read as a PDF.',
+      encrypted: 'This PDF is password-protected, so it cannot be opened here.',
+      dataTitle: 'CSV / Excel ↔ JSON',
+      dataDesc: 'Paste or upload data and convert it to JSON, a clean CSV, Excel, or a Markdown table. A JSON array can be turned into a table the same way.',
+      fileLabel: 'Upload a file',
+      fileHint: 'CSV, TSV, or Excel (.xlsx / .xls)',
+      pasteLabel: '…or paste data here',
+      pasteHint: 'name,email,plan\nKim,kim@example.com,pro\nLee,lee@example.com,free',
+      delimLabel: 'Delimiter',
+      delimAuto: 'Auto-detect',
+      delimComma: 'Comma (,)',
+      delimSemi: 'Semicolon (;)',
+      delimTab: 'Tab',
+      delimPipe: 'Pipe (|)',
+      sheetLabel: 'Sheet',
+      headerOpt: 'First row is a header',
+      loadBtn: 'Convert',
+      outLabel: 'Download as',
+      jsonOut: 'JSON',
+      csvOut: 'CSV',
+      tsvOut: 'TSV',
+      xlsxOut: 'Excel (.xlsx)',
+      mdOut: 'Markdown table',
+      dlBtn: 'Download',
+      copyBtn: 'Copy JSON',
+      copied: 'Copied to clipboard.',
+      rowsInfo: '{rows} rows × {cols} columns',
+      rowsTrunc: 'Showing the first 200 rows.',
+      noData: 'Paste some data or choose a file first.',
+      noRows: 'No rows were found in that input.',
+      badJson: 'That JSON could not be parsed.',
+      xlsxLoading: 'Loading the Excel engine…',
+      xlsxFail: 'The Excel engine could not be loaded. Check your connection and try again.',
+      imgTitle: 'Compress & convert images',
+      imgDesc: 'Shrink JPG, PNG, and WebP files and switch between formats. Set a quality level, resize if you need to, then download.',
+      imgChoose: 'Choose images',
+      fmtLabel: 'Output format',
+      fmtKeep: 'Keep original',
+      maxDim: 'Max width / height',
+      noResize: 'No resize',
+      quality: 'Quality',
+      qualityHint: 'Lower means a smaller file. 70–80% usually looks the same as the original. PNG ignores this setting.',
+      run: 'Compress images',
+      needImg: 'Choose at least one image.',
+      orig: 'Original',
+      sizeNow: 'now',
+      savedPct: '{pct}% smaller',
+      imgBigger: 'slightly larger',
+      dl: 'Download',
+      dlAll: 'Download all',
+      imgDone: 'Done: {n} image(s), {saved} saved.',
+      imgWorking: 'Compressing {i} of {n}…',
+      badImg: 'This file could not be opened as an image.',
+      qrTitle: 'QR code generator',
+      qrDesc: 'Type a link or any text. The code is drawn instantly and downloads as a crisp PNG or SVG you can print.',
+      qrLabel: 'Link or text',
+      qrPlaceholder: 'https://example.com',
+      qrSize: 'Size',
+      qrEcc: 'Error correction',
+      qrMargin: 'Margin',
+      qrFg: 'Color',
+      qrBg: 'Background',
+      qrGen: 'Generate QR code',
+      qrDlPng: 'Download PNG',
+      qrDlSvg: 'Download SVG',
+      qrEmpty: 'Type something to generate a QR code.',
+      qrTooLong: 'This text is too long for a QR code. Try a shorter text.',
+      qrReady: 'Ready — a {px}×{px} px PNG.',
+      faqTitle: 'Frequently asked questions',
+      q1: 'Are my files uploaded to a server?',
+      a1: 'No. Every tool here runs inside your browser using JavaScript. The file you pick is read locally, converted on your device, and saved straight back to your download folder. Nothing is uploaded, and nothing is stored.',
+      q2: 'Is it really free? Do I need an account?',
+      a2: 'It is free and needs no account. The page is supported by ads, so there is no paywall, no watermark, and no daily limit on the number of files.',
+      q3: 'How do I merge PDFs in the right order?',
+      a3: 'Add your PDFs, then use the ▲ and ▼ buttons next to each file. The merged document follows the order shown in the list from top to bottom.',
+      q4: 'Why is my PNG not getting smaller?',
+      a4: 'The quality slider only affects lossy formats (JPEG and WebP). PNG is lossless, so to shrink a photo dramatically, choose JPEG or WebP — or set a maximum width to resize it.',
+      q5: 'Can I use the QR codes commercially?',
+      a5: 'Yes. The codes are generated on your device and carry no watermark. Download the SVG for print work or a 1024–2048 px PNG for screens. Keep a margin of white space around the code so scanners read it reliably.',
+      q6: 'Does the Excel converter keep Korean or other non-English text?',
+      a6: 'Yes. CSV and Excel files are read as UTF-8, so Korean, Japanese, and Chinese text stays intact. The JSON output keeps the original characters as-is rather than escaping them.',
+      footNote: 'All tools run entirely in your browser. No files are uploaded.',
+      footHome: 'More free tools',
+      footYear: '© 2026 Free File Tools',
+      filePages: '{n} pages'
+    },
+    ko: {
+      brand: '무료 파일 도구',
+      langBtn: 'English',
+      privacy: '100% 브라우저에서 처리',
+      heroTitle: '무료 PDF · 엑셀 · 이미지 변환 도구',
+      heroSub: 'PDF 합치기·나누기, CSV·엑셀을 JSON으로, 이미지 압축과 형식 변환, 고화질 QR 코드 생성까지. 회원가입도, 파일 업로드도, 요금도 없습니다. 모든 처리는 내 기기 브라우저 안에서 끝납니다.',
+      docTitle: '무료 PDF · 엑셀 · 이미지 변환 도구 — PDF 합치기, 이미지 압축, QR 코드',
+      docDesc: '브라우저에서 바로 쓰는 무료 파일 도구: PDF 합치기·나누기, CSV·엑셀 ↔ JSON 변환, 이미지 압축(JPG/PNG/WebP), 고화질 QR 코드 생성. 회원가입·업로드 없이 무료.',
+      adLabel: '광고',
+      adPh: '광고 영역',
+      tabPdf: 'PDF 합치기·나누기',
+      tabData: 'CSV · 엑셀 ↔ JSON',
+      tabImage: '이미지 압축',
+      tabQr: 'QR 코드',
+      preparing: '변환 준비 중… (2초)',
+      prepReady: '완료 — 파일이 준비되었습니다.',
+      mergeTitle: 'PDF 파일 합치기',
+      mergeDesc: '여러 PDF를 한 문서로 합칩니다. 화살표로 순서를 바꿀 수 있습니다.',
+      choosePdf: 'PDF 파일 선택',
+      mergeBtn: '합쳐서 다운로드',
+      clearList: '비우기',
+      emptyList: '아직 추가한 PDF가 없습니다.',
+      mergeNeedTwo: '합치려면 PDF를 2개 이상 추가하세요.',
+      mergeDone: '파일 {n}개를 {pages}쪽 PDF 하나로 합쳤습니다.',
+      page: '쪽',
+      pages: '쪽',
+      splitTitle: 'PDF 나누기',
+      splitDesc: '페이지 범위를 추출하거나, 페이지마다 따로 PDF로 저장합니다.',
+      chooseOne: 'PDF 파일 하나 선택',
+      rangeLabel: '남길 페이지',
+      rangeHint: '예: 1-3, 5, 8-10 — 비워두면 전체 페이지',
+      eachPage: '페이지마다 따로 PDF로 저장',
+      splitBtn: '나눠서 다운로드',
+      splitInfo: '이 파일은 {n}쪽입니다',
+      splitBad: '페이지 번호를 확인하세요. 이 파일은 {n}쪽입니다.',
+      splitDone: '파일 {n}개를 저장했습니다.',
+      needFile: '먼저 파일을 선택하세요.',
+      badPdf: 'PDF 파일로 읽을 수 없습니다.',
+      encrypted: '암호가 걸린 PDF라 여기서 열 수 없습니다.',
+      dataTitle: 'CSV · 엑셀 ↔ JSON',
+      dataDesc: '데이터를 붙여넣거나 업로드하면 JSON, 정리된 CSV, 엑셀, 마크다운 표로 바꿔 줍니다. JSON 배열도 같은 방법으로 표로 만들 수 있습니다.',
+      fileLabel: '파일 업로드',
+      fileHint: 'CSV, TSV, 엑셀(.xlsx / .xls)',
+      pasteLabel: '…또는 여기에 붙여넣기',
+      pasteHint: '이름,이메일,요금제\n김, kim@example.com, 프로\n이, lee@example.com, 무료',
+      delimLabel: '구분자',
+      delimAuto: '자동 감지',
+      delimComma: '쉼표 (,)',
+      delimSemi: '세미콜론 (;)',
+      delimTab: '탭',
+      delimPipe: '파이프 (|)',
+      sheetLabel: '시트',
+      headerOpt: '첫 줄은 머리글',
+      loadBtn: '변환하기',
+      outLabel: '다운로드 형식',
+      jsonOut: 'JSON',
+      csvOut: 'CSV',
+      tsvOut: 'TSV',
+      xlsxOut: '엑셀 (.xlsx)',
+      mdOut: '마크다운 표',
+      dlBtn: '다운로드',
+      copyBtn: 'JSON 복사',
+      copied: '클립보드에 복사했습니다.',
+      rowsInfo: '{rows}행 × {cols}열',
+      rowsTrunc: '처음 200행만 표시합니다.',
+      noData: '데이터를 붙여넣거나 파일을 선택하세요.',
+      noRows: '입력한 데이터에서 행을 찾지 못했습니다.',
+      badJson: '이 JSON은 해석할 수 없습니다.',
+      xlsxLoading: '엑셀 처리 엔진을 불러오는 중…',
+      xlsxFail: '엑셀 엔진을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.',
+      imgTitle: '이미지 압축 · 형식 변환',
+      imgDesc: 'JPG·PNG·WebP 용량을 줄이고 형식도 바꿉니다. 품질을 고르고 필요하면 크기를 줄여 저장하세요.',
+      imgChoose: '이미지 선택',
+      fmtLabel: '저장 형식',
+      fmtKeep: '원본 유지',
+      maxDim: '최대 가로/세로',
+      noResize: '크기 유지',
+      quality: '품질',
+      qualityHint: '낮을수록 용량이 작습니다. 보통 70~80%면 원본과 구분이 어렵습니다. PNG에는 적용되지 않습니다.',
+      run: '이미지 압축하기',
+      needImg: '이미지를 1개 이상 선택하세요.',
+      orig: '원본',
+      sizeNow: '현재',
+      savedPct: '{pct}% 감소',
+      imgBigger: '약간 커짐',
+      dl: '저장',
+      dlAll: '전부 저장',
+      imgDone: '완료: 이미지 {n}개, {saved} 절약.',
+      imgWorking: '{n}개 중 {i}번째 처리 중…',
+      badImg: '이 파일은 이미지로 열 수 없습니다.',
+      qrTitle: 'QR 코드 생성기',
+      qrDesc: '링크나 글자를 넣으면 바로 QR 코드가 만들어집니다. 인쇄용 고화질 PNG·SVG로 저장하세요.',
+      qrLabel: '링크 또는 텍스트',
+      qrPlaceholder: 'https://example.com',
+      qrSize: '크기',
+      qrEcc: '오류 복원 수준',
+      qrMargin: '여백',
+      qrFg: '색상',
+      qrBg: '배경색',
+      qrGen: 'QR 코드 만들기',
+      qrDlPng: 'PNG 저장',
+      qrDlSvg: 'SVG 저장',
+      qrEmpty: 'QR 코드로 만들 내용을 입력하세요.',
+      qrTooLong: '내용이 너무 길어 QR 코드로 만들 수 없습니다. 더 짧게 입력하세요.',
+      qrReady: '완료 — {px}×{px}px PNG입니다.',
+      faqTitle: '자주 묻는 질문',
+      q1: '파일이 서버로 업로드되나요?',
+      a1: '아니요. 이 페이지의 모든 도구는 브라우저 안에서 자바스크립트로 동작합니다. 고른 파일은 기기에서 바로 읽고, 변환하고, 다운로드 폴더로 저장됩니다. 업로드도 저장도 없습니다.',
+      q2: '정말 무료인가요? 회원가입이 필요한가요?',
+      a2: '무료이고 회원가입도 필요 없습니다. 페이지는 광고로 운영되므로 결제창도, 워터마크도, 하루 사용 횟수 제한도 없습니다.',
+      q3: 'PDF 순서를 바꾸려면 어떻게 하나요?',
+      a3: 'PDF를 추가한 뒤 각 파일 옆의 ▲ ▼ 버튼을 누르세요. 목록에 보이는 위에서 아래 순서대로 한 문서로 합쳐집니다.',
+      q4: 'PNG는 왜 용량이 줄지 않나요?',
+      a4: '품질 슬라이더는 손실 압축 형식(JPEG·WebP)에만 적용됩니다. PNG는 무손실이라, 사진 용량을 크게 줄이려면 JPEG나 WebP를 고르거나 최대 가로 크기를 지정해 줄이세요.',
+      q5: '만든 QR 코드를 상업적으로 써도 되나요?',
+      a5: '네. 코드는 기기에서 만들어지고 워터마크가 없습니다. 인쇄물에는 SVG, 화면용으로는 1024~2048px PNG를 쓰세요. 코드 둘레에 흰 여백을 남겨야 스캔이 잘 됩니다.',
+      q6: '엑셀 변환에서 한글이 깨지지 않나요?',
+      a6: '네. CSV와 엑셀 파일을 UTF-8로 읽기 때문에 한글·일본어·중국어가 그대로 유지됩니다. JSON 출력도 문자를 이스케이프하지 않고 원래 글자로 담습니다.',
+      footNote: '모든 도구는 브라우저에서만 동작합니다. 어떤 파일도 업로드되지 않습니다.',
+      footHome: '다른 무료 도구',
+      footYear: '© 2026 무료 파일 도구',
+      filePages: '{n}쪽'
+    }
+  };
+
+  var lang = 'en';
+  function t(key, vars) {
+    var s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+    if (vars) { Object.keys(vars).forEach(function (k) { s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]); }); }
+    return s;
+  }
+
+  function applyLang(next) {
+    lang = next;
+    document.documentElement.lang = lang;
+    document.title = t('docTitle');
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', t('docDesc'));
+    document.getElementById('langLabel').textContent = t('langBtn');
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+    });
+    try { localStorage.setItem('fft-lang', lang); } catch (e) {}
+    if (lastTable) renderPreview(lastTable);
+    renderPdfList();
+    updateSplitInfo();
+    refreshQrLabels();
+  }
+
+  /* ---------------------------- helpers --------------------------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function fmtBytes(n) {
+    if (!n && n !== 0) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1024 / 1024).toFixed(2) + ' MB';
+  }
+  function saveBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 5000);
+  }
+  function setStatus(el, state, msg) {
+    el.className = 'status show ' + state;
+    el.textContent = msg;
+  }
+  function hideStatus(el) { el.className = 'status'; el.textContent = ''; }
+  function busyStatus(el, msg) {
+    el.className = 'status busy';
+    el.innerHTML = '<span class="spin"></span><span></span><div class="bar"><i></i></div>';
+    el.querySelector('span:nth-child(2)').textContent = msg;
+    var bar = el.querySelector('.bar i'), p = 4;
+    var timer = setInterval(function () {
+      p = Math.min(93, p + 6 + Math.random() * 14);
+      bar.style.width = p + '%';
+    }, 150);
+    return {
+      stop: function () { clearInterval(timer); bar.style.width = '100%'; }
+    };
+  }
+  /* Runs the real work but holds the "Preparing…" state for at least ms,
+     so the result never flashes in before the progress reads naturally. */
+  async function withPrep(el, work, msg) {
+    var b = busyStatus(el, msg || t('preparing'));
+    var t0 = Date.now(), result, err;
+    try { result = await work(); } catch (e) { err = e; }
+    if (!err) {
+      var left = (msg ? 0 : PREP_MS) - (Date.now() - t0);
+      if (left > 0) await sleep(left);
+    }
+    b.stop();
+    await sleep(140);
+    if (err) { setStatus(el, 'err', err.message || String(err)); throw err; }
+    return result;
+  }
+  function fileNameWithoutExt(name) { return name.replace(/\.[^.]+$/, '') || 'file'; }
+  function extFor(mime) {
+    return { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[mime] || 'jpg';
+  }
+
+  /* ------------------------------ ads ----------------------------- */
+  function mountAds() {
+    $$('.ad-slot').forEach(function (slot) {
+      var key = slot.getAttribute('data-slot');
+      var body = slot.querySelector('.ad-body');
+      var client = ADSENSE_CLIENT, adSlot = AD_SLOTS[key];
+      if (client && adSlot) {
+        var ins = document.createElement('ins');
+        ins.className = 'adsbygoogle';
+        ins.style.display = 'block';
+        ins.setAttribute('data-ad-client', client);
+        ins.setAttribute('data-ad-slot', adSlot);
+        ins.setAttribute('data-ad-format', 'auto');
+        ins.setAttribute('data-full-width-responsive', 'true');
+        body.appendChild(ins);
+      } else {
+        var ph = document.createElement('span');
+        ph.className = 'ad-ph';
+        ph.setAttribute('data-ad-ph', '1');
+        ph.textContent = t('adPh');
+        body.appendChild(ph);
+      }
+    });
+    if (ADSENSE_CLIENT && !window.__adsLoaded) {
+      window.__adsLoaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
+      s.crossOrigin = 'anonymous';
+      document.head.appendChild(s);
+      s.onload = function () {
+        $$('.adsbygoogle').forEach(function () { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} });
+      };
+    }
+  }
+
+  /* ------------------------------ tabs ---------------------------- */
+  $$('.tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      $$('.tab').forEach(function (b) { b.setAttribute('aria-selected', String(b === btn)); });
+      $$('.panel').forEach(function (p) { p.hidden = p.id !== 'panel-' + btn.getAttribute('data-panel'); });
+      if (btn.getAttribute('data-panel') === 'qr' && qrDirty) drawQr();
+    });
+  });
+
+  /* ============================ PDF ============================== */
+  var pdfFiles = [];   // {file, pages, id}
+
+  function renderPdfList() {
+    var ul = $('#pdfMergeList');
+    ul.innerHTML = '';
+    if (!pdfFiles.length) {
+      var li = document.createElement('li');
+      li.className = 'hint';
+      li.style.border = '0';
+      li.style.background = 'transparent';
+      li.style.padding = '2px 0';
+      li.textContent = t('emptyList');
+      ul.appendChild(li);
+      return;
+    }
+    pdfFiles.forEach(function (item, i) {
+      var li = document.createElement('li');
+
+      var up = document.createElement('button');
+      up.type = 'button'; up.className = 'iconbtn mv'; up.textContent = '▲';
+      up.disabled = i === 0;
+      up.onclick = function () { move(i, -1); };
+
+      var down = document.createElement('button');
+      down.type = 'button'; down.className = 'iconbtn mv'; down.textContent = '▼';
+      down.disabled = i === pdfFiles.length - 1;
+      down.onclick = function () { move(i, 1); };
+
+      var nm = document.createElement('span');
+      nm.className = 'nm'; nm.textContent = item.file.name; nm.title = item.file.name;
+
+      var pg = document.createElement('span');
+      pg.className = 'pg';
+      pg.textContent = item.pages == null ? '' : t('filePages', { n: item.pages });
+
+      var rm = document.createElement('button');
+      rm.type = 'button'; rm.className = 'iconbtn'; rm.textContent = '✕';
+      rm.title = 'remove';
+      rm.onclick = function () { pdfFiles.splice(i, 1); renderPdfList(); };
+
+      li.appendChild(up); li.appendChild(down); li.appendChild(nm); li.appendChild(pg); li.appendChild(rm);
+      ul.appendChild(li);
+    });
+  }
+  function move(i, dir) {
+    var j = i + dir;
+    if (j < 0 || j >= pdfFiles.length) return;
+    var tmp = pdfFiles[i]; pdfFiles[i] = pdfFiles[j]; pdfFiles[j] = tmp;
+    renderPdfList();
+  }
+
+  async function addPdfFiles(fileList) {
+    var st = $('#pdfMergeStatus');
+    var added = 0;
+    for (var i = 0; i < fileList.length; i++) {
+      var f = fileList[i];
+      if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') continue;
+      var entry = { file: f, pages: null };
+      pdfFiles.push(entry);
+      added++;
+      try {
+        var bytes = await f.arrayBuffer();
+        var doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: false, updateMetadata: false });
+        entry.pages = doc.getPageCount();
+      } catch (e) {
+        entry.pages = null;
+        entry.bad = true;
+      }
+    }
+    renderPdfList();
+    if (added && pdfFiles.some(function (p) { return p.bad; })) {
+      setStatus(st, 'err', t('badPdf'));
+    } else if (added) { hideStatus(st); }
+  }
+
+  $('#pdfMergeFiles').addEventListener('change', function (e) {
+    addPdfFiles(e.target.files);
+    e.target.value = '';
+  });
+  $('#pdfClearBtn').addEventListener('click', function () {
+    pdfFiles = []; renderPdfList(); hideStatus($('#pdfMergeStatus'));
+  });
+
+  $('#pdfMergeBtn').addEventListener('click', async function () {
+    var st = $('#pdfMergeStatus');
+    if (pdfFiles.length < 2) { setStatus(st, 'err', t('mergeNeedTwo')); return; }
+    try {
+      var out = await withPrep(st, async function () {
+        var merged = await PDFLib.PDFDocument.create();
+        for (var i = 0; i < pdfFiles.length; i++) {
+          var bytes = await pdfFiles[i].file.arrayBuffer();
+          var src;
+          try {
+            src = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
+          } catch (e) {
+            throw new Error(/encrypt/i.test(e.message || '') ? t('encrypted') : t('badPdf'));
+          }
+          var pages = await merged.copyPages(src, src.getPageIndices());
+          pages.forEach(function (p) { merged.addPage(p); });
+        }
+        var outBytes = await merged.save();
+        return new Blob([outBytes], { type: 'application/pdf' });
+      });
+      var totalPages = pdfFiles.reduce(function (a, p) { return a + (p.pages || 0); }, 0);
+      saveBlob(out, 'merged.pdf');
+      setStatus(st, 'ok', t('mergeDone', { n: pdfFiles.length, pages: totalPages || '?' }));
+    } catch (e) { /* status already set */ }
+  });
+
+  /* -------- split -------- */
+  var splitFile = null, splitDoc = null;
+
+  function updateSplitInfo() {
+    var el = $('#pdfSplitInfo');
+    if (splitDoc) el.textContent = t('splitInfo', { n: splitDoc.getPageCount() });
+    else el.textContent = '';
+  }
+
+  $('#pdfSplitFile').addEventListener('change', async function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    var st = $('#pdfSplitStatus');
+    splitFile = f; splitDoc = null;
+    try {
+      var bytes = await f.arrayBuffer();
+      splitDoc = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
+      updateSplitInfo();
+      hideStatus(st);
+    } catch (err) {
+      updateSplitInfo();
+      setStatus(st, 'err', t('badPdf'));
+    }
+  });
+
+  function parseRange(str, max) {
+    var out = [];
+    if (!str || !str.trim()) {
+      for (var i = 1; i <= max; i++) out.push(i);
+      return out;
+    }
+    str.split(/[,，]/).forEach(function (part) {
+      part = part.trim().replace(/[–—~]/g, '-');
+      if (!part) return;
+      var m = part.match(/^(\d+)\s*-\s*(\d+)$/);
+      if (m) {
+        var a = +m[1], b = +m[2];
+        if (a < 1 || b > max || a > b) throw new Error(t('splitBad', { n: max }));
+        for (var i = a; i <= b; i++) out.push(i);
+        return;
+      }
+      var n = part.match(/^(\d+)$/);
+      if (n) {
+        var v = +n[1];
+        if (v < 1 || v > max) throw new Error(t('splitBad', { n: max }));
+        out.push(v);
+        return;
+      }
+      throw new Error(t('splitBad', { n: max }));
+    });
+    if (!out.length) throw new Error(t('splitBad', { n: max }));
+    return out;
+  }
+
+  $('#pdfSplitBtn').addEventListener('click', async function () {
+    var st = $('#pdfSplitStatus');
+    if (!splitFile) { setStatus(st, 'err', t('needFile')); return; }
+    var each = $('#pdfSplitEach').checked;
+    try {
+      var jobs = await withPrep(st, async function () {
+        if (!splitDoc) throw new Error(t('badPdf'));
+        var bytes = await splitFile.arrayBuffer();
+        var src = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
+        var max = src.getPageCount();
+        var list = [];
+        if (each) {
+          for (var p = 1; p <= max; p++) list.push([p]);
+        } else {
+          var wanted = parseRange($('#pdfSplitRange').value, max);
+          list.push(wanted);
+        }
+        var blobs = [];
+        for (var k = 0; k < list.length; k++) {
+          var doc = await PDFLib.PDFDocument.create();
+          var copied = await doc.copyPages(src, list[k].map(function (n) { return n - 1; }));
+          copied.forEach(function (pg) { doc.addPage(pg); });
+          var b = await doc.save();
+          var nums = list[k];
+          var label = nums.length > 1
+            ? nums[0] + '-' + nums[nums.length - 1]
+            : String(nums[0]);
+          blobs.push({ blob: new Blob([b], { type: 'application/pdf' }), name: fileNameWithoutExt(splitFile.name) + '-' + label + '.pdf' });
+        }
+        return blobs;
+      });
+      for (var i = 0; i < jobs.length; i++) {
+        saveBlob(jobs[i].blob, jobs[i].name);
+        if (jobs.length > 1) await sleep(320);
+      }
+      setStatus(st, 'ok', t('splitDone', { n: jobs.length }));
+    } catch (e) { /* status already set */ }
+  });
+
+  /* ============================ DATA ============================= */
+  var lastTable = null;    // {headers:[], rows:[[]], sourceName}
+  var xlsxPromise = null;
+
+  function loadXLSX() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (xlsxPromise) return xlsxPromise;
+    xlsxPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'vendor/xlsx.full.min.js';
+      s.onload = function () { window.XLSX ? resolve(window.XLSX) : reject(new Error(t('xlsxFail'))); };
+      s.onerror = function () { xlsxPromise = null; reject(new Error(t('xlsxFail'))); };
+      document.head.appendChild(s);
+    });
+    return xlsxPromise;
+  }
+
+  function readTextSmart(file) {
+    return file.arrayBuffer().then(function (buf) {
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+      } catch (e) {
+        try { return new TextDecoder('euc-kr').decode(buf); } catch (e2) { return new TextDecoder('utf-8').decode(buf); }
+      }
+    });
+  }
+
+  function detectDelim(text) {
+    var lines = text.split(/\r?\n/).slice(0, 6).filter(function (l) { return l.trim(); });
+    var cands = [',', ';', '\t', '|'];
+    var best = ',', bestScore = -1;
+    cands.forEach(function (d) {
+      var counts = lines.map(function (l) { return l.split(d).length - 1; });
+      if (!counts.length) return;
+      var min = Math.min.apply(null, counts), max = Math.max.apply(null, counts);
+      var consistency = max === min && max > 0 ? 1000 : 0;
+      var score = consistency + (counts.reduce(function (a, b) { return a + b; }, 0) / counts.length);
+      if (max > 0 && score > bestScore) { bestScore = score; best = d; }
+    });
+    return best;
+  }
+
+  function parseDelimited(text, delim) {
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    var rows = [], row = [], field = '', inQ = false, i = 0;
+    while (i < text.length) {
+      var c = text[i];
+      if (inQ) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+          inQ = false; i++; continue;
+        }
+        field += c; i++; continue;
+      }
+      if (c === '"' && field === '') { inQ = true; i++; continue; }
+      if (c === delim) { row.push(field); field = ''; i++; continue; }
+      if (c === '\r') { if (text[i + 1] === '\n') i++; rows.push(row.concat([field])); row = []; field = ''; i++; continue; }
+      if (c === '\n') { rows.push(row.concat([field])); row = []; field = ''; i++; continue; }
+      field += c; i++;
+    }
+    if (field !== '' || row.length) rows.push(row.concat([field]));
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+  }
+
+  function normCell(v) {
+    if (v == null) return '';
+    if (typeof v === 'object') return JSON.stringify(v);
+    return String(v);
+  }
+
+  function buildTable(rows, hasHeader, sourceName) {
+    rows = rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+    if (!rows.length) throw new Error(t('noRows'));
+    var width = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+    rows = rows.map(function (r) {
+      var a = r.slice();
+      while (a.length < width) a.push('');
+      return a.map(normCell);
+    });
+    var headers;
+    if (hasHeader) {
+      var raw = rows.shift();
+      headers = raw.map(function (h, i) { return String(h).trim() || ('Column ' + (i + 1)); });
+    } else {
+      headers = rows[0].map(function (_, i) { return 'Column ' + (i + 1); });
+    }
+    var seen = {};
+    headers = headers.map(function (h) {
+      if (!seen[h]) { seen[h] = 1; return h; }
+      seen[h] += 1;
+      return h + '_' + seen[h];
+    });
+    return { headers: headers, rows: rows, sourceName: sourceName || 'data' };
+  }
+
+  function isNumeric(s) {
+    if (s === '' || s.length > 17) return false;
+    return /^-?(0|[1-9]\d*)(\.\d+)?$/.test(s);
+  }
+  function tableToObjects(tbl) {
+    return tbl.rows.map(function (r) {
+      var o = {};
+      tbl.headers.forEach(function (h, i) {
+        var v = r[i] == null ? '' : r[i];
+        if (isNumeric(v)) o[h] = Number(v);
+        else if (v === 'true') o[h] = true;
+        else if (v === 'false') o[h] = false;
+        else o[h] = v;
+      });
+      return o;
+    });
+  }
+
+  function jsonToTable(data, hasHeader) {
+    var arr;
+    if (Array.isArray(data)) arr = data;
+    else if (data && typeof data === 'object') {
+      var arrKey = Object.keys(data).find(function (k) { return Array.isArray(data[k]); });
+      arr = arrKey ? data[arrKey] : [data];
+    } else {
+      arr = [data];
+    }
+    if (!arr.length) throw new Error(t('noRows'));
+    if (arr.every(function (v) { return v && typeof v === 'object' && !Array.isArray(v); })) {
+      var keys = [];
+      arr.forEach(function (o) { Object.keys(o).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); }); });
+      return {
+        headers: keys,
+        rows: arr.map(function (o) { return keys.map(function (k) { return normCell(o[k]); }); }),
+        sourceName: 'data'
+      };
+    }
+    if (arr.every(function (v) { return Array.isArray(v); })) {
+      return buildTable(arr.map(function (r) { return r.map(normCell); }), hasHeader, 'data');
+    }
+    return buildTable(arr.map(function (v) { return [normCell(v)]; }), false, 'data');
+  }
+
+  function renderPreview(tbl) {
+    var host = $('#csvPreview');
+    host.innerHTML = '';
+    var table = document.createElement('table');
+    table.className = 'data';
+    var thead = document.createElement('thead');
+    var trh = document.createElement('tr');
+    tbl.headers.forEach(function (h) {
+      var th = document.createElement('th');
+      th.textContent = h;
+      trh.appendChild(th);
+    });
+    thead.appendChild(trh);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    tbl.rows.slice(0, 200).forEach(function (r) {
+      var tr = document.createElement('tr');
+      tbl.headers.forEach(function (_, i) {
+        var td = document.createElement('td');
+        td.textContent = r[i] == null ? '' : r[i];
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    host.appendChild(table);
+    $('#csvStats').textContent = t('rowsInfo', { rows: tbl.rows.length, cols: tbl.headers.length }) +
+      (tbl.rows.length > 200 ? ' · ' + t('rowsTrunc') : '');
+    $('#csvResult').hidden = false;
+  }
+
+  function csvEscape(v, delim) {
+    var s = v == null ? '' : String(v);
+    if (s.indexOf('"') >= 0 || s.indexOf(delim) >= 0 || /[\r\n]/.test(s)) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+  function tableToDelimited(tbl, delim) {
+    var lines = [tbl.headers.map(function (h) { return csvEscape(h, delim); }).join(delim)];
+    tbl.rows.forEach(function (r) {
+      lines.push(tbl.headers.map(function (_, i) { return csvEscape(r[i], delim); }).join(delim));
+    });
+    return lines.join('\r\n');
+  }
+  function tableToMarkdown(tbl) {
+    var esc = function (s) { return String(s == null ? '' : s).replace(/\|/g, '\\|'); };
+    var out = ['| ' + tbl.headers.map(esc).join(' | ') + ' |'];
+    out.push('| ' + tbl.headers.map(function () { return '---'; }).join(' | ') + ' |');
+    tbl.rows.forEach(function (r) {
+      out.push('| ' + tbl.headers.map(function (_, i) { return esc(r[i]); }).join(' | ') + ' |');
+    });
+    return out.join('\n');
+  }
+
+  $('#imgQuality').addEventListener('input', function (e) {
+    $('#imgQualityVal').textContent = e.target.value;
+  });
+
+  $('#csvLoadBtn').addEventListener('click', async function () {
+    var st = $('#csvStatus');
+    var file = $('#csvFile').files[0];
+    var pasted = $('#csvPaste').value;
+    var hasHeader = $('#csvHeader').checked;
+    try {
+      var tbl = await withPrep(st, async function () {
+        var rawText = '', sourceName = 'data';
+        if (file && file.name) {
+          sourceName = fileNameWithoutExt(file.name);
+          if (/\.(xlsx|xls)$/i.test(file.name)) {
+            var XLSX = await loadXLSX();
+            var buf = await file.arrayBuffer();
+            var wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
+            var sheetNames = wb.SheetNames;
+            var sheetField = $('#sheetField'), sheetSel = $('#csvSheet');
+            if (sheetNames.length > 1) {
+              sheetField.hidden = false;
+              if (sheetSel.options.length !== sheetNames.length) {
+                sheetSel.innerHTML = '';
+                sheetNames.forEach(function (n) {
+                  var o = document.createElement('option');
+                  o.value = n; o.textContent = n;
+                  sheetSel.appendChild(o);
+                });
+              }
+            } else { sheetField.hidden = true; }
+            var chosen = (sheetNames.length > 1 && sheetSel.value) ? sheetSel.value : sheetNames[0];
+            var aoa = XLSX.utils.sheet_to_json(wb.Sheets[chosen], { header: 1, raw: false, defval: '', blankrows: false });
+            return buildTable(aoa, hasHeader, sourceName + ' · ' + chosen);
+          }
+          rawText = await readTextSmart(file);
+        } else {
+          rawText = pasted;
+        }
+        if (!rawText || !rawText.trim()) throw new Error(t('noData'));
+        var trimmed = rawText.trim();
+        if (/^[\[{]/.test(trimmed)) {
+          var data;
+          try { data = JSON.parse(trimmed); } catch (e) { throw new Error(t('badJson')); }
+          return jsonToTable(data, hasHeader);
+        }
+        var delimSel = $('#csvDelim').value;
+        var delim = delimSel === 'auto' ? detectDelim(rawText) : (delimSel === '\\t' ? '\t' : delimSel);
+        var rows = parseDelimited(rawText, delim);
+        if (!rows.length) throw new Error(t('noRows'));
+        return buildTable(rows, hasHeader, sourceName);
+      });
+      lastTable = tbl;
+      renderPreview(tbl);
+      setStatus(st, 'ok', t('rowsInfo', { rows: tbl.rows.length, cols: tbl.headers.length }));
+    } catch (e) { /* status already set */ }
+  });
+
+  $('#csvFile').addEventListener('change', function () {
+    if (this.files && this.files[0]) {
+      $('#sheetField').hidden = true;
+      $('#csvSheet').innerHTML = '';
+      $('#csvPaste').value = '';
+      hideStatus($('#csvStatus'));
+      $('#csvLoadBtn').click();
+    }
+  });
+  $('#csvSheet').addEventListener('change', function () {
+    if ($('#csvFile').files[0]) $('#csvLoadBtn').click();
+  });
+
+  $('#csvDownload').addEventListener('click', async function () {
+    var st = $('#csvStatus');
+    if (!lastTable) { setStatus(st, 'err', t('noData')); return; }
+    var fmt = $('#csvOutFormat').value;
+    var base = lastTable.sourceName.replace(/\s·\s.*$/, '') || 'data';
+    try {
+      if (fmt === 'json') {
+        saveBlob(new Blob([JSON.stringify(tableToObjects(lastTable), null, 2)], { type: 'application/json;charset=utf-8' }), base + '.json');
+      } else if (fmt === 'csv') {
+        saveBlob(new Blob(['\ufeff' + tableToDelimited(lastTable, ',')], { type: 'text/csv;charset=utf-8' }), base + '.csv');
+      } else if (fmt === 'tsv') {
+        saveBlob(new Blob([tableToDelimited(lastTable, '\t')], { type: 'text/tab-separated-values;charset=utf-8' }), base + '.tsv');
+      } else if (fmt === 'md') {
+        saveBlob(new Blob([tableToMarkdown(lastTable)], { type: 'text/markdown;charset=utf-8' }), base + '.md');
+      } else if (fmt === 'xlsx') {
+        var XLSX = await loadXLSX();
+        var aoa = [lastTable.headers].concat(lastTable.rows.map(function (r) {
+          return lastTable.headers.map(function (_, i) {
+            var v = r[i] == null ? '' : r[i];
+            return isNumeric(v) ? Number(v) : v;
+          });
+        }));
+        var ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = lastTable.headers.map(function (h) { return { wch: Math.min(40, Math.max(10, String(h).length + 2)) }; });
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+        XLSX.writeFile(wb, base + '.xlsx');
+      }
+      setStatus(st, 'ok', t('prepReady'));
+    } catch (e) {
+      setStatus(st, 'err', e.message || String(e));
+    }
+  });
+
+  $('#csvCopy').addEventListener('click', async function () {
+    if (!lastTable) return;
+    var txt = JSON.stringify(tableToObjects(lastTable), null, 2);
+    try {
+      await navigator.clipboard.writeText(txt);
+      setStatus($('#csvStatus'), 'ok', t('copied'));
+    } catch (e) {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); setStatus($('#csvStatus'), 'ok', t('copied')); } catch (e2) {}
+      ta.remove();
+    }
+  });
+
+  /* =========================== IMAGES ============================ */
+  var imgFiles = [];
+  var imgResults = [];
+
+  $('#imgFiles').addEventListener('change', function (e) {
+    pushImages(e.target.files);
+    e.target.value = '';
+  });
+  function pushImages(fileList) {
+    for (var i = 0; i < fileList.length; i++) {
+      var f = fileList[i];
+      if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name)) continue;
+      imgFiles.push(f);
+    }
+    var st = $('#imgStatus');
+    hideStatus(st);
+    if (imgFiles.length) {
+      setStatus(st, 'busy', t('run'));
+      $('#imgStatus').textContent = t('run') + ' — ' + imgFiles.length + ' · ' + fmtBytes(imgFiles.reduce(function (a, f) { return a + f.size; }, 0));
+    }
+  }
+  $('#imgClearBtn').addEventListener('click', function () {
+    imgFiles = []; imgResults = [];
+    $('#imgResults').innerHTML = ''; $('#imgAllRow').hidden = true;
+    hideStatus($('#imgStatus'));
+  });
+
+  async function decodeImage(file) {
+    if (window.createImageBitmap) {
+      try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) {}
+      try { return await createImageBitmap(file); } catch (e) {}
+    }
+    var url = URL.createObjectURL(file);
+    try {
+      var img = new Image();
+      await new Promise(function (res, rej) {
+        img.onload = res; img.onerror = rej; img.src = url;
+      });
+      return img;
+    } finally { setTimeout(function () { URL.revokeObjectURL(url); }, 1000); }
+  }
+
+  function desiredMime(file, sel) {
+    if (sel && sel !== 'auto') return sel;
+    if (file.type === 'image/png') return 'image/png';
+    if (file.type === 'image/webp') return 'image/webp';
+    if (file.type === 'image/jpeg') return 'image/jpeg';
+    return 'image/png';
+  }
+
+  async function compressOne(file, mime, quality, maxDim) {
+    var bmp = await decodeImage(file);
+    var w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
+    if (!w || !h) throw new Error(t('badImg'));
+    var scale = 1;
+    if (maxDim > 0 && Math.max(w, h) > maxDim) scale = maxDim / Math.max(w, h);
+    var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    var canvas = document.createElement('canvas');
+    canvas.width = cw; canvas.height = ch;
+    var ctx = canvas.getContext('2d');
+    if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch); }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, 0, 0, cw, ch);
+    if (bmp.close) { try { bmp.close(); } catch (e) {} }
+    var blob = await new Promise(function (res) { canvas.toBlob(res, mime, quality); });
+    if (!blob) throw new Error(t('badImg'));
+    return { blob: blob, mime: mime, width: cw, height: ch, scale: scale };
+  }
+
+  $('#imgRun').addEventListener('click', async function () {
+    var st = $('#imgStatus');
+    if (!imgFiles.length) { setStatus(st, 'err', t('needImg')); return; }
+    var mimeSel = $('#imgFormat').value;
+    var quality = parseInt($('#imgQuality').value, 10) / 100;
+    var maxDim = parseInt($('#imgMax').value, 10) || 0;
+    $('#imgResults').innerHTML = '';
+    $('#imgAllRow').hidden = true;
+    try {
+      var results = await withPrep(st, async function () {
+        var out = [];
+        for (var i = 0; i < imgFiles.length; i++) {
+          var f = imgFiles[i];
+          var mime = desiredMime(f, mimeSel);
+          try {
+            var r = await compressOne(f, mime, quality, maxDim);
+            out.push({
+              name: f.name, orig: f.size, size: r.blob.size, blob: r.blob,
+              width: r.width, height: r.height, mime: r.mime
+            });
+          } catch (e) {
+            out.push({ name: f.name, orig: f.size, size: 0, error: e.message || t('badImg') });
+          }
+        }
+        return out;
+      });
+      imgResults = results;
+      renderImageResults(results);
+      var ok = results.filter(function (r) { return !r.error; });
+      var saved = ok.reduce(function (a, r) { return a + Math.max(0, r.orig - r.size); }, 0);
+      var totalOrig = ok.reduce(function (a, r) { return a + r.orig; }, 0);
+      var pct = totalOrig ? Math.round((1 - ok.reduce(function (a, r) { return a + r.size; }, 0) / totalOrig) * 100) : 0;
+      setStatus(st, 'ok', t('imgDone', { n: ok.length, saved: fmtBytes(saved) }) + (ok.length ? ' (' + t('savedPct', { pct: pct }) + ')' : ''));
+      $('#imgAllRow').hidden = ok.length < 2;
+    } catch (e) { /* already shown */ }
+  });
+
+  function renderImageResults(list) {
+    var host = $('#imgResults');
+    host.innerHTML = '';
+    list.forEach(function (r, idx) {
+      var card = document.createElement('div');
+      card.className = 'rescard';
+      if (!r.error) {
+        var img = document.createElement('img');
+        var u = URL.createObjectURL(r.blob);
+        img.src = u; img.alt = '';
+        img.onload = function () { setTimeout(function () { URL.revokeObjectURL(u); }, 20000); };
+        card.appendChild(img);
+      }
+      var meta = document.createElement('div');
+      meta.className = 'meta';
+      var b = document.createElement('b');
+      b.textContent = r.name;
+      b.title = r.name;
+      meta.appendChild(b);
+      var span = document.createElement('span');
+      if (r.error) {
+        span.textContent = r.error;
+      } else {
+        var pct = r.orig ? Math.round((1 - r.size / r.orig) * 100) : 0;
+        span.textContent = fmtBytes(r.orig) + ' → ' + fmtBytes(r.size) + ' · ' + r.width + '×' + r.height + ' · ';
+        var em = document.createElement('em');
+        if (pct >= 0) { em.textContent = t('savedPct', { pct: pct }); }
+        else { em = document.createElement('em'); em.style.color = 'var(--muted)'; em.textContent = t('imgBigger'); }
+        span.appendChild(em);
+      }
+      meta.appendChild(span);
+      card.appendChild(meta);
+      if (!r.error) {
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'btn sm ghost'; btn.textContent = t('dl');
+        btn.onclick = function () {
+          saveBlob(r.blob, fileNameWithoutExt(r.name) + '-' + Math.round($('#imgQuality').value) + '.' + extFor(r.mime));
+        };
+        card.appendChild(btn);
+      }
+      host.appendChild(card);
+    });
+  }
+
+  $('#imgDownloadAll').addEventListener('click', async function () {
+    var ok = imgResults.filter(function (r) { return !r.error; });
+    for (var i = 0; i < ok.length; i++) {
+      saveBlob(ok[i].blob, fileNameWithoutExt(ok[i].name) + '-' + Math.round($('#imgQuality').value) + '.' + extFor(ok[i].mime));
+      await sleep(320);
+    }
+  });
+
+  /* ============================= QR ============================== */
+  var qrDirty = false, qrData = null;
+
+  function refreshQrLabels() {
+    if (qrData && !qrDirty) { /* nothing */ }
+  }
+
+  /* The library's default byte encoder drops anything above U+00FF, which
+     would mangle Korean text in the code. Encode as UTF-8 instead. */
+  if (window.qrcode && window.TextEncoder) {
+    qrcode.stringToBytes = function (s) {
+      var b = new TextEncoder().encode(s), out = [];
+      for (var i = 0; i < b.length; i++) out.push(b[i]);
+      return out;
+    };
+  }
+
+  function buildQr(text, ecc) {
+    var qr = qrcode(0, ecc);
+    qr.addData(text, 'Byte');
+    qr.make();
+    return qr;
+  }
+
+  function drawQr() {
+    var st = $('#qrStatus');
+    var text = $('#qrText').value;
+    if (!text.trim()) {
+      $('#qrDlPng').disabled = true;
+      $('#qrDlSvg').disabled = true;
+      qrData = null;
+      $('#qrCanvas').width = 0; $('#qrCanvas').height = 0;
+      return;
+    }
+    var size = parseInt($('#qrSize').value, 10);
+    var ecc = $('#qrEcc').value;
+    var margin = parseInt($('#qrMargin').value, 10);
+    var fg = $('#qrFg').value, bg = $('#qrBg').value;
+    var qr;
+    try {
+      qr = buildQr(text, ecc);
+    } catch (e) {
+      setStatus(st, 'err', t('qrTooLong'));
+      $('#qrDlPng').disabled = true; $('#qrDlSvg').disabled = true;
+      return;
+    }
+    var count = qr.getModuleCount();
+    var total = count + margin * 2;
+    var scale = Math.max(1, Math.floor(size / total));
+    var px = total * scale;
+    var canvas = $('#qrCanvas');
+    canvas.width = px; canvas.height = px;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, px, px);
+    ctx.fillStyle = fg;
+    for (var r = 0; r < count; r++) {
+      for (var c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+      }
+    }
+    qrData = { qr: qr, count: count, margin: margin, scale: scale, px: px, fg: fg, bg: bg, text: text };
+    $('#qrBox').hidden = false;
+    $('#qrDlPng').disabled = false;
+    $('#qrDlSvg').disabled = false;
+    setStatus(st, 'ok', t('qrReady', { px: px }));
+  }
+
+  $('#qrGen').addEventListener('click', function () {
+    qrDirty = false;
+    if (!$('#qrText').value.trim()) { setStatus($('#qrStatus'), 'err', t('qrEmpty')); return; }
+    drawQr();
+  });
+  ['#qrSize', '#qrEcc', '#qrMargin', '#qrFg', '#qrBg'].forEach(function (sel) {
+    $(sel).addEventListener('change', function () { if (qrData) drawQr(); });
+  });
+  $('#qrText').addEventListener('input', function () { qrDirty = true; });
+
+  $('#qrDlPng').addEventListener('click', function () {
+    var canvas = $('#qrCanvas');
+    if (!qrData) return;
+    canvas.toBlob(function (blob) {
+      if (!blob) return;
+      saveBlob(blob, 'qrcode-' + qrData.px + '.png');
+    }, 'image/png');
+  });
+
+  $('#qrDlSvg').addEventListener('click', function () {
+    if (!qrData) return;
+    var d = qrData, count = d.count, m = d.margin, s = d.scale;
+    var px = d.px;
+    var parts = [];
+    for (var r = 0; r < count; r++) {
+      for (var c = 0; c < count; c++) {
+        if (d.qr.isDark(r, c)) parts.push('M' + ((c + m) * s) + ' ' + ((r + m) * s) + 'h' + s + 'v' + s + 'h-' + s + 'z');
+      }
+    }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px +
+      '" viewBox="0 0 ' + px + ' ' + px + '" shape-rendering="crispEdges">' +
+      '<rect width="100%" height="100%" fill="' + d.bg + '"/>' +
+      '<path fill="' + d.fg + '" d="' + parts.join('') + '"/></svg>';
+    saveBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), 'qrcode-' + px + '.svg');
+  });
+
+  /* ---------------------------- dragover -------------------------- */
+  [['#pdfDrop', '#pdfMergeFiles', function (files) { addPdfFiles(files); }],
+   ['#pdfSplitDrop', '#pdfSplitFile', function (files) {
+      var input = $('#pdfSplitFile');
+      var dt = new DataTransfer();
+      dt.items.add(files[0]);
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change'));
+   }],
+   ['#imgDrop', '#imgFiles', pushImages]
+  ].forEach(function (cfg) {
+    var zone = $(cfg[0]);
+    if (!zone) return;
+    zone.addEventListener('click', function (e) {
+      if (e.target.tagName !== 'INPUT') $(cfg[1]).click();
+    });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add('over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove('over'); });
+    });
+    zone.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) cfg[2](e.dataTransfer.files);
+    });
+  });
+
+  /* ----------------------------- boot ----------------------------- */
+  var saved = null;
+  try { saved = localStorage.getItem('fft-lang'); } catch (e) {}
+  var param = null;
+  try { param = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  var initial = (param === 'ko' || param === 'en') ? param : (saved === 'ko' ? 'ko' : 'en');
+  applyLang(initial);
+  mountAds();
+
+  $('#langToggle').addEventListener('click', function () {
+    applyLang(lang === 'en' ? 'ko' : 'en');
+    document.querySelectorAll('.ad-ph').forEach(function (p) { p.textContent = t('adPh'); });
+    if (qrData) drawQr();
+  });
+})();
+</script>
+</body>
+</html>
