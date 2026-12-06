@@ -1589,8 +1589,8 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
 
   /* 그로블 링크가 열리면 url만 채우면 됩니다 (가격은 부가세 포함) */
   var GROBLE = {
-    basic: { url: '', price: '900원' },
-    premium: { url: '', price: '1,900원' }
+    basic: { url: 'https://www.groble.im/products/PhkAqp', price: '900원' },
+    premium: { url: 'https://www.groble.im/products/PhkAqp', price: '1,900원' }
   };
   var ADSENSE = { client: 'ca-pub-4127134330704032', slots: { top: '', mid: '', bottom: '' } };
 
@@ -1961,7 +1961,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
       if (t && t.url) {
         anyOpen = true;
         btn.disabled = false;
-        btn.textContent = t.price + ' 결제하고 받기';
+        btn.textContent = t.price + ' 그로블에서 결제';
         btn.onclick = function () { window.location.href = t.url; };
       } else {
         btn.disabled = true;
@@ -1970,7 +1970,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
       }
     });
     var note = $('lockNote');
-    if (note && anyOpen) note.textContent = '결제 후 그로블에서 이 사주(생년월일시)의 심층 리포트 PDF를 받습니다. 결제 전 상품 설명에서 제공 내용과 환불 조건을 확인해 주세요.';
+    if (note && anyOpen) note.textContent = '결제는 그로블에서 진행됩니다. 그로블 상품 페이지의 옵션에서 기본(900원) 또는 프리미엄(1,900원)을 고르면 금액이 확정되고, 결제 후 입력한 생년월일시 기준 심층 리포트 PDF를 24시간 안에 받습니다.';
   }
 
   /* ---------------- share ---------------- */
