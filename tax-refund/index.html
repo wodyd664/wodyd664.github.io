@@ -162,7 +162,7 @@
   .layout{display:grid;gap:20px;margin-top:30px;align-items:start}
   @media (min-width:980px){
     .layout{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:28px;margin-top:38px}
-    .result-col{position:sticky;top:72px;display:grid;gap:20px}
+    .result-col{position:sticky;top:76px;display:grid;gap:20px;align-self:start}
   }
 
   .glass{background:var(--glass);border:1px solid var(--glass-line);border-radius:var(--r);
@@ -296,6 +296,11 @@
   .kv div.minus dd{color:var(--clay)}
   .r-note{margin:14px 0 0;font-size:11px;line-height:1.6;color:var(--dim)}
   .r-note b{color:var(--muted)}
+
+  .diag{display:grid;gap:20px;margin-top:22px}
+  .diag .sec{margin-top:0}
+  @media (min-width:700px){ .diag{grid-template-columns:1fr 1fr} }
+  @media (min-width:1080px){ .diag{grid-template-columns:repeat(3,minmax(0,1fr))} }
 
   /* ── sections ────────────────────────────────── */
   .sec{margin-top:22px;padding:22px 24px;border-radius:26px}
@@ -635,45 +640,49 @@
         </div>
       </section>
 
-      <section class="sec glass" id="missed" aria-label="놓친 공제">
-        <div class="sec-head"><h2><span class="n">02</span> 놓친 공제 <span style="color:var(--dim);font-weight:700">TOP 3</span></h2></div>
-        <p class="sub">지금 입력값에서 더 받을 수 있는 금액이 큰 순서입니다. 12월 31일 전에 끝낼 수 있는 것부터.</p>
-        <ol class="missed" id="missed-list"></ol>
-      </section>
-
-      <section class="sec glass" id="checklist" aria-label="절세 체크리스트">
-        <div class="sec-head"><h2><span class="n">03</span> 1월 전에 할 일</h2></div>
-        <p class="sub">체크한 항목은 이 브라우저에 저장됩니다.</p>
-        <div class="check" id="check-list" role="group" aria-label="절세 체크리스트"></div>
-      </section>
-
-      <section class="sec glass" id="reports" aria-label="상세 리포트">
-        <div class="sec-head"><h2><span class="n">04</span> 더 정확하게</h2></div>
-        <p class="sub">맞벌이 배분·주택자금·감면까지 반영한 개인별 계산서. 그로블 입점 준비 중입니다.</p>
-        <div class="tiers">
-          <article class="tier">
-            <p class="k">공제 점검 리포트</p>
-            <p class="p">900<small>원</small></p>
-            <ul>
-              <li>내 공제 항목 전수 점검표</li>
-              <li>놓친 공제 계산서 (항목·금액)</li>
-              <li>1월 제출 서류 체크리스트</li>
-            </ul>
-            <button class="go" type="button" data-report="900" disabled>오픈 준비중<small>그로블 판매자 등록 후 열립니다</small></button>
-          </article>
-          <article class="tier">
-            <p class="k">맞벌이·자산 최적화</p>
-            <p class="p">1,900<small>원</small></p>
-            <ul>
-              <li>부부 공제 배분 시뮬레이션</li>
-              <li>주택자금·월세·연금 조합 최적해</li>
-              <li>5월 경정청구 문장까지</li>
-            </ul>
-            <button class="go" type="button" data-report="1900" disabled>오픈 준비중<small>그로블 판매자 등록 후 열립니다</small></button>
-          </article>
-        </div>
-      </section>
     </div>
+  </div>
+
+  <!-- ─────────── diagnosis ─────────── -->
+  <div class="diag">
+    <section class="sec glass" id="missed" aria-label="놓친 공제">
+      <div class="sec-head"><h2><span class="n">02</span> 놓친 공제 <span style="color:var(--dim);font-weight:700">TOP 3</span></h2></div>
+      <p class="sub">지금 입력값에서 더 받을 수 있는 금액이 큰 순서입니다. 12월 31일 전에 끝낼 수 있는 것부터.</p>
+      <ol class="missed" id="missed-list"></ol>
+    </section>
+
+    <section class="sec glass" id="checklist" aria-label="절세 체크리스트">
+      <div class="sec-head"><h2><span class="n">03</span> 1월 전에 할 일</h2></div>
+      <p class="sub">체크한 항목은 이 브라우저에 저장됩니다.</p>
+      <div class="check" id="check-list" role="group" aria-label="절세 체크리스트"></div>
+    </section>
+
+    <section class="sec glass" id="reports" aria-label="상세 리포트">
+      <div class="sec-head"><h2><span class="n">04</span> 더 정확하게</h2></div>
+      <p class="sub">맞벌이 배분·주택자금·감면까지 반영한 개인별 계산서. 그로블 입점 준비 중입니다.</p>
+      <div class="tiers">
+        <article class="tier">
+          <p class="k">공제 점검 리포트</p>
+          <p class="p">900<small>원</small></p>
+          <ul>
+            <li>내 공제 항목 전수 점검표</li>
+            <li>놓친 공제 계산서 (항목·금액)</li>
+            <li>1월 제출 서류 체크리스트</li>
+          </ul>
+          <button class="go" type="button" data-report="900" disabled>오픈 준비중<small>그로블 판매자 등록 후 열립니다</small></button>
+        </article>
+        <article class="tier">
+          <p class="k">맞벌이·자산 최적화</p>
+          <p class="p">1,900<small>원</small></p>
+          <ul>
+            <li>부부 공제 배분 시뮬레이션</li>
+            <li>주택자금·월세·연금 조합 최적해</li>
+            <li>5월 경정청구 문장까지</li>
+          </ul>
+          <button class="go" type="button" data-report="1900" disabled>오픈 준비중<small>그로블 판매자 등록 후 열립니다</small></button>
+        </article>
+      </div>
+    </section>
   </div>
 
   <!-- ─────────── basis ─────────── -->
