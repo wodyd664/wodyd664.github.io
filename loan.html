@@ -386,8 +386,8 @@
     var yh = "";
     for (var b = 0; b < yrs.length; b++){
       var label = yrs[b].from === yrs[b].to ? (yrs[b].from + "회차") : (yrs[b].from + "~" + yrs[b].to + "회차");
-      yh += "<tr><td>" + label + "</td><td>" + won(yrs[b].pay) + "</td><td>" + won(yrs[b].principal)
-        + "</td><td>" + won(yrs[b].interest) + "</td><td>" + won(yrs[b].balance) + "</td></tr>";
+      yh += "<tr><td>" + label + "</td><td>" + won(yrs[b].pay) + "원</td><td>" + won(yrs[b].principal)
+        + "원</td><td>" + won(yrs[b].interest) + "원</td><td>" + won(yrs[b].balance) + "원</td></tr>";
     }
     $("yearTable").innerHTML = yh;
 
@@ -396,8 +396,8 @@
       var mh = "";
       for (var c = 0; c < r.rows.length; c++){
         var x = r.rows[c];
-        mh += "<tr><td>" + x.m + "</td><td>" + won(x.pay) + "</td><td>" + won(x.principal)
-          + "</td><td>" + won(x.interest) + "</td><td>" + won(x.balance) + "</td></tr>";
+        mh += "<tr><td>" + x.m + "</td><td>" + won(x.pay) + "원</td><td>" + won(x.principal)
+          + "원</td><td>" + won(x.interest) + "원</td><td>" + won(x.balance) + "원</td></tr>";
       }
       $("monthTable").innerHTML = mh;
     } else {

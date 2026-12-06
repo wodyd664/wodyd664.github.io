@@ -328,6 +328,7 @@
 
   var $ = function(id){ return document.getElementById(id); };
   var won = function(n){ return Math.round(n).toLocaleString("ko-KR"); };
+  var minus = function(n){ return n > 0 ? "-" + won(n) : "0"; };
   var num = function(el){ var v = parseFloat(el.value); return isFinite(v) ? v : 0; };
 
   // ---------- 세법 상수 (2026년 귀속) ----------
@@ -547,17 +548,17 @@
 
     var rows = [
       ["총급여", won(r.gross), ""],
-      ["근로소득공제", "-" + won(r.labor), ""],
+      ["근로소득공제", minus(r.labor), ""],
       ["근로소득금액", won(r.earned), "sec"],
-      ["인적공제 (부양가족 " + Math.max(1, o.deps) + "명)", "-" + won(r.personal), ""],
-      ["4대보험료 공제", "-" + won(r.insurance), o.insurance > 0 ? "직접 입력" : "총급여 9.4% 추정"],
-      ["신용카드 등 소득공제", "-" + won(r.cardDed), ""],
+      ["인적공제 (부양가족 " + Math.max(1, o.deps) + "명)", minus(r.personal), ""],
+      ["4대보험료 공제", minus(r.insurance), o.insurance > 0 ? "직접 입력" : "총급여 9.4% 추정"],
+      ["신용카드 등 소득공제", minus(r.cardDed), ""],
       ["과세표준", won(r.base), "sec"],
       ["산출세액", won(r.incomeTax), ""],
-      ["근로소득세액공제", "-" + won(r.empCredit), ""],
-      ["자녀세액공제", "-" + won(r.kidCredit), o.kids > 0 ? "자녀 " + o.kids + "명" : ""],
-      ["연금계좌 세액공제", "-" + won(r.pensionCredit), o.pension > 0 ? (o.salary <= 55000000 ? "16.5% (지방세 포함)" : "13.2% (지방세 포함)") : ""],
-      [r.stdUsed ? "표준세액공제" : "보험료·의료비·교육비·월세·기부금", "-" + won(r.special), r.stdUsed ? "특별세액공제가 13만 원 미만" : ""],
+      ["근로소득세액공제", minus(r.empCredit), ""],
+      ["자녀세액공제", minus(r.kidCredit), o.kids > 0 ? "자녀 " + o.kids + "명" : ""],
+      ["연금계좌 세액공제", minus(r.pensionCredit), o.pension > 0 ? (o.salary <= 55000000 ? "16.5% (지방세 포함)" : "13.2% (지방세 포함)") : ""],
+      [r.stdUsed ? "표준세액공제" : "보험료·의료비·교육비·월세·기부금", minus(r.special), r.stdUsed ? "특별세액공제가 13만 원 미만" : ""],
       ["결정세액 (소득세)", won(r.decidedIncomeTax), "sum"],
       ["지방소득세 (10%)", won(r.localTax), ""],
       ["총 납부세액", won(r.total), "sum"]
