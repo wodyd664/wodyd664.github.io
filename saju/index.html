@@ -1643,10 +1643,8 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
         col.setAttribute('aria-valuemin', '0');
         col.setAttribute('aria-valuemax', String(list.length - 1));
         for (var i = 0; i < list.length; i++) {
-          var b = document.createElement('button');
-          b.type = 'button';
+          var b = document.createElement('div');
           b.className = 'opt';
-          b.tabIndex = -1;
           b.setAttribute('aria-hidden', 'true');
           b.dataset.i = i;
           b.innerHTML = list[i].label + (list[i].unit ? '<span class="u">' + list[i].unit + '</span>' : '');
