@@ -1420,6 +1420,21 @@ function openDayTrade() {
     ticks: [], candles: [], left: 30, running: true, startPrice: 10000,
     fee: 0.0015, news: '', newsT: 0, best: startCash
   };
+  (function seed() {
+    var p = 10000, i, seg;
+    for (i = 0; i < 22; i++) {
+      seg = [];
+      for (var j = 0; j < 5; j++) {
+        p = p * (1 + (Math.random() - 0.5) * 0.012);
+        seg.push(p);
+      }
+      DT.candles.push({
+        o: seg[0], c: seg[seg.length - 1],
+        h: Math.max.apply(null, seg), l: Math.min.apply(null, seg)
+      });
+    }
+    DT.price = p;
+  })();
   var html = '<div class="sheet-head"><h2>⚡ 30초 단타</h2>' +
     '<div class="small muted">시작가 10,000원 · 보유 현금 ' + fmt(startCash) + '원</div>' +
     '<button class="close" data-act="close">✕</button></div>' +
@@ -1472,7 +1487,7 @@ function setupDT() {
 }
 
 function tickDT() {
-  var drift = -0.00035;
+  var drift = -0.00015;
   if (DT.newsT > 0) { drift += DT.newsDir * 0.004; DT.newsT -= 1; if (DT.newsT <= 0) { DT.news = ''; } }
   var vol = 0.0075 + Math.random() * 0.004;
   var p = DT.price * (1 + drift + (Math.random() - 0.5) * 2 * vol);
@@ -1554,6 +1569,7 @@ function dtBuy() {
   if (!DT || !DT.running) return;
   var spend = DT.pool * 0.25;
   var qty = Math.floor(spend / DT.price);
+  if (qty < 1 && DT.pool >= DT.price * (1 + DT.fee)) qty = 1;
   if (qty < 1) { toast('현금이 부족합니다.', 'bad'); return; }
   var cost = qty * DT.price * (1 + DT.fee);
   var oldCost = DT.avg * DT.qty;
@@ -1582,7 +1598,7 @@ function endDayTrade() {
   clearInterval(dtTimer); clearInterval(dtRaf);
   var html = '<div class="ending"><div class="tiny muted">단타 결과</div>' +
     '<div class="grade" style="font-size:40px">' + (profit >= 0 ? '+' : '') + fmt(profit) + '</div>' +
-    '<div class="title">' + (profit >= 0 ? '수익 실현' : '손실 확정') + '</div>' +
+    '<div class="title">' + (profit > 0 ? '수익 실현' : (profit < 0 ? '손실 확정' : '본전')) + '</div>' +
     '<div class="desc">수익률 ' + pct.toFixed(1) + '% · 남은 현금 ' + fmt(S.cash) + '원<br>이번 달 단타는 끝났습니다. 다음 달에 다시.</div>' +
     '<button class="btn primary block mt" data-act="close">확인</button></div>';
   openSheet(html, 'dtend');
