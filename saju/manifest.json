@@ -1,0 +1,18 @@
+{
+  "name": "무료 사주·만세력",
+  "short_name": "사주·만세력",
+  "description": "생년월일시로 사주 네 기둥과 오행·십신·대운, 2027 정미년 신년운세를 계산하는 무료 웹앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07080b",
+  "theme_color": "#07080b",
+  "categories": ["lifestyle", "entertainment", "utilities"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
