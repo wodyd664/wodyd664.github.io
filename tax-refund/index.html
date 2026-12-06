@@ -64,7 +64,7 @@
     --ink:#0d1513;
     --ink-2:#33423e;
     --muted:#63736d;
-    --dim:#89978f;
+    --dim:#74837b;
     --line:rgba(13,21,19,.10);
     --line-2:rgba(13,21,19,.055);
     --glass:rgba(255,255,255,.58);
@@ -112,7 +112,7 @@
   body{
     margin:0;background:var(--bg);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Pretendard Variable","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
-    font-size:16px;line-height:1.62;letter-spacing:-.012em;
+    font-size:16px;line-height:1.62;letter-spacing:-.012em;word-break:keep-all;overflow-wrap:break-word;
     padding-bottom:calc(96px + env(safe-area-inset-bottom));
     overflow-x:hidden;
   }
@@ -713,7 +713,7 @@
   </footer>
 </main>
 
-<div class="sticky" id="sticky" aria-hidden="true">
+<div class="sticky" id="sticky" role="region" aria-label="예상 환급 요약">
   <div>
     <div class="lb" id="sticky-lb">예상 환급</div>
     <div class="vl" id="sticky-vl">—</div>
@@ -1188,7 +1188,7 @@ function opportunities(s, r){
     $('rent-v').firstChild.textContent = man(S.rent);
     $('rent').setAttribute('aria-valuetext', '월 ' + man(S.rent) + '만원');
     var rn = S.home === 'rent'
-      ? (r.rent.rate ? '연 ' + man(r.rent.annual) + '만원 · 세액공제 ' + Math.round(r.rent.rate * 100) + '% → ' + won(r.rent.credit)
+      ? (r.rent.rate ? '연 ' + man(r.rent.annual) + '만원 · 세액공제 ' + Math.round(r.rent.rate * 100) + '% → ' + man(r.rent.credit) + '만원'
                      : '연 ' + man(r.rent.annual) + '만원 · 총급여 8,000만원 초과로 공제 대상이 아닙니다')
       : '';
     setText($('rent-note'), rn);
@@ -1198,15 +1198,15 @@ function opportunities(s, r){
     setText($('home-note'), hn);
 
     $('card-v').firstChild.textContent = man(S.credit + S.debit);
-    setText($('credit-v'), man(S.credit) + '만원');
-    setText($('debit-v'), man(S.debit) + '만원');
+    setText($('credit-v'), S.credit ? man(S.credit) + '만원' : '0원');
+    setText($('debit-v'), S.debit ? man(S.debit) + '만원' : '0원');
     $('credit').setAttribute('aria-valuetext', man(S.credit) + '만원');
     $('debit').setAttribute('aria-valuetext', man(S.debit) + '만원');
     setText($('threshold'), '총급여의 25% = ' + man(r.card.minUse) + '만원' + (r.card.totalUse >= r.card.minUse ? ' · 넘었습니다' : ' · ' + man(r.card.minUse - r.card.totalUse) + '만원 남음'));
 
     var pSum = S.pension + S.irp;
     $('pen-v').innerHTML = (pSum ? man(pSum) + '만' : '0') + '<small>원</small>';
-    setText($('pension-v'), man(S.pension) + '만원');
+    setText($('pension-v'), S.pension ? man(S.pension) + '만원' : '0원');
     setText($('irp-v'), S.irp ? man(S.irp) + '만원' : '0원');
     $('pension').setAttribute('aria-valuetext', man(S.pension) + '만원');
     $('irp').setAttribute('aria-valuetext', man(S.irp) + '만원');
@@ -1247,12 +1247,16 @@ function opportunities(s, r){
     var total = parts.reduce(function(a, p){ return a + p.v; }, 0) || 1;
     var bars = el.bar.children;
     parts.forEach(function(p, i){ bars[i].style.width = (p.v / total * 100).toFixed(2) + '%'; });
-    el.legend.innerHTML =
-      '<span><b style="background:var(--seg1)"></b>근로소득 ' + man(r.labor) + '</span>' +
-      '<span><b style="background:var(--seg2)"></b>인적 ' + man(r.basic + r.senior) + '</span>' +
-      '<span><b style="background:var(--seg3)"></b>4대보험 ' + man(r.pensionIns + r.healthIns) + '</span>' +
-      '<span><b style="background:var(--seg4)"></b>카드 ' + man(r.card.deduction) + '</span>' +
-      '<span><b style="background:var(--seg5)"></b>주거 ' + man(r.housing) + '</span>';
+    var legendItems = [
+      ['var(--seg1)', '근로소득', r.labor],
+      ['var(--seg2)', '인적', r.basic + r.senior],
+      ['var(--seg3)', '4대보험', r.pensionIns + r.healthIns],
+      ['var(--seg4)', '카드', r.card.deduction],
+      ['var(--seg5)', '청약·전세', r.housing]
+    ].filter(function(it){ return it[2] > 0; });
+    el.legend.innerHTML = legendItems.map(function(it){
+      return '<span><b style="background:' + it[0] + '"></b>' + it[1] + ' ' + man(it[2]) + '</span>';
+    }).join('');
 
     /* kv */
     setText(el.kGross, man(g) + '만원');
