@@ -268,6 +268,22 @@ footer.site a:hover{color:var(--gold)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
 
+/* ===== 유료 리포트 2단 티어 ===== */
+.tiers{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+.tier{position:relative;border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(255,255,255,.02)}
+.tier.is-premium{border-color:rgba(230,189,122,.45);background:linear-gradient(180deg,rgba(230,189,122,.1),rgba(255,255,255,.02))}
+.tier-badge{position:absolute;top:-9px;right:12px;font-size:.62rem;font-weight:800;letter-spacing:.06em;color:#1a1207;
+  background:linear-gradient(150deg,var(--gold2),var(--gold));border-radius:999px;padding:2px 9px}
+.tier-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tier-head b{font-size:.95rem}
+.tier-price{font-size:1.12rem;font-weight:800;color:var(--gold2);white-space:nowrap}
+.tier-desc{font-size:.78rem;color:var(--muted);margin-top:3px}
+.tier-list{list-style:none;margin:10px 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.tier-list li{font-size:.8rem;color:#cfd3dc;padding-left:14px;position:relative;line-height:1.5}
+.tier-list li::before{content:"·";position:absolute;left:3px;color:var(--gold)}
+.tier-btn{width:100%;font-size:.86rem;padding:11px}
+@media (min-width:560px){.tiers{grid-template-columns:1fr 1fr;align-items:start}}
+
 </style>
 </head>
 <body>
@@ -405,20 +421,34 @@ footer.site a:hover{color:var(--gold)}
 
     <article class="card locked" id="proCard">
       <span class="tag">심층 리포트</span>
-      <h2>2027년 재물·이직·연애 월별 대운 + 맞춤 개운법</h2>
-      <p class="sub">무료 결과보다 한 단계 깊은, 이 사주에만 맞춘 해설입니다.</p>
-      <ul class="plist">
-        <li>2027년 12개월 <b>월별 상세 해설</b> — 달마다 십신·지지 관계로 길한 일과 조심할 일</li>
-        <li><b>대운 10개 흐름 해설</b> — 지금 대운과 다음 대운에서 무엇이 열리는지</li>
-        <li><b>재물·이직·연애 타이밍</b> — 2027년 안에서 움직일 때와 기다릴 때</li>
-        <li><b>맞춤 개운법</b> — 부족한 오행 보강, 색·방위·생활 습관</li>
-      </ul>
-      <div class="locknote" id="lockNote">지금은 <b>결제 오픈 준비중</b>입니다. 아래에서 무료 요약 결과를 이미지로 저장해 두시면, 오픈할 때 그대로 이어서 확인하실 수 있습니다.</div>
-      <div class="price"><b id="proPrice">1,900원</b><span>1회 결제 · 기간 제한 없음 (오픈 시)</span></div>
-      <div class="btnrow">
-        <button class="btn primary" id="proBtn" type="button" disabled>결제 오픈 준비중</button>
-        <button class="btn ghost" id="notifyBtn" type="button">오픈 알림 받기</button>
+      <h2>내 사주 심층 리포트 — 두 가지</h2>
+      <p class="sub">무료 결과보다 한 단계 깊은, 이 사주에만 맞춘 해설을 PDF로 받습니다.</p>
+      <div class="tiers">
+        <div class="tier">
+          <div class="tier-head"><b>기본 리포트</b><span class="tier-price">900원</span></div>
+          <p class="tier-desc">2027 신년운세 핵심 + 오행·일주 요약</p>
+          <ul class="tier-list">
+            <li>2027 정미년 총운·재물·일·연애 핵심 정리</li>
+            <li>오행 균형과 일주 성향 요약</li>
+            <li>PDF 1부 (기간 제한 없음)</li>
+          </ul>
+          <button class="btn ghost tier-btn" id="proBtnBasic" type="button" disabled>결제 오픈 준비중</button>
+        </div>
+        <div class="tier is-premium">
+          <span class="tier-badge">추천</span>
+          <div class="tier-head"><b>프리미엄 풀 리포트</b><span class="tier-price">1,900원</span></div>
+          <p class="tier-desc">사주 원국·대운·월별 상세 + 개운법</p>
+          <ul class="tier-list">
+            <li>2027년 12개월 <b>월별 상세 해설</b> — 십신·지지 관계로 길한 일과 조심할 일</li>
+            <li><b>대운 10개 흐름 해설</b> — 지금 대운과 다음 대운에서 열리는 것</li>
+            <li><b>재물·이직·연애 타이밍</b> — 움직일 때와 기다릴 때</li>
+            <li><b>맞춤 개운법</b> — 부족한 오행, 색·방위·생활 습관</li>
+            <li>PDF 1부 (기간 제한 없음)</li>
+          </ul>
+          <button class="btn primary tier-btn" id="proBtnPremium" type="button" disabled>결제 오픈 준비중</button>
+        </div>
       </div>
+      <div class="locknote" id="lockNote">지금은 <b>결제 오픈 준비중</b>입니다. 아래 <b>무료 요약 저장</b>으로 지금 결과를 이미지로 남겨두시면, 오픈할 때 이어서 확인하실 수 있습니다.</div>
       <p class="hint" style="text-align:left">결제는 그로블(Groble) 링크로 연결됩니다. 결제 링크가 연결되기 전에는 어떤 금액도 청구되지 않습니다.</p>
     </article>
 
@@ -1467,8 +1497,11 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
   'use strict';
 
   /* ---- 설정: 그로블 상품 링크가 열리면 아래 두 값을 채우면 됩니다 ---- */
-  var GROBLE_PRODUCT_URL = '';        /* 예: 'https://groble.im/products/xxxxxx' */
-  var GROBLE_PRICE = '1,900원';       /* 그로블에 등록할 가격(부가세 포함) */
+  /* 그로블 상품 링크가 열리면 url만 채우면 됩니다 (가격은 부가세 포함) */
+  var GROBLE = {
+    basic: { url: '', price: '900원', name: '기본 리포트' },      /* 2027 신년운세 핵심 + 오행·일주 요약 */
+    premium: { url: '', price: '1,900원', name: '프리미엄 풀 리포트' } /* 원국·대운·월별 상세 + 개운법 */
+  };
   var ADSENSE = { client: 'ca-pub-4127134330704032', slots: { top: '', mid: '', bottom: '' } };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -1710,14 +1743,8 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
     var diffDays = Math.abs(Saju.jdFromKST(c.birth.y, c.birth.m, c.birth.d, c.birth.h, c.birth.mi) - c.daewoon.term.jd);
     $('dwNote').innerHTML = '출생일에서 ' + termTxt + '까지 <b>' + diffDays.toFixed(1) + '일</b> — 3일을 1년으로 환산해 대운 시작 나이 <b>' + c.daewoon.startAge.toFixed(1) + '세</b>를 구했습니다. 대운은 10년 단위 흐름이며 세운과 겹쳐 읽습니다.';
 
-    /* 유료 카드 */
-    if (GROBLE_PRODUCT_URL) {
-      $('proBtn').disabled = false;
-      $('proBtn').textContent = GROBLE_PRICE + ' 결제하고 열기';
-      $('proBtn').onclick = function () { window.location.href = GROBLE_PRODUCT_URL; };
-      $('lockNote').innerHTML = '결제 후 그로블에서 <b>이 사주(생년월일시)의 심층 리포트</b>를 받으실 수 있습니다.';
-    }
-    $('proPrice').textContent = GROBLE_PRICE;
+    /* 유료 카드 (2단 티어) */
+    initTiers();
 
     /* 공유용 상태 저장 */
     state.last = { c: c, info: info, inp: inp };
@@ -1875,6 +1902,30 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
     } catch (e) { toast('저장 공간을 쓸 수 없습니다'); }
   }
 
+  /* ---------------- 유료 리포트 티어 ---------------- */
+  function initTiers() {
+    var anyOpen = false;
+    [['basic', 'proBtnBasic'], ['premium', 'proBtnPremium']].forEach(function (pair) {
+      var btn = $(pair[1]);
+      if (!btn) return;
+      var t = GROBLE[pair[0]];
+      if (t && t.url) {
+        anyOpen = true;
+        btn.disabled = false;
+        btn.textContent = t.price + ' 결제하고 받기';
+        btn.onclick = function () { window.location.href = t.url; };
+      } else {
+        btn.disabled = true;
+        btn.textContent = '결제 오픈 준비중';
+        btn.onclick = null;
+      }
+    });
+    var note = $('lockNote');
+    if (note && anyOpen) {
+      note.innerHTML = '결제 후 그로블에서 <b>이 사주(생년월일시)의 심층 리포트 PDF</b>를 받으실 수 있습니다. 결제 전 상품 설명에서 제공 내용과 환불 조건을 확인해 주세요.';
+    }
+  }
+
   /* ---------------- 광고 ---------------- */
   function initAds() {
     Array.prototype.forEach.call(document.querySelectorAll('.ad'), function (wrap) {
@@ -1910,7 +1961,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
   document.addEventListener('DOMContentLoaded', function () {
     initForm();
     initAds();
-    if ($('proBtn')) $('proBtn').disabled = !GROBLE_PRODUCT_URL;
+    initTiers();
     $('saveImg').addEventListener('click', saveImage);
     $('copyLink').addEventListener('click', copyLink);
     $('saveLocal').addEventListener('click', saveLocal);
