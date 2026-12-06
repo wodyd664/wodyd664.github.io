@@ -2,9 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="google-site-verification" content="agYQx5q0-EZYOOR93qSvSWtqxQkX7KZ6f1M1faV1PA8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>전기요금 계산기 · 주택용 누진제 + 가전 소비전력 계산 (2026년 4분기 요금)</title>
-<meta name="description" content="월 사용량(kWh)만 넣으면 주택용 저압·고압 누진제로 전기요금을 계산합니다. 전기요·전기장판·에어컨 같은 가전의 소비전력(W)으로 한 달 추가 전기요금도 바로 확인하세요. 2026년 4분기 한전 요금표 기준.">
+<meta name="description" content="월 사용량(kWh)만 넣으면 주택용 누진제 전기요금이 바로 나옵니다. 가전 소비전력으로 한 달 추가 요금도 확인하세요. 연말정산·퇴직금·대출이자 계산기도 함께 제공합니다.">
 <meta name="keywords" content="전기요금 계산기, 전기세 계산기, 누진제, 주택용 전기요금, 가전 전기요금, 소비전력 계산, 전기요 계산기, 전기장판 전기요금">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://wodyd664.github.io/">
@@ -105,16 +106,58 @@
            color:var(--muted);font-size:12.5px;text-align:center}
   .disclaimer{font-size:12.5px;color:var(--muted);margin-top:12px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  nav.site{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:14px 0 0}
+  nav.site a{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+       font-size:13.5px;font-weight:700;text-decoration:none;color:var(--ink)}
+  nav.site a.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .tools{display:grid;gap:12px;margin-top:16px}
+  @media(min-width:620px){ .tools{grid-template-columns:1fr 1fr 1fr} }
+  a.tool{display:block;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);
+       text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
+  a.tool:hover{border-color:var(--brand)}
+  a.tool .t{font-weight:800;font-size:15.5px;margin-bottom:2px}
+  a.tool .d{font-size:13px;color:var(--muted);line-height:1.5}
+  a.tool .e{font-size:22px;display:block;margin-bottom:6px}
 </style>
 </head>
 <body>
 <div class="wrap">
+
+<nav class="site" aria-label="도구 목록">
+  <a href="index.html" class="on">⚡ 전기요금</a>
+  <a href="tax.html">🧾 연말정산</a>
+  <a href="severance.html">💼 퇴직금</a>
+  <a href="loan.html">🏦 대출이자</a>
+</nav>
 
 <header class="hero">
   <div class="badge">2026년 4분기 한전 요금표 반영</div>
   <h1>전기요금 계산기</h1>
   <p>월 사용량만 넣으면 주택용 누진제로 이번 달 전기요금이 바로 나옵니다. 전기요·전기장판 같은 가전의 소비전력으로 한 달 추가 요금도 계산해 보세요.</p>
 </header>
+
+<!-- 도구 모음 -->
+<section class="card" aria-labelledby="h-tools">
+  <h2 id="h-tools">무료 계산기 4종</h2>
+  <p class="sub">회원가입·앱 설치 없이 바로 쓰는 생활 계산기입니다. 모두 무료입니다.</p>
+  <div class="tools">
+    <a class="tool" href="tax.html">
+      <span class="e">🧾</span>
+      <span class="t">연말정산</span>
+      <span class="d">예상 환급액과 항목별 절세 효과 (2026년 귀속)</span>
+    </a>
+    <a class="tool" href="severance.html">
+      <span class="e">💼</span>
+      <span class="t">퇴직금</span>
+      <span class="d">3개월 평균임금으로 계산, 상여·연차수당 반영</span>
+    </a>
+    <a class="tool" href="loan.html">
+      <span class="e">🏦</span>
+      <span class="t">대출이자</span>
+      <span class="d">원리금균등·원금균등·만기일시 + 거치기간</span>
+    </a>
+  </div>
+</section>
 
 <!-- 우리 집 전기요금 -->
 <section class="card" aria-labelledby="h-bill">
@@ -259,6 +302,7 @@
 <footer>
   <p><strong>전기요금 계산기</strong> · 2026년 4분기 요금표 기준 (기본요금 910·1,600·7,300원 / 전력량 120.0·214.6·307.3원/kWh · 기후환경요금 9.0원 · 연료비조정요금 5.0원)</p>
   <p>출처: 한국전력공사 사이버지점 전기요금표, 2026년 4분기 연료비조정단가 · 이 계산 결과는 참고용 추정치이며 실제 청구 금액과 다를 수 있습니다.</p>
+  <p><a href="tax.html">연말정산 계산기</a> · <a href="severance.html">퇴직금 계산기</a> · <a href="loan.html">대출이자 계산기</a></p>
   <p>© 2026 wodyd664</p>
 </footer>
 
