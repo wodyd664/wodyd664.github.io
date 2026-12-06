@@ -528,6 +528,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
       dl: 'Download',
       dlAll: 'Download all',
       imgDone: 'Done: {n} image(s), {saved} saved.',
+      imgNone: 'Done: {n} image(s) — the originals were already the smallest.',
       imgWorking: 'Compressing {i} of {n}…',
       badImg: 'This file could not be opened as an image.',
       qrTitle: 'QR code generator',
@@ -655,6 +656,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
       dl: '저장',
       dlAll: '전부 저장',
       imgDone: '완료: 이미지 {n}개, {saved} 절약.',
+      imgNone: '완료: 이미지 {n}개. 원본이 이미 가장 작습니다.',
       imgWorking: '{n}개 중 {i}번째 처리 중…',
       badImg: '이 파일은 이미지로 열 수 없습니다.',
       qrTitle: 'QR 코드 생성기',
@@ -1470,7 +1472,9 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
       var saved = ok.reduce(function (a, r) { return a + Math.max(0, r.orig - r.size); }, 0);
       var totalOrig = ok.reduce(function (a, r) { return a + r.orig; }, 0);
       var pct = totalOrig ? Math.round((1 - ok.reduce(function (a, r) { return a + r.size; }, 0) / totalOrig) * 100) : 0;
-      setStatus(st, 'ok', t('imgDone', { n: ok.length, saved: fmtBytes(saved) }) + (ok.length ? ' (' + t('savedPct', { pct: pct }) + ')' : ''));
+      setStatus(st, 'ok', saved > 0
+        ? t('imgDone', { n: ok.length, saved: fmtBytes(saved) }) + ' (' + t('savedPct', { pct: pct }) + ')'
+        : t('imgNone', { n: ok.length }));
       $('#imgAllRow').hidden = ok.length < 2;
     } catch (e) { /* already shown */ }
   });
