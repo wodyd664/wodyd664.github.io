@@ -522,7 +522,7 @@ footer a:hover{color:var(--accent)}
           <li>오행 균형과 일주 성향 요약</li>
           <li>PDF 1부 · 기간 제한 없음</li>
         </ul>
-        <button class="btn ghost" id="proBtnBasic" type="button" disabled>준비중</button>
+        <button class="btn ghost" id="proBtnBasic" type="button" disabled>결제 오픈 준비중</button>
       </div>
       <div class="tier premium">
         <div class="tier-top"><span class="tier-name">프리미엄 풀 리포트<em>추천</em></span><span class="tier-price">1,900원</span></div>
@@ -534,7 +534,7 @@ footer a:hover{color:var(--accent)}
           <li><b>맞춤 개운법</b> — 부족한 오행, 색·방위·습관</li>
           <li>PDF 1부 · 기간 제한 없음</li>
         </ul>
-        <button class="btn soft" id="proBtnPremium" type="button" disabled>준비중</button>
+        <button class="btn soft" id="proBtnPremium" type="button" disabled>결제 오픈 준비중</button>
       </div>
     </div>
     <p class="offer-note" id="lockNote">지금은 결제 오픈 준비중입니다. 무료 요약을 이미지로 저장해 두시면 오픈 후 이어서 확인하실 수 있습니다. 결제는 그로블(Groble) 링크로 연결되며, 링크가 열리기 전에는 어떤 금액도 청구되지 않습니다.</p>
@@ -1648,7 +1648,6 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
           b.setAttribute('aria-hidden', 'true');
           b.dataset.i = i;
           b.innerHTML = list[i].label + (list[i].unit ? '<span class="u">' + list[i].unit + '</span>' : '');
-          b.addEventListener('click', (function (k) { return function () { go(k, true); }; })(i));
           col.appendChild(b);
         }
         api.setValue(value === undefined ? api.value() : value);
@@ -1657,6 +1656,11 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
       disable: function (off) { root.classList.toggle('is-off', !!off); col.style.pointerEvents = off ? 'none' : ''; }
     };
 
+    col.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== col && !t.dataset.i) t = t.parentNode;
+      if (t && t.dataset && t.dataset.i !== undefined) go(+t.dataset.i, true);
+    });
     col.addEventListener('scroll', sync, { passive: true });
     col.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowDown') { e.preventDefault(); go(idx + 1, true); }
@@ -1899,7 +1903,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
       cats += '<div class="cat"><b>' + (short[l.t] || l.t) + '</b><p>' + l.body + '</p></div>';
     });
     $('seunCats').innerHTML = cats;
-    $('seunRel').innerHTML = se.rel.length ? '<p class="rels">' + se.rel.join('<br>') + '</p>' : '';
+    $('seunRel').innerHTML = se.rel.length ? '<p class="rels">' + se.rel.map(function (t) { return t + ' '; }).join('<br>') + '</p>' : '';
     var mHtml = '';
     se.months.forEach(function (mm) {
       mHtml += '<div class="mcell" data-s="' + mm.score + '" title="' + mm.term + ' 절입 ' + mm.date.m + '.' + mm.date.d + '">' +
@@ -1943,7 +1947,7 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
         btn.onclick = function () { window.location.href = t.url; };
       } else {
         btn.disabled = true;
-        btn.textContent = '준비중';
+        btn.textContent = '결제 오픈 준비중';
         btn.onclick = null;
       }
     });
