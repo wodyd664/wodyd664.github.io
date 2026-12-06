@@ -395,7 +395,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
     <div class="qrbox" id="qrBox" hidden><canvas id="qrCanvas" width="0" height="0"></canvas></div>
   </section>
 
-  <aside class="ad-slot" data-slot="bottom" aria-label="Advertisement">
+  <aside class="ad-slot" data-slot="mid" aria-label="Advertisement">
     <span class="ad-tag" data-i18n="adLabel">Advertisement</span>
     <div class="ad-body"></div>
   </aside>
@@ -409,6 +409,11 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
     <details><summary data-i18n="q5">Can I use the QR codes commercially?</summary><p data-i18n="a5">Yes. The codes are generated on your device and carry no watermark. Download the SVG for print work or a 1024–2048 px PNG for screens. Keep a margin of white space around the code so scanners read it reliably.</p></details>
     <details><summary data-i18n="q6">Does the Excel converter keep Korean or other non-English text?</summary><p data-i18n="a6">Yes. CSV and Excel files are read as UTF-8, so Korean, Japanese, and Chinese text stays intact. The JSON output keeps the original characters as-is rather than escaping them.</p></details>
   </section>
+
+  <aside class="ad-slot" data-slot="bottom" aria-label="Advertisement">
+    <span class="ad-tag" data-i18n="adLabel">Advertisement</span>
+    <div class="ad-body"></div>
+  </aside>
 </main>
 
 <footer class="site">
@@ -430,7 +435,7 @@ footer.site .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-bet
      layout is ready. No ad is ever forced or overlapped with a button.
      ------------------------------------------------------------------ */
   var ADSENSE_CLIENT = '';                 // e.g. 'ca-pub-1234567890123456'
-  var AD_SLOTS = { top: '', bottom: '' };  // data-ad-slot values
+  var AD_SLOTS = { top: '', mid: '', bottom: '' };  // data-ad-slot values
 
   var PREP_MS = 2000;                      // "Preparing…" dwell for file conversions
 
