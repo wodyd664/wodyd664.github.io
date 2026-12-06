@@ -402,9 +402,9 @@ footer a:hover{color:var(--accent)}
 
       <div class="picker d3">
         <span class="band" aria-hidden="true"></span>
-        <div class="wheel" id="wYear"><div class="col" role="listbox" aria-label="출생 연도"></div></div>
-        <div class="wheel" id="wMonth"><div class="col" role="listbox" aria-label="출생 월"></div></div>
-        <div class="wheel" id="wDay"><div class="col" role="listbox" aria-label="출생 일"></div></div>
+        <div class="wheel" id="wYear"><div class="col" aria-label="출생 연도"></div></div>
+        <div class="wheel" id="wMonth"><div class="col" aria-label="출생 월"></div></div>
+        <div class="wheel" id="wDay"><div class="col" aria-label="출생 일"></div></div>
       </div>
 
       <div class="field-label">
@@ -416,8 +416,8 @@ footer a:hover{color:var(--accent)}
 
       <div class="picker d2">
         <span class="band" aria-hidden="true"></span>
-        <div class="wheel" id="wHour"><div class="col" role="listbox" aria-label="출생 시"></div></div>
-        <div class="wheel" id="wMin"><div class="col" role="listbox" aria-label="출생 분"></div></div>
+        <div class="wheel" id="wHour"><div class="col" aria-label="출생 시"></div></div>
+        <div class="wheel" id="wMin"><div class="col" aria-label="출생 분"></div></div>
       </div>
 
       <div class="field-label"><span>성별</span></div>
@@ -1604,9 +1604,10 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
 
     function mark() {
       var nodes = col.children;
-      for (var i = 0; i < nodes.length; i++) {
-        nodes[i].classList.toggle('is-on', i === idx);
-        nodes[i].setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      for (var i = 0; i < nodes.length; i++) nodes[i].classList.toggle('is-on', i === idx);
+      if (opts[idx]) {
+        col.setAttribute('aria-valuenow', String(idx));
+        col.setAttribute('aria-valuetext', String(opts[idx].label) + (opts[idx].unit || ''));
       }
     }
     function sync() {
@@ -1638,11 +1639,15 @@ if (typeof module !== 'undefined') module.exports = SajuContent;
       setOptions: function (list, value) {
         opts = list;
         col.innerHTML = '';
+        col.setAttribute('role', 'spinbutton');
+        col.setAttribute('aria-valuemin', '0');
+        col.setAttribute('aria-valuemax', String(list.length - 1));
         for (var i = 0; i < list.length; i++) {
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'opt';
-          b.setAttribute('role', 'option');
+          b.tabIndex = -1;
+          b.setAttribute('aria-hidden', 'true');
           b.dataset.i = i;
           b.innerHTML = list[i].label + (list[i].unit ? '<span class="u">' + list[i].unit + '</span>' : '');
           b.addEventListener('click', (function (k) { return function () { go(k, true); }; })(i));
