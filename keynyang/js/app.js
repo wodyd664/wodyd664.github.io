@@ -131,7 +131,7 @@
     themeGrid.innerHTML = THEMES.map(function (t) {
       var locked = t.premium && state.unlock.theme.indexOf(t.id) < 0;
       return '<button type="button" class="th-card' + (state.theme === t.id ? ' current' : '') + '" data-theme-id="' + t.id + '">' +
-        (locked ? '<span class="th-lock">🔒 20초</span>' : '') +
+        (locked ? '<span class="th-lock">20초</span>' : '') +
         '<span class="mini" data-theme="' + t.id + '"><i class="mk"></i><i class="mk"></i><i class="mk acc"></i></span>' +
         '<span class="th-name">' + t.name + '<span class="tag">' + (t.premium ? '프리미엄' : '무료') + '</span></span>' +
         '</button>';
@@ -166,7 +166,7 @@
       var locked = t.premium && state.unlock.sound.indexOf(id) < 0;
       return '<button type="button" class="s-chip' + (state.sound === id ? ' on' : '') + '" role="tab" aria-selected="' + (state.sound === id) + '" data-sound="' + id + '">' +
         '<span class="wave-icon" aria-hidden="true"><i></i><i></i><i></i></span>' +
-        t.name + (locked ? '<span class="lock">🔒</span>' : '') +
+        t.name + (locked ? '<svg class="lock" viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.6 10.5V8a3.4 3.4 0 0 1 6.8 0v2.5"/></svg>' : '') +
         '</button>';
     }).join('');
   }
@@ -195,6 +195,8 @@
     state.muted = m;
     Sound.setMuted(m);
     document.body.classList.toggle('muted', m);
+    var mb = $('muteBtn');
+    if (mb) mb.setAttribute('aria-pressed', String(m));
   }
 
   function setCatFx(on, silent) {
@@ -237,6 +239,10 @@
       '<button type="button" class="key" data-code="Period" data-kind="char" data-ko="." data-en="." aria-label="마침표"><span class="cap"><span class="label">.</span></span></button>' +
       '</div>';
     kb.innerHTML = html;
+    var caps = kb.querySelectorAll('.cap');
+    for (var c = 0; c < caps.length; c++) {
+      if (!caps[c].querySelector('.sticker')) caps[c].insertAdjacentHTML('beforeend', '<span class="sticker"></span>');
+    }
     var all = kb.querySelectorAll('.key');
     for (var i = 0; i < all.length; i++) all[i].style.setProperty('--h', String((i * 37) % 360));
     updateLabels();
