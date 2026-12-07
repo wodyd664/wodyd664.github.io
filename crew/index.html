@@ -73,10 +73,10 @@
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>");
   }
 
-  .app{position:relative;display:flex;flex-direction:column;height:100dvh;width:100%;max-width:900px;margin:0 auto;overflow:hidden}
+  .app{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;width:100%;max-width:900px;margin:0 auto;overflow:hidden;min-height:0}
   @media (min-width:920px){
     body{display:flex;align-items:center;justify-content:center;padding:22px}
-    .app{height:calc(100dvh - 44px);border:1px solid var(--line);border-radius:26px;
+    .app{height:100%;border:1px solid var(--line);border-radius:26px;
          background:rgba(9,10,15,.58);backdrop-filter:blur(22px);box-shadow:0 40px 100px rgba(0,0,0,.6)}
   }
 
@@ -97,7 +97,7 @@
   .fuel.low b{color:var(--warn)}
 
   /* ---------- chat ---------- */
-  .chat{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 6px;
+  .chat{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 6px;
         display:flex;flex-direction:column;gap:4px;scrollbar-width:none}
   .chat::-webkit-scrollbar{width:0}
   .day{text-align:center;font-size:10.5px;color:rgba(255,255,255,.32);margin:6px 0 10px}
@@ -164,19 +164,19 @@
   .hint button:hover{text-decoration:underline}
 
   /* ---------- 광고 ---------- */
-  .adbar{position:relative;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;height:56px;overflow:hidden;
+  .adbar{position:relative;flex:none;display:flex;align-items:center;gap:8px;padding:5px 10px;min-height:52px;overflow:hidden;
          background:rgba(255,255,255,.018);border-bottom:1px solid rgba(255,255,255,.055)}
   .adbar.bottom{border-bottom:0;border-top:1px solid rgba(255,255,255,.055)}
   .adbar .ad-tag{font-size:8px;letter-spacing:.16em;color:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.14);
                  border-radius:3px;padding:1px 3px;line-height:1.1;flex:none}
   .adbar .slot{flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .adbar ins{width:100%;height:100%}
-  .house{display:flex;align-items:center;gap:8px;min-width:0;flex:1;padding:6px 8px;border-radius:9px;transition:.15s}
+  .adbar ins{width:100%;height:auto;display:block}
+  .house{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;flex:1;padding:9px 10px;border-radius:9px;transition:.15s}
   .house:hover{background:rgba(255,255,255,.05)}
-  .house b{font-size:11.5px;font-weight:700;color:#d9dee7;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .house span{font-size:10px;color:rgba(255,255,255,.34);white-space:nowrap}
-  .house .go{margin-left:auto;font-size:10px;color:rgba(239,227,106,.8);flex:none}
-  @media(max-width:480px){ .adbar{height:50px;padding:0 8px} .house span{display:none} }
+  .house b{font-size:12.5px;font-weight:700;color:#dde2ea;letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .house span{font-size:10.5px;color:rgba(255,255,255,.36);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .house .go{margin-left:6px;font-size:10.5px;color:rgba(239,227,106,.82);flex:none}
+  @media(max-width:520px){ .adbar{min-height:46px} .house span{display:none} }
 
   /* ---------- 리워드 ---------- */
   .rwtop{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:700;letter-spacing:.09em;color:#8890a0;margin-bottom:12px}
@@ -188,8 +188,11 @@
   .rwline{font-size:11.5px;color:#c3c9d4}
   .rwp{font-size:11px;color:rgba(255,255,255,.45);margin:6px 0 0;line-height:1.6}
   .rwbar{height:4px;border-radius:3px;background:rgba(255,255,255,.09);margin:14px 0 10px;overflow:hidden}
-  .rwbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .95s linear}
+  .sheet .btn{width:100%}
+  .sheet .row2 .btn{width:auto}
+  .rwbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px}
   .rwcount{font-size:10px;color:rgba(255,255,255,.3);text-align:center;margin-top:9px}
+  @keyframes rfill{from{width:0}to{width:100%}}
   .lock{position:relative;overflow:hidden}
   .lock .cn{color:#b6bcc7}
   .lock:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.02));pointer-events:none}
@@ -899,7 +902,7 @@
     }).join('');
   }
   function cardHTML(m){
-    var p = Math.min(100, m.fuel/60*100);
+    var p = Math.min(100, m.fuel);
     return '<div class="card" data-mid="' + m.id + '">' +
       '<div class="crow">' +
         '<div class="av sm" style="background:' + grad(m.color) + '">' + esc(m.name.slice(0,1)) + '</div>' +
@@ -910,7 +913,7 @@
       '</div>' +
       '<div class="ctl">' +
         '<div class="step"><button data-act="lvdown" aria-label="레벨 낮추기">−</button><span>Lv.' + m.lv + '</span><button data-act="lvup" aria-label="레벨 높이기">+</button></div>' +
-        '<input type="range" class="rng" data-act="fuel" min="0" max="60" step="5" value="' + m.fuel + '" style="--p:' + p.toFixed(1) + '%" aria-label="' + esc(m.name) + ' 연료 배분">' +
+        '<input type="range" class="rng" data-act="fuel" min="0" max="100" step="5" value="' + m.fuel + '" style="--p:' + p.toFixed(1) + '%" aria-label="' + esc(m.name) + ' 연료 배분">' +
         '<span class="pct">' + m.fuel + '%</span>' +
       '</div>' +
       '<div class="toggles">' +
@@ -1014,7 +1017,7 @@
 
   function setFuel(m, v){
     var others = S.members.reduce(function(a,x){ return a + (x.id===m.id?0:x.fuel); },0);
-    v = Math.max(0, Math.min(60, v));
+    v = Math.max(0, Math.min(100, v));
     if(others + v > 100) v = Math.max(0, 100 - others);
     m.fuel = v;
     save();
@@ -1081,7 +1084,7 @@
       var v = parseInt(t.value,10) || 0;
       setFuel(m, v);
       t.value = m.fuel;
-      t.style.setProperty('--p', Math.min(100, m.fuel/60*100).toFixed(1) + '%');
+      t.style.setProperty('--p', Math.min(100, m.fuel).toFixed(1) + '%');
       var pct = card.querySelector('.pct'); if(pct) pct.textContent = m.fuel + '%';
       refreshFuelUI();
     }
@@ -1119,12 +1122,11 @@
           var ins = bar.querySelector('ins');
           var house = bar.querySelector('.house');
           if(!ins || !house) return;
-          var h = ins.getBoundingClientRect().height;
-          var filled = h > 12 && ins.childElementCount > 0;
+          var filled = ins.getAttribute('data-ad-status') === 'filled';
           if(filled){ house.style.display = 'none'; }
-          else { ins.style.display = 'none'; }
+          else { ins.style.display = 'none'; house.style.display = ''; }
         });
-      }, 3200);
+      }, 3000);
     }
   };
 
@@ -1155,13 +1157,10 @@
       '<div class="rwbody"><div class="rwbrand">크루 무료 앱</div>' +
         '<div class="rwline">사주·만세력 · 국장 브리핑 · 환급금 1분 진단</div>' +
         '<p class="rwp">광고를 끝까지 보면 ' + what + '.</p></div>' +
-      '<div class="rwbar"><i id="rwFill"></i></div>' +
+      '<div class="rwbar"><i id="rwFill" style="animation:rfill 5s linear forwards"></i></div>' +
       '<button class="btn primary" id="rwBtn" disabled>5초 후 받을 수 있어요</button>' +
       '<button class="btn" id="rwCancel" style="margin-top:6px">나중에</button>' +
       '<div class="rwcount">오늘 리워드 ' + rewardLeft() + '회 남음 · 앱 버전에서는 AdMob 리워드로 대체됩니다</div>');
-    var fill = $('#rwFill');
-    if(fill){ fill.style.transition = 'width 5s linear'; }
-    requestAnimationFrame(function(){ if(fill) fill.style.width = '100%'; });
     var left = 5;
     var btn = $('#rwBtn');
     var timer = setInterval(function(){
