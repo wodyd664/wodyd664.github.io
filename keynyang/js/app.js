@@ -667,12 +667,12 @@
     practice.idx += 1;
     var val = memo.value;
     var sep = val && !/\n$/.test(val) ? '\n' : '';
-    prefix = val + sep + s;
+    prefix = val + sep;
     comp = null;
     memo.value = prefix;
     practice.on = true;
     practice.target = s;
-    practice.start = prefix.length - s.length;
+    practice.start = prefix.length;
     practice.done = false;
     practiceBtn.setAttribute('aria-pressed', 'true');
     $('practice').hidden = false;
@@ -864,7 +864,7 @@
     },
     sound: {
       eyebrow: '잠긴 타건음',
-      desc: '귀에 붙는 소리일수록 광고 한 번. 20초 뒤 이 기기에 영구로 남아요.'
+      desc: '이 소리는 20초 광고 한 번이면 이 기기에 영구로 남아요. 미리 들어보고 열어요.'
     }
   };
 
@@ -885,8 +885,9 @@
     if (kind === 'theme') {
       preview = '<div class="m-preview" data-theme="' + id + '"><i class="mk">ㅋ</i><i class="mk">ㄴ</i><i class="mk acc">엔터</i></div>';
     } else {
-      preview = '<div class="m-preview" style="flex-direction:column;gap:10px;align-items:center">' +
-        '<span style="font-family:var(--font-brand);font-size:19px">' + info.name + ' · ' + info.hint + '</span>' +
+      preview = '<div class="m-preview m-sound">' +
+        '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
+        '<span class="m-sound-name">' + info.name + ' · ' + info.hint + '</span>' +
         '<button type="button" class="ghost-btn solid" id="gateTest">미리 듣기</button></div>';
     }
     modalBody.innerHTML =
@@ -904,6 +905,8 @@
     var test = $('gateTest');
     if (test) test.addEventListener('click', function () {
       Sound.ensure();
+      var box = test.closest('.m-sound');
+      if (box) { box.classList.add('playing'); setTimeout(function () { box.classList.remove('playing'); }, 1100); }
       Sound.play(id, 'down', { catFx: false });
       setTimeout(function () { Sound.play(id, 'up', { catFx: state.catFx }); }, 110);
       setTimeout(function () { Sound.play(id, 'down', { catFx: false }); }, 300);
