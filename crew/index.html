@@ -73,7 +73,7 @@
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>");
   }
 
-  .app{position:relative;display:flex;flex-direction:column;height:100dvh;max-width:900px;margin:0 auto;overflow:hidden}
+  .app{position:relative;display:flex;flex-direction:column;height:100dvh;width:100%;max-width:900px;margin:0 auto;overflow:hidden}
   @media (min-width:920px){
     body{display:flex;align-items:center;justify-content:center;padding:22px}
     .app{height:calc(100dvh - 44px);border:1px solid var(--line);border-radius:26px;
@@ -149,9 +149,10 @@
   .chip i{width:6px;height:6px;border-radius:50%;display:block;flex:none}
   .chip.all{background:rgba(239,227,106,.14);border-color:rgba(239,227,106,.34);color:#f4eda0}
   .inrow{display:flex;align-items:flex-end;gap:7px}
-  #inp{flex:1;min-height:42px;max-height:130px;resize:none;padding:11px 14px;border-radius:15px;
+  #inp{flex:1;min-height:42px;max-height:130px;resize:none;padding:11px 14px;border-radius:15px;overflow-y:auto;scrollbar-width:none;
        background:rgba(255,255,255,.045);border:1px solid var(--line);outline:none;font-size:13.5px;line-height:1.5;
        transition:.15s}
+  #inp::-webkit-scrollbar{width:0;height:0}
   #inp::placeholder{color:rgba(255,255,255,.28)}
   #inp:focus{border-color:rgba(239,227,106,.38);background:rgba(255,255,255,.065)}
   .send{width:42px;height:42px;border-radius:14px;flex:none;background:var(--accent);color:var(--accent-ink);
