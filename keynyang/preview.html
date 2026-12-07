@@ -11,8 +11,25 @@
 </style>
 </head>
 <body>
-  <iframe id="a" src="./?theme=cream" width="390" height="844" title="크림 펠트"></iframe>
-  <iframe id="b" src="./?theme=cat" width="390" height="844" title="말랑 고양이"></iframe>
-  <iframe id="c" src="./?theme=cat&decorate=1" width="390" height="844" title="키캡 꾸미기"></iframe>
+<script>
+  var q = new URLSearchParams(location.search);
+  var one = q.get('theme');
+  var list = one
+    ? [{ src: './?v=6&theme=' + encodeURIComponent(one) + (q.get('decorate') ? '&decorate=1' : '') }]
+    : [
+        { src: './?v=6&theme=cream' },
+        { src: './?v=6&theme=cat' },
+        { src: './?v=6&theme=rgb' },
+        { src: './?v=6&theme=cat&decorate=1' }
+      ];
+  list.forEach(function (f, i) {
+    var el = document.createElement('iframe');
+    el.src = f.src;
+    el.width = 390;
+    el.height = 844;
+    el.title = '키냥 ' + (one || i);
+    document.body.appendChild(el);
+  });
+</script>
 </body>
 </html>
