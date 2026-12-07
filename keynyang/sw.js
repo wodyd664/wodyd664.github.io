@@ -1,13 +1,9 @@
 /* 키냥 서비스워커 — 새 파일을 먼저 받고, 오프라인일 때만 캐시를 쓴다. */
-var CACHE = 'keynyang-v1';
+var CACHE = 'keynyang-v2';
 var ASSETS = [
   './',
   './index.html',
-  './app.css',
   './manifest.json',
-  './js/sound.js',
-  './js/ads.js',
-  './js/app.js',
   './icon-192.png',
   './icon-512.png'
 ];
