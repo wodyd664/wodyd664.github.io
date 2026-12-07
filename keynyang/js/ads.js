@@ -81,10 +81,10 @@
           '</div>' +
           '<p class="m-desc">광고를 끝까지 보면 <b>이 기기에 영구로</b> 열려요.</p>' +
           '<div class="m-house">' +
-            '<div class="h-label">광고 자리 · 앱 출시 후 AdMob 리워드</div>' +
+            '<div class="h-label">광고 자리 · AdMob 리워드 연동 전</div>' +
             '<p>' + (o.houseText || '창밖이 조용한 날엔 청축, 집중이 필요한 날엔 적축. 소리는 취향대로.') + '</p>' +
           '</div>' +
-          '<p class="m-note">광고를 불러오지 못하면 20초 뒤 그냥 열립니다. 지금은 광고 수익 없이 쓰는 중이에요.</p>' +
+          '<p class="m-note">광고를 불러오지 못해도 20초 뒤 열립니다.</p>' +
         '</div>';
 
       var ring = host.querySelector('.fg');
