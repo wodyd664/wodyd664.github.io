@@ -401,6 +401,249 @@ body.in-world .stat.gold,body.in-world .stat.stone{opacity:.75}
 }
 
 </style>
+<style>
+/* kit.css — 우편함 · 튜토리얼 코치 · 대형 연출 공용 스타일 */
+.kg-hide { display: none !important; }
+
+/* ── 우편함 버튼 ────────────────────────────────────────── */
+.kg-mailbtn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.08); color: inherit; font-size: 19px; line-height: 1;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, background .18s ease;
+  font-family: inherit;
+}
+.kg-mailbtn:active { transform: scale(.94); }
+.kg-mailbtn .kg-badge {
+  position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 9px; background: #ff4d5e; color: #fff; font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(255,60,80,.5); animation: kgPulse 1.8s ease-in-out infinite;
+  font-family: system-ui, sans-serif;
+}
+@keyframes kgPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+/* ── 우편함 시트 ────────────────────────────────────────── */
+.kg-sheet-wrap {
+  position: fixed; inset: 0; z-index: 9200; display: flex; align-items: flex-end;
+  justify-content: center; background: rgba(8,6,14,.55); backdrop-filter: blur(3px);
+  animation: kgFade .18s ease both;
+}
+@keyframes kgFade { from { opacity: 0 } to { opacity: 1 } }
+.kg-sheet {
+  width: 100%; max-width: 460px; max-height: 84vh; display: flex; flex-direction: column;
+  background: var(--kg-panel, #1c1726); color: var(--kg-ink, #f6f1ea);
+  border-radius: 22px 22px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 34px rgba(0,0,0,.4);
+  animation: kgUp .24s cubic-bezier(.2,.9,.3,1.1) both;
+  border-top: 1px solid rgba(255,255,255,.1);
+}
+@keyframes kgUp { from { transform: translateY(40px); opacity: .5 } to { transform: translateY(0); opacity: 1 } }
+.kg-sheet h3 { margin: 2px 0 2px; font-size: 19px; display: flex; align-items: center; gap: 7px; }
+.kg-sheet .kg-sub { margin: 0 0 12px; font-size: 12.5px; opacity: .62; }
+.kg-sheet .kg-x {
+  position: absolute; right: 14px; top: 12px; width: 30px; height: 30px; border-radius: 50%;
+  border: none; background: rgba(255,255,255,.1); color: inherit; font-size: 16px; cursor: pointer;
+}
+.kg-sheet-head { position: relative; }
+.kg-mail-list { overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; padding: 2px; flex: 1 1 auto; min-height: 0; }
+.kg-mail {
+  position: relative; border-radius: 16px; padding: 13px 14px;
+  background: linear-gradient(160deg, rgba(255,255,255,.115), rgba(255,255,255,.045));
+  border: 1px solid rgba(255,255,255,.10);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.kg-mail.done { opacity: .55; }
+.kg-mail-top { display: flex; align-items: center; gap: 9px; }
+.kg-mail-ic {
+  width: 34px; height: 34px; flex: 0 0 34px; border-radius: 11px; display: grid; place-items: center;
+  font-size: 18px; background: rgba(255,255,255,.1);
+}
+.kg-mail-t { font-size: 13.5px; font-weight: 800; letter-spacing: -.2px; }
+.kg-mail-d { font-size: 11.5px; opacity: .55; margin-top: 1px; }
+.kg-mail-body { font-size: 12.5px; line-height: 1.55; opacity: .86; }
+.kg-mail-rw { font-size: 12px; font-weight: 800; color: var(--kg-accent, #ffd479); }
+.kg-mail-btns { display: flex; gap: 8px; }
+.kg-btn {
+  flex: 1; min-height: 40px; border-radius: 12px; border: none; cursor: pointer;
+  font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -.2px;
+  background: rgba(255,255,255,.13); color: inherit;
+  transition: transform .1s ease, filter .16s ease;
+}
+.kg-btn:active { transform: scale(.97); }
+.kg-btn.primary { background: linear-gradient(135deg, var(--kg-accent, #ffd479), var(--kg-accent2, #ff9f68)); color: #2a1a08; }
+.kg-btn.ad { background: linear-gradient(135deg, #5b6cf0, #8a5bf0); color: #fff; }
+.kg-btn[disabled] { opacity: .45; pointer-events: none; }
+.kg-empty { text-align: center; font-size: 13px; opacity: .55; padding: 30px 0; }
+.kg-adlayer {
+  position: fixed; inset: 0; z-index: 9600; background: rgba(6,4,12,.82);
+  display: grid; place-items: center; padding: 20px; animation: kgFade .18s ease both;
+}
+.kg-adcard {
+  width: 100%; max-width: 320px; border-radius: 20px; padding: 20px; text-align: center;
+  background: linear-gradient(170deg, #241b34, #151020); color: #f6f1ea;
+  border: 1px solid rgba(255,255,255,.12); box-shadow: 0 20px 50px rgba(0,0,0,.5);
+}
+.kg-adcard b { display: block; font-size: 17px; margin-bottom: 6px; }
+.kg-adcard p { font-size: 12.5px; opacity: .7; margin: 0 0 14px; line-height: 1.5; }
+.kg-adbar { height: 8px; border-radius: 5px; background: rgba(255,255,255,.12); overflow: hidden; margin-bottom: 12px; }
+.kg-adbar i { display: block; height: 100%; width: 0%; border-radius: 5px; background: linear-gradient(90deg, #5b6cf0, #8a5bf0); transition: width .2s linear; }
+.kg-adcount { font-size: 30px; font-weight: 900; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+
+/* ── 대형 연출 ──────────────────────────────────────────── */
+#kgFx { position: fixed; inset: 0; z-index: 8800; pointer-events: none; width: 100%; height: 100%; }
+.kg-pop {
+  position: fixed; z-index: 8850; pointer-events: none; font-weight: 900; letter-spacing: -.5px;
+  font-family: Jua, "Apple SD Gothic Neo", system-ui, sans-serif;
+  text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 16px rgba(255,220,120,.5);
+  animation: kgPop 1.05s cubic-bezier(.16,.8,.3,1) forwards; white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+@keyframes kgPop {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.4) rotate(-6deg); }
+  18% { opacity: 1; transform: translate(-50%,-72%) scale(1.16) rotate(2deg); }
+  45% { transform: translate(-50%,-88%) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%,-140%) scale(.95); }
+}
+.kg-cutin {
+  position: fixed; left: 50%; top: 27%; transform: translate(-50%,-50%);
+  z-index: 8860; pointer-events: none; min-width: 230px; max-width: 86vw;
+  padding: 13px 20px; border-radius: 16px; text-align: center;
+  background: linear-gradient(120deg, rgba(30,20,52,.94), rgba(56,30,80,.94));
+  border: 1.5px solid rgba(255,220,150,.55);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.3), 0 12px 40px rgba(0,0,0,.45), 0 0 40px rgba(255,200,90,.25);
+  color: #fff8e8; font-family: Jua, "Apple SD Gothic Neo", system-ui, sans-serif;
+  animation: kgCut 1.5s cubic-bezier(.2,.9,.3,1.05) forwards;
+}
+.kg-cutin .ic { font-size: 26px; display: block; line-height: 1; margin-bottom: 4px; }
+.kg-cutin .t { font-size: 19px; font-weight: 900; letter-spacing: .2px; }
+.kg-cutin .s { font-size: 12px; opacity: .78; margin-top: 3px; letter-spacing: 0; }
+@keyframes kgCut {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.82); filter: blur(4px); }
+  14% { opacity: 1; transform: translate(-50%,-50%) scale(1.04); filter: blur(0); }
+  24% { transform: translate(-50%,-50%) scale(1); }
+  78% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%,-58%) scale(.98); }
+}
+.kg-combo {
+  position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 8840; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  font-family: Jua, system-ui, sans-serif; animation: kgCombo 1.4s ease forwards;
+}
+.kg-combo b { font-size: 27px; color: #ffe27a; text-shadow: 0 2px 0 #7a3a00, 0 0 18px rgba(255,200,60,.7); }
+.kg-combo b i { font-style: normal; font-size: 15px; opacity: .8; }
+.kg-combo .bar { width: 128px; height: 6px; border-radius: 4px; background: rgba(0,0,0,.35); overflow: hidden; }
+.kg-combo .bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd479, #ff7a4d); }
+@keyframes kgCombo {
+  0% { opacity: 0; transform: translateX(-50%) translateY(12px) scale(.9); }
+  16% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.06); }
+  70% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(.98); }
+}
+
+/* ── 튜토리얼 코치 ──────────────────────────────────────── */
+.kg-coach { position: fixed; inset: 0; z-index: 9000; pointer-events: none; }
+.kg-coach .hole {
+  position: absolute; border-radius: 16px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(6,4,12,.58), 0 0 0 2.5px rgba(255,214,120,.95), 0 0 26px 6px rgba(255,200,90,.5);
+  transition: all .26s cubic-bezier(.2,.8,.3,1);
+}
+.kg-coach .hand {
+  position: absolute; font-size: 30px; pointer-events: none; filter: drop-shadow(0 3px 6px rgba(0,0,0,.5));
+  animation: kgTap 1.05s ease-in-out infinite;
+}
+@keyframes kgTap {
+  0%,100% { transform: translate(0,0) scale(1); }
+  45% { transform: translate(-6px,-8px) scale(1.1); }
+  60% { transform: translate(0,0) scale(.96); }
+}
+.kg-coach .card {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  width: min(330px, calc(100vw - 32px)); padding: 14px 16px 12px;
+  border-radius: 18px; pointer-events: auto;
+  background: linear-gradient(165deg, #221a30, #14101d 70%);
+  border: 1.5px solid rgba(255,214,120,.45);
+  box-shadow: 0 14px 40px rgba(0,0,0,.55);
+  color: #f9f4ea; font-family: Jua, "Apple SD Gothic Neo", system-ui, sans-serif;
+  animation: kgUpCard .26s cubic-bezier(.2,.9,.3,1.1) both;
+}
+@keyframes kgUpCard {
+  from { transform: translateX(-50%) translateY(18px); opacity: .5; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+.kg-coach .card .step { font-size: 11.5px; color: #ffd479; font-weight: 800; letter-spacing: .4px; }
+.kg-coach .card .txt { font-size: 15px; line-height: 1.45; margin: 5px 0 11px; letter-spacing: -.2px; }
+.kg-coach .card .row { display: flex; gap: 8px; }
+.kg-coach .card .row button {
+  flex: 1; min-height: 38px; border-radius: 11px; border: none; cursor: pointer;
+  font-family: inherit; font-size: 13px; font-weight: 800;
+  background: rgba(255,255,255,.12); color: #f9f4ea;
+}
+.kg-coach .card .row button.go { background: linear-gradient(135deg, #ffd479, #ff9f68); color: #2a1a08; }
+.kg-coach .card .row button.skip { flex: 0 0 84px; opacity: .75; }
+.kg-coach .card .rw { font-size: 12px; color: #9cf0b8; margin-top: 8px; }
+
+/* 도움말 버튼으로 다시 보기 */
+.kg-tuto-again { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ── 로그인 / 계정 ──────────────────────────────────────── */
+.kg-login {
+  position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; padding: 18px;
+  background: radial-gradient(120% 90% at 50% 0%, #2a1b3d 0%, #120c1b 60%, #0a0710 100%);
+  animation: kgFade .3s ease both; font-family: Jua, "Apple SD Gothic Neo", system-ui, sans-serif;
+}
+.kg-login.kg-out { animation: kgFadeOut .26s ease both; }
+@keyframes kgFadeOut { to { opacity: 0; transform: scale(1.03); } }
+.kg-login-card {
+  width: 100%; max-width: 360px; padding: 26px 22px 20px; border-radius: 26px; text-align: center;
+  background: linear-gradient(168deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.13); box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  color: #f7f2e9;
+}
+.kg-login-hero { font-size: 40px; line-height: 1; margin-bottom: 6px; filter: drop-shadow(0 6px 14px rgba(255,190,90,.45)); }
+.kg-login h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.4px; }
+.kg-login .lead { margin: 0 0 18px; font-size: 12.5px; opacity: .68; }
+.kg-providers { display: flex; flex-direction: column; gap: 9px; transition: opacity .2s ease, filter .2s ease; }
+.kg-providers.kg-dim { opacity: .45; filter: saturate(.7); pointer-events: none; }
+.kg-prov {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 48px; border-radius: 14px; border: none; cursor: pointer;
+  font-family: inherit; font-size: 14.5px; font-weight: 800; letter-spacing: -.2px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.25); transition: transform .1s ease;
+}
+.kg-prov:active { transform: scale(.975); }
+.kg-prov span { font-size: 16px; }
+.kg-nick { display: flex; gap: 7px; margin-top: 12px; }
+.kg-nick input {
+  flex: 1; min-width: 0; height: 44px; border-radius: 12px; padding: 0 12px;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff;
+  font-family: inherit; font-size: 14px; outline: none;
+}
+.kg-nick input::placeholder { color: rgba(255,255,255,.4); }
+.kg-nick .kg-btn { flex: 0 0 92px; }
+.kg-login .kg-btn.guest {
+  width: 100%; margin-top: 10px; min-height: 44px; background: rgba(255,255,255,.1); color: #f7f2e9;
+}
+.kg-login .fine { font-size: 11px; opacity: .5; margin: 12px 0 0; line-height: 1.5; }
+
+.kg-acct { display: flex; flex-direction: column; gap: 8px; }
+.kg-acct-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kg-acct-row b { font-size: 14px; display: block; }
+.kg-acct-row small { font-size: 11px; opacity: .55; }
+.kg-acct-row .kg-btn { flex: 0 0 84px; min-height: 34px; font-size: 12px; }
+.kg-acct-code { display: flex; gap: 7px; }
+.kg-acct-code input {
+  flex: 1; min-width: 0; height: 38px; border-radius: 11px; padding: 0 10px;
+  border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06);
+  color: inherit; font-size: 11px; outline: none;
+}
+.kg-acct-code .kg-btn { flex: 0 0 78px; min-height: 38px; font-size: 12px; }
+.kg-acct-actions { display: flex; gap: 7px; }
+.kg-acct-actions .kg-btn { min-height: 38px; font-size: 12px; }
+.kg-acct-note { font-size: 10.5px; opacity: .45; margin: 0; }
+
+</style>
 
 <!-- ONE store H5 Game SDK v1.2.0 (lifecycle only). 일반 브라우저에서는 조용히 무시된다. -->
 <script type="module">
@@ -436,6 +679,7 @@ body.in-world .stat.gold,body.in-world .stat.stone{opacity:.75}
     </div>
     <div class="wavepill" id="wavePill"><span id="waveNow">1</span><i>/</i><span id="waveMax">25</span></div>
     <button class="chip spd" id="btnSpeed" aria-label="배속">x1</button>
+    <span id="kgMailSlot"></span>
     <button class="iconbtn" id="btnSettings" aria-label="설정">
       <svg viewBox="0 0 24 24"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6zm9 3.8c0-.6-.1-1.2-.2-1.7l2-1.5-2-3.4-2.3 1a8.7 8.7 0 0 0-2.9-1.7L15.2 2h-4l-.4 2.7c-1.1.4-2 1-2.9 1.7l-2.3-1-2 3.4 2 1.5a9.7 9.7 0 0 0 0 3.4l-2 1.5 2 3.4 2.3-1c.9.7 1.8 1.3 2.9 1.7l.4 2.7h4l.4-2.7c1.1-.4 2-1 2.9-1.7l2.3 1 2-3.4-2-1.5c.1-.5.2-1.1.2-1.7z"/></svg>
     </button>
@@ -534,6 +778,269 @@ body.in-world .stat.gold,body.in-world .stat.stone{opacity:.75}
     </div>
   </div>
 </div>
+<script>
+/* kit/account.js */
+/* kit/account.js — 로그인/계정 선택 · 계정별 세이브 분리 · 백업 코드
+   game.js 보다 먼저 로드되어, 계정 전환 시 세이브를 게임이 읽기 전에 복원한다. */
+window.Account = (function () {
+  var cfg = { game: 'game', title: '냥코 스튜디오' };
+  var ACCT = 'kg_acct_', SNAP = 'kg_save_', PENDING = 'kg_pending_', REG = 'kg_reg_';
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function key(k) { return k + cfg.game; }
+
+  function profile() {
+    try { return JSON.parse(lsGet(key(ACCT)) || 'null'); } catch (e) { return null; }
+  }
+  function registry() {
+    try { return JSON.parse(lsGet(key(REG)) || '{}'); } catch (e) { return {}; }
+  }
+  function saveRegistry(r) { lsSet(key(REG), JSON.stringify(r)); }
+
+  function gameKeys() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k) continue;
+        if (k.indexOf('kg_') === 0) continue;
+        if (k.indexOf('KIT') === 0) continue;
+        out.push(k);
+      }
+    } catch (e) {}
+    return out;
+  }
+  function snapshot() {
+    var s = {};
+    gameKeys().forEach(function (k) { s[k] = lsGet(k); });
+    return s;
+  }
+  function restore(snap) {
+    var keep = {};
+    gameKeys().forEach(function (k) { keep[k] = 1; });
+    Object.keys(keep).forEach(function (k) { lsDel(k); });
+    if (!snap) return;
+    Object.keys(snap).forEach(function (k) { if (snap[k] != null) lsSet(k, snap[k]); });
+  }
+
+  function id() {
+    return 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  }
+  function makeCode(p) {
+    var payload = {
+      v: 1, g: cfg.game, n: p.name, p: p.provider, c: p.created, i: p.id,
+      save: p.provider === 'guest' ? null : snapshot()
+    };
+    try { return btoa(unescape(encodeURIComponent(JSON.stringify(payload)))); }
+    catch (e) { return ''; }
+  }
+  function readCode(code) {
+    try {
+      var s = decodeURIComponent(escape(atob(code.trim())));
+      var d = JSON.parse(s);
+      if (!d || d.v !== 1) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+
+  function osUser() {
+    try {
+      if (window.osWeb && typeof window.osWeb.getUserInfo === 'function') {
+        window.osWeb.getUserInfo(function (res) {
+          if (res && res.result && res.data && res.data.nickname) {
+            var box = document.querySelector('#kgNick');
+            if (box && !box.value) box.value = res.data.nickname;
+          }
+        });
+      }
+    } catch (e) {}
+  }
+
+  var PROVIDERS = [
+    { id: 'kakao', label: '카카오로 시작하기', icon: '🟡', bg: '#FEE500', fg: '#3c1e1e' },
+    { id: 'google', label: 'Google로 시작하기', icon: '🔵', bg: '#ffffff', fg: '#20232a' },
+    { id: 'apple', label: 'Apple로 시작하기', icon: '⚫', bg: '#111114', fg: '#ffffff' }
+  ];
+
+  function loginModal(after) {
+    var wrap = document.createElement('div');
+    wrap.className = 'kg-login';
+    wrap.innerHTML =
+      '<div class="kg-login-card">' +
+      '<div class="kg-login-hero"><span>🐾</span></div>' +
+      '<h2>' + cfg.title + '</h2>' +
+      '<p class="lead">지금 시작하면 매일 우편으로 선물이 와요</p>' +
+      '<div class="kg-providers"></div>' +
+      '<div class="kg-nick kg-hide"><input id="kgNick" maxlength="12" placeholder="닉네임 (2~12자)" autocomplete="off"><button class="kg-btn primary" id="kgNickOk">시작하기</button></div>' +
+      '<button class="kg-btn guest" id="kgGuest">👤 게스트로 바로 시작</button>' +
+      '<p class="fine">게임 진행은 이 기기에 저장돼요. 설정에서 언제든 계정 전환과 백업 코드를 쓸 수 있어요.</p>' +
+      '<p class="fine" style="opacity:.55">광고가 포함된 무료 게임입니다.</p>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    var provBox = wrap.querySelector('.kg-providers');
+    var nickBox = wrap.querySelector('.kg-nick');
+    var chosen = null;
+
+    PROVIDERS.forEach(function (p) {
+      var b = document.createElement('button');
+      b.className = 'kg-prov';
+      b.style.background = p.bg;
+      b.style.color = p.fg;
+      b.innerHTML = '<span>' + p.icon + '</span>' + p.label;
+      b.addEventListener('click', function () {
+        chosen = p;
+        nickBox.classList.remove('kg-hide');
+        var input = wrap.querySelector('#kgNick');
+        input.placeholder = p.label.replace('로 시작하기', '') + ' 닉네임';
+        provBox.classList.add('kg-dim');
+        input.focus();
+        if (window.KITA) KITA.play('ui', 0.8);
+      });
+      provBox.appendChild(b);
+    });
+
+    function finish(name, provider) {
+      var p = {
+        id: id(), name: (name || '').trim().slice(0, 12) || '냥이',
+        provider: provider, created: new Date().toISOString().slice(0, 10),
+        code: ''
+      };
+      p.code = makeCode(p);
+      var reg = registry(); reg[p.id] = { name: p.name, provider: p.provider, created: p.created };
+      saveRegistry(reg);
+      lsSet(key(ACCT), JSON.stringify(p));
+      lsSet(key(SNAP) + p.id, JSON.stringify(snapshot()));
+      wrap.classList.add('kg-out');
+      setTimeout(function () { wrap.remove(); }, 260);
+      if (window.KITA) { KITA.play('jackpot', 1); if (window.Juice) Juice.confetti({ count: 45 }); }
+      if (after) setTimeout(after, 220);
+    }
+
+    wrap.querySelector('#kgNickOk').addEventListener('click', function () {
+      var v = wrap.querySelector('#kgNick').value.trim();
+      if (v.length < 1) { wrap.querySelector('#kgNick').focus(); return; }
+      finish(v, chosen ? chosen.id : 'kakao');
+    });
+    wrap.querySelector('#kgGuest').addEventListener('click', function () { finish('게스트', 'guest'); });
+    osUser();
+  }
+
+  function label(p) {
+    if (!p) return '게스트';
+    var m = { kakao: '카카오', google: 'Google', apple: 'Apple', guest: '게스트' };
+    return p.name + ' · ' + (m[p.provider] || p.provider);
+  }
+
+  function copyText(t, input) {
+    var ok = false;
+    {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0';
+        ta.style.opacity = '0'; ta.style.fontSize = '16px';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+    if (input) { try { input.focus(); input.select(); input.setSelectionRange(0, input.value.length); } catch (e) {} }
+    return ok;
+  }
+
+  /* 설정(우편함) 시트에 넣을 계정 블록 HTML + 이벤트 */
+  function accountBlock() {
+    var p = profile();
+    var div = document.createElement('div');
+    div.className = 'kg-acct';
+    div.innerHTML =
+      '<div class="kg-acct-row"><div><b>' + (p ? p.name : '게스트') + '</b>' +
+      '<small>' + (p ? (p.provider === 'guest' ? '게스트 계정 · 이 기기에만 저장' : p.provider.toUpperCase() + ' 계정 · 이 기기에 저장') : '로그인 정보 없음') + '</small></div>' +
+      '<button class="kg-btn" id="kgSwitch">계정 전환</button></div>' +
+      '<div class="kg-acct-code"><input id="kgCode" placeholder="백업 코드 붙여넣기" /><button class="kg-btn" id="kgImport">불러오기</button></div>' +
+      '<div class="kg-acct-actions"><button class="kg-btn primary" id="kgExport">백업 코드 복사</button>' +
+      '<button class="kg-btn" id="kgCopyId">내 ID 복사</button></div>' +
+      '<p class="kg-acct-note">백업 코드를 메모해 두면 폰을 바꿔도 이어서 할 수 있어요.</p>';
+    div.querySelector('#kgExport').addEventListener('click', function () {
+      var pp = profile(); if (!pp) return;
+      pp.code = makeCode(pp);
+      lsSet(key(ACCT), JSON.stringify(pp));
+      var code = pp.code;
+      var inp = div.querySelector('#kgCode');
+      inp.value = code;
+      var ok = copyText(code, inp);
+      if (window.KITA) KITA.play('coin', 1);
+      if (window.Juice) {
+        Juice.cutin({ icon: '🔑', title: ok ? '백업 코드 복사 완료' : '백업 코드가 아래에 있어요',
+          sub: ok ? '설정에서 언제든 다시 꺼낼 수 있어요' : '코드를 길게 눌러 복사하세요' });
+      }
+      var note = div.querySelector('.kg-acct-note');
+      if (note) note.textContent = ok ? '백업 코드를 메모해 두면 폰을 바꿔도 이어서 할 수 있어요.'
+        : '위 칸의 코드를 길게 눌러 복사해 두세요. 폰을 바꿔도 이어서 할 수 있어요.';
+    });
+    div.querySelector('#kgCopyId').addEventListener('click', function () {
+      var pp = profile(); if (!pp) return;
+      var inp = div.querySelector('#kgCode');
+      inp.value = pp.id;
+      copyText(pp.id, inp);
+      if (window.KITA) KITA.play('ui', 1);
+    });
+    div.querySelector('#kgImport').addEventListener('click', function () {
+      var code = div.querySelector('#kgCode').value;
+      var d = readCode(code);
+      if (!d) { if (window.KITA) KITA.play('error', 1); return; }
+      var p = { id: d.i || id(), name: d.n || '냥이', provider: d.p || 'guest', created: d.c || '', code: code };
+      lsSet(key(ACCT), JSON.stringify(p));
+      if (d.save) lsSet(key(SNAP) + p.id, JSON.stringify(d.save));
+      lsSet(key(PENDING), p.id);
+      if (window.Juice) Juice.confetti({ count: 40 });
+      setTimeout(function () { location.reload(); }, 500);
+    });
+    div.querySelector('#kgSwitch').addEventListener('click', function () {
+      var p = profile();
+      if (p) { lsSet(key(SNAP) + p.id, JSON.stringify(snapshot())); }
+      lsDel(key(ACCT));
+      setTimeout(function () { location.reload(); }, 120);
+    });
+    return div;
+  }
+
+  /* boot: 게임 스크립트보다 먼저 호출. 계정 전환 복원을 동기적으로 처리한다. */
+  function boot(o) {
+    if (o) for (var k in o) cfg[k] = o[k];
+    var pending = lsGet(key(PENDING));
+    if (pending) {
+      lsDel(key(PENDING));
+      var snap = lsGet(key(SNAP) + pending);
+      restore(snap ? JSON.parse(snap) : null);
+      var p = profile();
+      if (p && p.id !== pending) {
+        var reg = registry(); var r = reg[pending];
+        if (r) lsSet(key(ACCT), JSON.stringify({ id: pending, name: r.name, provider: r.provider, created: r.created }));
+      }
+    }
+    return profile();
+  }
+
+  function needLogin() { return !profile(); }
+
+  function start(onReady) {
+    if (needLogin()) loginModal(function () { if (onReady) onReady(); });
+    else if (onReady) onReady();
+  }
+
+  return {
+    boot: boot, start: start, needLogin: needLogin, profile: profile,
+    label: label, accountBlock: accountBlock, makeCode: makeCode, readCode: readCode,
+    snapshot: snapshot, restore: restore
+  };
+})();
+
+</script>
 <script>
 /* art.js */
 /* art.js — 손으로 그린 냥이/몬스터 도형 (canvas 2D) */
@@ -923,6 +1430,154 @@ body.in-world .stat.gold,body.in-world .stat.stone{opacity:.75}
     ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * .3, -r * .25); ctx.lineTo(-r * .2, -r * .2); ctx.closePath(); ctx.fill();
     ctx.restore();
   };
+})();
+
+</script>
+<script>
+/* bgzone.js */
+/* bgzone.js — 운빨냥많겜 웨이브 존 배경: 초원 → 노을 → 밤하늘 → 성벽 → 보스 아레나
+   정지된 풍경 only. 화면 흔들림·줌 없음. */
+window.ZoneBg = (function () {
+  function zoneOf(wave) {
+    if (wave <= 4) return 'meadow';
+    if (wave <= 9) return 'dusk';
+    if (wave <= 14) return 'night';
+    if (wave <= 19) return 'wall';
+    return 'boss';
+  }
+
+  var SKY = {
+    meadow: ['#e8f7d4', '#c6e9a8', '#a9d78e'],
+    dusk: ['#ffe0b8', '#ffc59a', '#f0a887'],
+    night: ['#1d2a4f', '#2b3a66', '#41507e'],
+    wall: ['#f3e6c8', '#e6d3ac', '#d3b98c'],
+    boss: ['#2a1630', '#3d1c3a', '#572545']
+  };
+  var HILL = { meadow: '#9bcf85', dusk: '#c98a74', night: '#22305a', wall: '#c9ab7d', boss: '#3a1c3c' };
+  var HILL2 = { meadow: '#87c073', dusk: '#b3765f', night: '#1a2648', wall: '#b8996a', boss: '#2c1430' };
+
+  function stars(c, W, H, seed, col) {
+    var s = seed;
+    function r() { s = (s * 9301 + 49297) % 233280; return s / 233280; }
+    for (var i = 0; i < 34; i++) {
+      c.globalAlpha = 0.3 + r() * 0.65;
+      c.fillStyle = col || '#fffbe6';
+      c.beginPath(); c.arc(r() * W, r() * H * 0.14, 0.7 + r() * 1.4, 0, 7); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+
+  function clouds(c, W, H, col, alpha, y0) {
+    c.fillStyle = col; c.globalAlpha = alpha;
+    var pos = [[0.12, 0], [0.44, 14], [0.72, 6], [0.9, 20]];
+    for (var i = 0; i < pos.length; i++) {
+      var cx = pos[i][0] * W, cy = (y0 || 26) + pos[i][1];
+      c.beginPath();
+      c.arc(cx, cy, 15, 0, 7); c.arc(cx + 17, cy - 5, 12, 0, 7);
+      c.arc(cx + 33, cy + 1, 13, 0, 7); c.arc(cx + 12, cy + 6, 12, 0, 7);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+
+  function draw(c, W, H, wave) {
+    var z = zoneOf(wave || 1);
+    var sky = SKY[z];
+    var g = c.createLinearGradient(0, 0, 0, H * 0.2);
+    g.addColorStop(0, sky[0]); g.addColorStop(0.55, sky[1]); g.addColorStop(1, sky[2]);
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = sky[2]; c.fillRect(0, H * 0.2, W, H);
+
+    // 해 / 달
+    if (z === 'night' || z === 'boss') {
+      stars(c, W, H, 17 + (wave || 1));
+      var mx = W * 0.84, my = H * 0.05;
+      c.fillStyle = 'rgba(255,246,214,.22)';
+      c.beginPath(); c.arc(mx, my, 26, 0, 7); c.fill();
+      c.fillStyle = '#fff8dc';
+      c.beginPath(); c.arc(mx, my, 12, 0, 7); c.fill();
+      c.fillStyle = 'rgba(210,200,170,.45)';
+      c.beginPath(); c.arc(mx - 3, my - 2, 3, 0, 7); c.fill();
+      c.beginPath(); c.arc(mx + 4, my + 3, 2.2, 0, 7); c.fill();
+    } else if (z === 'dusk') {
+      var sx = W * 0.78, sy = H * 0.07;
+      c.fillStyle = 'rgba(255,214,140,.35)';
+      c.beginPath(); c.arc(sx, sy, 30, 0, 7); c.fill();
+      c.fillStyle = '#ffd483';
+      c.beginPath(); c.arc(sx, sy, 15, 0, 7); c.fill();
+    } else {
+      var s2x = W * 0.82, s2y = H * 0.05;
+      c.fillStyle = 'rgba(255,244,180,.55)';
+      c.beginPath(); c.arc(s2x, s2y, 22, 0, 7); c.fill();
+      c.fillStyle = '#fff6b8';
+      c.beginPath(); c.arc(s2x, s2y, 11, 0, 7); c.fill();
+    }
+
+    // 구름
+    clouds(c, W, H, z === 'night' || z === 'boss' ? 'rgba(150,170,220,.18)' : 'rgba(255,255,255,.6)', 1,
+      z === 'night' || z === 'boss' ? 22 : 16);
+
+    // 언덕
+    c.globalAlpha = 0.9;
+    c.fillStyle = HILL[z];
+    c.beginPath(); c.moveTo(0, H * 0.16);
+    c.quadraticCurveTo(W * 0.22, H * 0.09, W * 0.46, H * 0.15);
+    c.quadraticCurveTo(W * 0.72, H * 0.2, W, H * 0.12);
+    c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
+
+    c.fillStyle = HILL2[z];
+    c.beginPath(); c.moveTo(0, H * 0.21);
+    c.quadraticCurveTo(W * 0.3, H * 0.17, W * 0.6, H * 0.22);
+    c.quadraticCurveTo(W * 0.82, H * 0.25, W, H * 0.19);
+    c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
+    c.globalAlpha = 1;
+
+    if (z === 'wall') {
+      // 성벽 + 깃발
+      c.fillStyle = 'rgba(150,124,90,.85)';
+      c.fillRect(0, H * 0.30, W, 16);
+      for (var b = 0; b < 14; b++) c.fillRect(6 + b * 29, H * 0.30 - 10, 15, 10);
+      c.fillStyle = 'rgba(160,70,70,.9)';
+      [W * 0.18, W * 0.52, W * 0.84].forEach(function (px) {
+        c.fillRect(px, H * 0.30 - 30, 2.2, 30);
+        c.beginPath(); c.moveTo(px + 2, H * 0.30 - 30);
+        c.lineTo(px + 20, H * 0.30 - 25); c.lineTo(px + 2, H * 0.30 - 20); c.closePath(); c.fill();
+      });
+    }
+
+    if (z === 'boss') {
+      // 보스 아레나: 뾰족 탑 + 횃불
+      c.fillStyle = 'rgba(24,10,26,.85)';
+      [[0.12, 0.34], [0.88, 0.30]].forEach(function (t) {
+        c.beginPath();
+        c.moveTo(W * t[0] - 16, H * 0.46);
+        c.lineTo(W * t[0], H * t[1]);
+        c.lineTo(W * t[0] + 16, H * 0.46);
+        c.closePath(); c.fill();
+      });
+      [0.28, 0.72].forEach(function (px) {
+        var fx = W * px, fy = H * 0.47;
+        var fg = c.createRadialGradient(fx, fy, 1, fx, fy, 26);
+        fg.addColorStop(0, 'rgba(255,190,90,.55)'); fg.addColorStop(1, 'rgba(255,150,60,0)');
+        c.fillStyle = fg; c.beginPath(); c.arc(fx, fy, 26, 0, 7); c.fill();
+        c.fillStyle = '#ffca6a';
+        c.beginPath(); c.ellipse(fx, fy, 4, 7, 0, 0, 7); c.fill();
+        c.fillStyle = 'rgba(90,60,40,.9)'; c.fillRect(fx - 1.6, fy + 6, 3.2, 9);
+      });
+    }
+
+    if (z === 'meadow') {
+      // 멀리 보이는 나무 숲
+      c.fillStyle = 'rgba(110,170,100,.75)';
+      for (var t2 = 0; t2 < 8; t2++) {
+        var tx = W * (0.05 + t2 * 0.13), ty = H * 0.40 - (t2 % 3) * 6;
+        c.beginPath(); c.arc(tx, ty, 9, 0, 7); c.fill();
+        c.beginPath(); c.arc(tx + 7, ty + 3, 7, 0, 7); c.fill();
+      }
+    }
+  }
+
+  return { draw: draw, zoneOf: zoneOf };
 })();
 
 </script>
@@ -2149,6 +2804,16 @@ body.in-world .stat.gold,body.in-world .stat.stone{opacity:.75}
     if (S.units[id] <= 0) delete S.units[id];
     mergeCount++; S.merges = (S.merges || 0) + 1;
     const from = tilePos(TILE_OF[id]);
+    if (window.Juice) {
+      const cvEl = document.getElementById('cv');
+      if (cvEl) {
+      const rr = cvEl.getBoundingClientRect();
+      const fx = rr.left + from.x, fy = rr.top + from.y;
+      Juice.burst(fx, fy, { count: 20, colors: ['#ffd479', '#ff9a4d', '#fff3cf'], speed: 300, size: 4.4 });
+      Juice.ring(fx, fy, 'rgba(255,214,120,.9)', 16);
+      if ((S.merges || 0) % 3 === 0) Juice.cutin({ icon: '🔀', title: '합성 성공!', sub: nr >= 3 ? '전설 냥이 탄생' : '더 강한 냥이 등장' });
+      }
+    }
     if (!target) {
       const refund = Math.round(150 * Math.pow(2.4, nr));
       S.gold += refund;
@@ -2480,12 +3145,14 @@ body.in-world .stat.gold,body.in-world .stat.stone{opacity:.75}
     const c = ctx, W = layout.W, H = layout.H;
     c.clearRect(0, 0, W, H);
 
-    // grass
-    const g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#d7efbe');
-    g.addColorStop(.5, '#bce4a1');
-    g.addColorStop(1, '#a6d68c');
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // 웨이브 존 배경 (초원 → 노을 → 밤 → 성벽 → 보스 아레나)
+    if (window.ZoneBg) ZoneBg.draw(c, W, H, S.wave);
+    else {
+      const g0 = c.createLinearGradient(0, 0, 0, H);
+      g0.addColorStop(0, '#d7efbe'); g0.addColorStop(.5, '#bce4a1'); g0.addColorStop(1, '#a6d68c');
+      c.fillStyle = g0; c.fillRect(0, 0, W, H);
+    }
+    const g = null;
 
     // mow stripes
     c.save(); c.globalAlpha = .07; c.fillStyle = '#3f7a4e';
@@ -3313,6 +3980,934 @@ body.in-world .stat.gold,body.in-world .stat.stone{opacity:.75}
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+})();
+
+</script>
+<script>
+/* kit/audio.js */
+/* kit/audio.js — 실제 mp3 파일 기반 BGM·효과음 (아이폰 WKWebView 대응)
+   <audio src="sounds/xxx.mp3"> 로만 재생한다. 첫 터치에서 잠금을 풀고 BGM 을 시작한다. */
+window.KIT = window.KIT || {};
+window.KITA = (function () {
+  var cfg = { base: 'sounds/lucky-cat/', bgm: 'bgm.mp3', files: {}, bgmVol: 0.42, sfxVol: 0.85, prefix: 'kg' };
+  var bgmEl = null, bgmFailed = 0, started = false, unlocked = false;
+  var pool = {}, pools = 3, fadeTimer = null;
+  var bgmOn = ls(cfg.prefix + '_bgm', true, true);
+  var sfxOn = ls(cfg.prefix + '_sfx', true, true);
+
+  function ls(key, dflt, readOnly) {
+    try {
+      var v = localStorage.getItem(key);
+      return v === null ? dflt : v === '1';
+    } catch (e) { return dflt; }
+  }
+  function save(key, v) { try { localStorage.setItem(key, v ? '1' : '0'); } catch (e) {} }
+
+  function url(name) {
+    if (name.indexOf('http') === 0 || name.indexOf('/') === 0) return name;
+    return cfg.base + name;
+  }
+
+  function make(name) {
+    var f = cfg.files[name] || (name + '.mp3');
+    var a = document.createElement('audio');
+    a.preload = 'metadata';
+    a.src = url(f);
+    a.setAttribute('playsinline', '');
+    a.setAttribute('webkit-playsinline', '');
+    a.style.display = 'none';
+    try { document.body.appendChild(a); } catch (e) {}
+    try { a.load && a.load(); } catch (e) {}
+    return a;
+  }
+
+  function init(c) {
+    if (c) for (var k in c) cfg[k] = c[k];
+    bgmOn = ls(cfg.prefix + '_bgm', true);
+    sfxOn = ls(cfg.prefix + '_sfx', true);
+    install();
+    return api;
+  }
+
+  function poolFor(name) {
+    if (!pool[name]) {
+      pool[name] = [];
+      for (var i = 0; i < pools; i++) pool[name].push(make(name));
+    }
+    return pool[name];
+  }
+
+  function play(name, vol) {
+    if (!sfxOn || !name) return false;
+    try {
+      var list = poolFor(name), best = null, bestT = -1;
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        if (el.paused) { best = el; break; }
+        var t = el.currentTime || 0;
+        if (t > bestT) { bestT = t; best = el; }
+      }
+      if (!best) return false;
+      best.volume = Math.max(0, Math.min(1, (vol == null ? 1 : vol) * cfg.sfxVol));
+      try { best.currentTime = 0; } catch (e) {}
+      var pr = best.play();
+      if (pr && pr.catch) pr.catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function primeAll() {
+    var names = ['tap', 'ui'];
+    names.forEach(function (n) {
+      var el = poolFor(n)[0];
+      if (!el || el.currentTime > 0) return;
+      try {
+        el.preload = 'auto';
+        el.muted = true;
+        var p = el.play();
+        if (p && p.then) p.then(function () { el.pause(); el.currentTime = 0; el.muted = false; }).catch(function () { el.muted = false; });
+        else { el.pause(); el.currentTime = 0; el.muted = false; }
+      } catch (e) {}
+    });
+  }
+
+  function startBgm() {
+    if (!bgmOn || started) return;
+    if (!bgmEl) {
+      bgmEl = document.createElement('audio');
+      bgmEl.preload = 'auto';
+      bgmEl.loop = true;
+      bgmEl.src = url(cfg.bgm);
+      bgmEl.setAttribute('playsinline', '');
+      bgmEl.setAttribute('webkit-playsinline', '');
+      bgmEl.style.display = 'none';
+      bgmEl.volume = 0;
+      try { document.body.appendChild(bgmEl); } catch (e) {}
+    }
+    try {
+      var p = bgmEl.play();
+      if (p && p.then) {
+        p.then(function () {
+          started = true; fadeIn();
+        }).catch(function () {
+          bgmFailed++;
+          setTimeout(function () { if (bgmFailed < 6) startBgm(); }, 400 * bgmFailed);
+        });
+      } else { started = true; fadeIn(); }
+    } catch (e) { bgmFailed++; }
+  }
+
+  function fadeIn() {
+    if (fadeTimer) clearInterval(fadeTimer);
+    var target = cfg.bgmVol, step = target / 24;
+    fadeTimer = setInterval(function () {
+      if (!bgmEl) return;
+      bgmEl.volume = Math.min(target, bgmEl.volume + step);
+      if (bgmEl.volume >= target - 0.001) { clearInterval(fadeTimer); fadeTimer = null; }
+    }, 60);
+  }
+
+  function stopBgm() {
+    started = false;
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    if (bgmEl) { try { bgmEl.pause(); } catch (e) {} }
+  }
+
+  function unlock() {
+    if (unlocked) { if (bgmOn && !started) startBgm(); return; }
+    unlocked = true;
+    primeAll();
+    startBgm();
+  }
+
+  function install() {
+    ['touchstart', 'pointerdown', 'mousedown', 'keydown', 'click'].forEach(function (ev) {
+      document.addEventListener(ev, function () { unlock(); }, { capture: true, passive: true });
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!bgmEl) return;
+      if (document.hidden) { try { bgmEl.pause(); } catch (e) {} }
+      else if (bgmOn) { var p = bgmEl.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+    window.addEventListener('pagehide', function () { try { if (bgmEl) bgmEl.pause(); } catch (e) {} });
+    window.addEventListener('pageshow', function () { if (bgmOn && unlocked) startBgm(); });
+  }
+
+  var api = {
+    init: init,
+    play: play,
+    unlock: unlock,
+    bgmStart: startBgm,
+    bgmStop: stopBgm,
+    setBgm: function (v) {
+      bgmOn = !!v; save(cfg.prefix + '_bgm', bgmOn);
+      if (bgmOn) { if (unlocked) startBgm(); }
+      else stopBgm();
+      document.dispatchEvent(new CustomEvent('kg-audio-change', { detail: api.state() }));
+    },
+    setSfx: function (v) {
+      sfxOn = !!v; save(cfg.prefix + '_sfx', sfxOn);
+      document.dispatchEvent(new CustomEvent('kg-audio-change', { detail: api.state() }));
+    },
+    isBgmOn: function () { return bgmOn; },
+    isSfxOn: function () { return sfxOn; },
+    toggleBgm: function () { api.setBgm(!bgmOn); return bgmOn; },
+    toggleSfx: function () { api.setSfx(!sfxOn); return sfxOn; },
+    state: function () { return { bgm: bgmOn, sfx: sfxOn, started: started, unlocked: unlocked, volume: bgmEl ? bgmEl.volume : 0, paused: bgmEl ? bgmEl.paused : true }; }
+  };
+  return api;
+})();
+
+</script>
+<script>
+/* kit/juice.js */
+/* kit/juice.js — 대형 파티클 · 숫자 팝업 · 컷인 · 콤보 게이지
+   화면 흔들림·줌은 쓰지 않는다. (사용자 금지 원칙) */
+window.Juice = (function () {
+  var cv = null, ctx = null, parts = [], raf = 0, dpr = 1, W = 0, H = 0;
+
+  function ensure() {
+    if (cv) return;
+    cv = document.createElement('canvas');
+    cv.id = 'kgFx';
+    cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    ctx = cv.getContext('2d');
+    resize();
+    window.addEventListener('resize', resize);
+  }
+
+  function resize() {
+    if (!cv) return;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function tick() {
+    raf = 0;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    var alive = false;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (p.life <= 0) continue;
+      alive = true;
+      p.life -= 1 / 60;
+      p.vy += (p.g == null ? 620 : p.g) / 60;
+      p.vx *= 0.992; p.vy *= 0.998;
+      p.x += p.vx / 60; p.y += p.vy / 60;
+      p.rot += p.vr / 60;
+      var a = Math.max(0, Math.min(1, p.life / p.maxLife));
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.col;
+      if (p.shape === 'rect') {
+        ctx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1);
+      } else if (p.shape === 'star') {
+        star(ctx, p.r);
+      } else if (p.shape === 'ring') {
+        ctx.strokeStyle = p.col; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, 0, p.r * (1 + (1 - a) * 3), 0, 7); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 7); ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (!alive) { parts.length = 0; ctx.clearRect(0, 0, W, H); return; }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function star(c, r) {
+    c.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rad = i % 2 ? r * 0.45 : r;
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      var x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+      i ? c.lineTo(x, y) : c.moveTo(x, y);
+    }
+    c.closePath(); c.fill();
+  }
+
+  function run() { if (!raf) raf = requestAnimationFrame(tick); }
+
+  function burst(x, y, o) {
+    ensure();
+    o = o || {};
+    var n = o.count || 26, cols = o.colors || ['#ffd479', '#ff9f68', '#fff2c6', '#ff7a9c'];
+    var sp = o.speed || 260, shape = o.shape || 'circle';
+    for (var i = 0; i < n; i++) {
+      var a = (o.angle == null ? Math.random() * Math.PI * 2 : o.angle + (Math.random() - 0.5) * (o.spread || 1.2));
+      var v = sp * (0.45 + Math.random() * 0.9);
+      var life = (o.life || 0.85) * (0.6 + Math.random() * 0.7);
+      parts.push({
+        x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.lift || 40),
+        life: life, maxLife: life, g: o.gravity,
+        r: (o.size || 4.2) * (0.55 + Math.random() * 0.9),
+        col: cols[(Math.random() * cols.length) | 0],
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 12,
+        shape: o.shape || (Math.random() < 0.35 ? 'rect' : shape)
+      });
+    }
+    run();
+  }
+
+  function ring(x, y, col, r) {
+    ensure();
+    parts.push({ x: x, y: y, vx: 0, vy: 0, life: 0.5, maxLife: 0.5, g: 0, r: r || 14, col: col || '#ffe9a8', shape: 'ring', rot: 0, vr: 0 });
+    run();
+  }
+
+  function confetti(o) {
+    ensure();
+    o = o || {};
+    var cols = o.colors || ['#ffd479', '#ff7a9c', '#7ad7ff', '#9cf0b8', '#c9a0ff', '#fff3cf'];
+    for (var i = 0; i < (o.count || 60); i++) {
+      var life = 1.6 + Math.random() * 1.2;
+      parts.push({
+        x: Math.random() * W, y: -20 - Math.random() * H * 0.35,
+        vx: (Math.random() - 0.5) * 120, vy: 60 + Math.random() * 150,
+        life: life, maxLife: life, g: 260,
+        r: 3 + Math.random() * 4, col: cols[(Math.random() * cols.length) | 0],
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 9, shape: 'rect'
+      });
+    }
+    run();
+  }
+
+  function center(el) {
+    try {
+      var r = (el && el.getBoundingClientRect) ? el.getBoundingClientRect() : null;
+      if (r && (r.width || r.height)) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    } catch (e) {}
+    return { x: W / 2, y: H / 2 };
+  }
+
+  function popup(x, y, text, o) {
+    o = o || {};
+    var el = document.createElement('div');
+    el.className = 'kg-pop';
+    el.textContent = text;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.fontSize = (o.size || 26) + 'px';
+    el.style.color = o.color || '#ffe9a8';
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1100);
+  }
+
+  var lastCut = 0;
+  function cutin(o) {
+    o = o || {};
+    var now = Date.now();
+    if (now - lastCut < 600) return;
+    lastCut = now;
+    var el = document.createElement('div');
+    el.className = 'kg-cutin';
+    el.innerHTML = '<span class="ic">' + (o.icon || '✨') + '</span><div class="t"></div>' + (o.sub ? '<div class="s"></div>' : '');
+    el.querySelector('.t').textContent = o.title || '';
+    if (o.sub) el.querySelector('.s').textContent = o.sub;
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1600);
+  }
+
+  var comboTimer = null;
+  function combo(n, o) {
+    o = o || {};
+    var el = document.querySelector('.kg-combo');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'kg-combo';
+      el.innerHTML = '<b></b><div class="bar"><i></i></div>';
+      document.body.appendChild(el);
+    }
+    el.querySelector('b').innerHTML = 'x' + n + ' <i>콤보</i>';
+    var fill = el.querySelector('.bar i');
+    fill.style.width = Math.min(100, n * 8) + '%';
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = 'kgCombo 1.4s ease forwards';
+    clearTimeout(comboTimer);
+    comboTimer = setTimeout(function () { if (el && el.parentNode) el.remove(); }, 1450);
+  }
+
+  function glow(el, col) {
+    if (!el) return;
+    el.style.transition = 'box-shadow .2s ease';
+    el.style.boxShadow = '0 0 0 2px ' + (col || 'rgba(255,214,120,.9)') + ', 0 0 26px rgba(255,200,90,.65)';
+    setTimeout(function () { el.style.boxShadow = ''; }, 520);
+  }
+
+  function coinRain(n) { confetti({ count: n || 50 }); }
+
+  return {
+    burst: burst, ring: ring, confetti: confetti, popup: popup, cutin: cutin,
+    combo: combo, glow: glow, center: center, coinRain: coinRain,
+    get count() { return parts.length; }
+  };
+})();
+
+</script>
+<script>
+/* kit/coach.js */
+/* kit/coach.js — 단계별 인터랙티브 튜토리얼 (하이라이트 + 👆 + 완료 보상) */
+window.Coach = (function () {
+  var steps = [], idx = 0, root = null, hole = null, hand = null, card = null;
+  var opts = {}, waiting = null, visible = false;
+
+  function key() { return 'kg_tuto_' + (opts.game || 'game'); }
+  function isDone() { try { return localStorage.getItem(key()) === '1'; } catch (e) { return false; } }
+  function markDone() { try { localStorage.setItem(key(), '1'); } catch (e) {} }
+  function reset() { try { localStorage.removeItem(key()); } catch (e) {} }
+
+  function el(sel) {
+    try { return typeof sel === 'function' ? sel() : document.querySelector(sel); } catch (e) { return null; }
+  }
+  function shown(node) {
+    if (!node) return false;
+    var r = node.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) return false;
+    var cs = getComputedStyle(node);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0';
+  }
+
+  function tappable(node) {
+    if (!shown(node)) return false;
+    var r = node.getBoundingClientRect();
+    var x = Math.min(window.innerWidth - 2, Math.max(2, r.left + r.width / 2));
+    var y = Math.min(window.innerHeight - 2, Math.max(2, r.top + r.height / 2));
+    var top = document.elementFromPoint(x, y);
+    if (!top) return false;
+    if (top === node || node.contains(top)) return true;
+    if (top.closest && top.closest('.kg-coach')) return true;
+    /* 모달·시트·로그인 같은 덮개만 아니면 OK (캔버스가 위에 있어도 탭은 전달된다) */
+    if (top.closest && top.closest('.modal,.sheet,.overlay,.scrim,[role=dialog],.kg-sheet-wrap,.kg-login,.kg-adlayer,.modal-layer')) return false;
+    return true;
+  }
+
+  function build() {
+    if (root) return;
+    root = document.createElement('div');
+    root.className = 'kg-coach';
+    root.innerHTML = '<div class="hole"></div><div class="hand">👆</div>' +
+      '<div class="card"><div class="step"></div><div class="txt"></div>' +
+      '<div class="rw kg-hide"></div><div class="row">' +
+      '<button class="skip">건너뛰기</button><button class="go">다음</button></div></div>';
+    document.body.appendChild(root);
+    hole = root.querySelector('.hole');
+    hand = root.querySelector('.hand');
+    card = root.querySelector('.card');
+    root.querySelector('.skip').addEventListener('click', function (e) { e.stopPropagation(); finish(true); });
+    root.querySelector('.go').addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (waiting === 'click') { /* 그대로 안내 유지 */ }
+      next();
+    });
+    window.addEventListener('resize', function () { if (visible) place(); });
+  }
+
+  function place() {
+    var st = steps[idx];
+    if (!st) return;
+    var node = el(st.sel);
+    if (!shown(node)) { next(); return; }
+    var r = node.getBoundingClientRect();
+    var pad = st.pad == null ? 6 : st.pad;
+    hole.style.left = (r.left - pad) + 'px';
+    hole.style.top = (r.top - pad) + 'px';
+    hole.style.width = (r.width + pad * 2) + 'px';
+    hole.style.height = (r.height + pad * 2) + 'px';
+    hole.style.borderRadius = (st.radius || 14) + 'px';
+
+    hand.style.left = (r.left + r.width / 2 + 4) + 'px';
+    hand.style.top = (r.top + r.height + 2) + 'px';
+
+    var below = r.bottom + 150 < window.innerHeight;
+    if (below) {
+      card.style.top = (r.bottom + 14) + 'px';
+      card.style.bottom = 'auto';
+      hand.style.top = (r.bottom - 22) + 'px';
+    } else {
+      card.style.top = 'auto';
+      card.style.bottom = (window.innerHeight - r.top + 14) + 'px';
+      hand.style.top = (r.top - 30) + 'px';
+    }
+    card.querySelector('.step').textContent = (idx + 1) + ' / ' + steps.length + ' 단계';
+    card.querySelector('.txt').textContent = st.text;
+    var rw = card.querySelector('.rw');
+    if (st.reward && st.reward.label) { rw.textContent = '🎁 ' + st.reward.label; rw.classList.remove('kg-hide'); }
+    else rw.classList.add('kg-hide');
+    var go = card.querySelector('.go');
+    go.textContent = st.wait === 'click' ? '직접 눌러보세요' : (idx === steps.length - 1 ? '완료' : '다음');
+  }
+
+  function bindWait() {
+    var st = steps[idx]; if (!st) return;
+    if (st.wait === 'click') {
+      var node = el(st.sel);
+      if (node) {
+        var h = function () {
+          node.removeEventListener('click', h, true);
+          setTimeout(next, 260);
+        };
+        node.addEventListener('click', h, true);
+        waiting = 'click';
+      }
+    } else if (st.wait && st.wait.indexOf('event:') === 0) {
+      waiting = st.wait.slice(6);
+    } else { waiting = null; }
+  }
+
+  function hit(name) {
+    if (visible && waiting === name) setTimeout(next, 200);
+  }
+
+  function next() {
+    if (!visible) return;
+    var st = steps[idx];
+    if (st && st.reward && st.onStepDone) { try { st.onStepDone(); } catch (e) {} }
+    idx++;
+    waiting = null;
+    if (idx >= steps.length) { finish(false); return; }
+    place(); bindWait();
+    if (opts.onStep) { try { opts.onStep(idx, steps[idx]); } catch (e) {} }
+  }
+
+  function finish(skipped) {
+    if (!visible) return;
+    visible = false;
+    waiting = null;
+    if (root) root.remove();
+    root = null;
+    markDone();
+    if (!skipped && opts.onDone) { try { opts.onDone(); } catch (e) {} }
+    if (opts.onFinish) { try { opts.onFinish(skipped); } catch (e) {} }
+  }
+
+  function start(list, o) {
+    if (visible) { if (root) root.remove(); root = null; }
+    opts = o || {};
+    steps = (list || []).filter(function (s) { return s && s.text; });
+    idx = 0;
+    if (!steps.length) return;
+    build();
+    visible = true;
+    root.style.display = 'none';
+    var tries = 0;
+    (function wait() {
+      if (!visible) return;
+      var node = el(steps[0].sel);
+      if (tappable(node) || tries++ > 40) {
+        root.style.display = '';
+        place(); bindWait();
+      } else {
+        setTimeout(wait, 400);
+      }
+    })();
+  }
+
+  function startIfNew(list, o) {
+    if (isDone()) return false;
+    start(list, o);
+    return true;
+  }
+
+  return {
+    start: start, startIfNew: startIfNew, reset: reset, isDone: isDone,
+    hit: hit, finish: finish, next: next,
+    get active() { return visible; },
+    get step() { return idx; }
+  };
+})();
+
+</script>
+<script>
+/* kit/mailbox.js */
+/* kit/mailbox.js — 📬 우편함(사물함) + 설정 허브 + 리워드 광고(KITAd) */
+window.KIT = window.KIT || {};
+
+/* ── 리워드 광고 (테스트 광고 5초 → 보상) ───────────────── */
+window.KITAd = (function () {
+  var busy = false;
+  function show(o) {
+    o = o || {};
+    if (busy) return;
+    busy = true;
+    var secs = o.seconds || 5, left = secs;
+    var wrap = document.createElement('div');
+    wrap.className = 'kg-adlayer';
+    wrap.innerHTML =
+      '<div class="kg-adcard">' +
+      '<div style="font-size:12px;letter-spacing:1px;opacity:.6;margin-bottom:8px">TEST AD · 리워드 광고</div>' +
+      '<b></b><p></p><div class="kg-adcount"></div><div class="kg-adbar"><i></i></div>' +
+      '<button class="kg-btn primary" disabled>보상 받기</button></div>';
+    wrap.querySelector('b').textContent = o.title || '광고 보고 보상 받기';
+    wrap.querySelector('p').textContent = o.sub || '잠시만 기다려 주세요. 광고가 끝나면 보상이 지급됩니다.';
+    var cnt = wrap.querySelector('.kg-adcount');
+    var bar = wrap.querySelector('.kg-adbar i');
+    var btn = wrap.querySelector('button');
+    cnt.textContent = left;
+    document.body.appendChild(wrap);
+    if (window.KITA) KITA.play('ui', 0.7);
+
+    var iv = setInterval(function () {
+      left--;
+      cnt.textContent = Math.max(0, left);
+      bar.style.width = (100 * (secs - left) / secs) + '%';
+      if (left <= 0) {
+        clearInterval(iv);
+        cnt.textContent = '✓';
+        btn.disabled = false;
+        btn.textContent = o.claimLabel || '보상 받기';
+        if (window.KITA) KITA.play('coin', 0.9);
+      }
+    }, 1000);
+
+    btn.addEventListener('click', function () {
+      wrap.remove();
+      busy = false;
+      if (window.KITA) KITA.play('jackpot', 1);
+      if (window.Juice) {
+        Juice.confetti({ count: 46 });
+        Juice.cutin({ icon: o.icon || '🎬', title: o.cutTitle || '보상 완료!', sub: o.cutSub || '' });
+      }
+      if (o.onDone) o.onDone();
+    });
+  }
+  return { show: show, get busy() { return busy; } };
+})();
+
+/* ── 우편함 ─────────────────────────────────────────────── */
+window.Mailbox = (function () {
+  var cfg = {
+    game: 'game', accent: '#ffd479', accent2: '#ff9f68',
+    rewards: { gold: { label: '골드', icon: '🪙' }, gem: { label: '보석', icon: '💎' },
+               coin: { label: '코인', icon: '🪙' }, star: { label: '별', icon: '⭐' },
+               energy: { label: '기운', icon: '⚡' }, money: { label: '현금', icon: '💵' } },
+    grant: function () {},
+    mails: null
+  };
+  var btn = null, badge = null, sheet = null;
+
+  function today() {
+    var d = new Date();
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return { d: d, key: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), wd: wd };
+  }
+  function nf(n) { try { return n.toLocaleString('ko-KR'); } catch (e) { return String(n); } }
+
+  function defaultMails() {
+    var t = today();
+    return [
+      { id: 'welcome', icon: '🎁', title: '환영해요!', once: true,
+        body: '환영해요! 냥코 스튜디오에 오신 걸 축하합니다 🎉 첫 걸음을 위한 큰 선물이에요.',
+        reward: { kind: 'gold', amount: 800 } },
+      { id: 'today', icon: '☀️', title: (t.d.getMonth() + 1) + '월 ' + t.d.getDate() + '일 ' + t.wd + '요일',
+        daily: true, body: (t.d.getMonth() + 1) + '월 ' + t.d.getDate() + '일 ' + t.wd + '요일! 오늘도 파이팅 ☀️ 오늘의 보너스를 챙겨가세요.',
+        reward: { kind: 'gold', amount: 200 } },
+      { id: 'cheer', icon: '☕', title: '오늘 하루도 정말 고생하셨어요', daily: true,
+        body: '오늘 하루도 정말 고생하셨어요! 푹 쉬시라고 특별 보너스 보내드려요 ☕',
+        reward: { kind: 'gem', amount: 3 } }
+    ];
+  }
+
+  function mails() { return cfg.mails || defaultMails(); }
+  function stateKey() { return 'kg_mail_' + cfg.game; }
+  function readState() { try { return JSON.parse(localStorage.getItem(stateKey()) || '{}'); } catch (e) { return {}; } }
+  function writeState(s) { try { localStorage.setItem(stateKey(), JSON.stringify(s)); } catch (e) {} }
+
+  function isClaimed(m) {
+    var s = readState();
+    if (m.once) return !!s[m.id];
+    if (m.daily) return s[m.id] === today().key;
+    return false;
+  }
+  function claim(m, mult) {
+    var st = readState();
+    st[m.id] = m.once ? '1' : today().key;
+    writeState(st);
+    var amount = Math.round((m.reward.amount || 0) * (mult || 1));
+    try { cfg.grant(m.reward.kind, amount); } catch (e) {}
+    if (window.KITA) KITA.play(mult > 1 ? 'jackpot' : 'coin', 1);
+    if (window.Juice) {
+      var r = btn ? btn.getBoundingClientRect() : { left: innerWidth / 2, top: 80, width: 0, height: 0 };
+      Juice.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 34, colors: ['#ffd479', '#ff9f68', '#fff2c6'] });
+      Juice.confetti({ count: mult > 1 ? 70 : 40 });
+      Juice.cutin({ icon: m.icon, title: (cfg.rewards[m.reward.kind] || {}).label + ' +' + nf(amount) + (mult > 1 ? ' (2배!)' : ''),
+        sub: m.title });
+      Juice.popup(innerWidth / 2, innerHeight * 0.42, '+' + nf(amount), { size: 34 });
+    }
+    updateBadge();
+    render();
+  }
+
+  function unread() {
+    var n = 0;
+    mails().forEach(function (m) { if (!isClaimed(m)) n++; });
+    return n;
+  }
+
+  function updateBadge() {
+    if (!badge) return;
+    var n = unread();
+    badge.textContent = n;
+    badge.style.display = n ? 'flex' : 'none';
+  }
+
+  function mount(parent, opts) {
+    if (opts) for (var k in opts) cfg[k] = opts[k];
+    if (btn) return btn;
+    btn = document.createElement('button');
+    btn.className = 'kg-mailbtn';
+    btn.setAttribute('aria-label', '우편함');
+    btn.innerHTML = '📬<i class="kg-badge"></i>';
+    badge = btn.querySelector('.kg-badge');
+    btn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (window.KITA) KITA.play('ui', 0.8);
+      open();
+    });
+    if (parent) parent.appendChild(btn);
+    updateBadge();
+    return btn;
+  }
+
+  function close() { if (sheet) { sheet.remove(); sheet = null; } }
+
+  function render() {
+    if (!sheet) return;
+    var list = sheet.querySelector('.kg-mail-list');
+    list.innerHTML = '';
+    mails().forEach(function (m) {
+      var done = isClaimed(m);
+      var rw = cfg.rewards[m.reward.kind] || { label: m.reward.kind, icon: '🎁' };
+      var d = document.createElement('div');
+      d.className = 'kg-mail' + (done ? ' done' : '');
+      d.innerHTML =
+        '<div class="kg-mail-top"><div class="kg-mail-ic">' + m.icon + '</div>' +
+        '<div><div class="kg-mail-t"></div><div class="kg-mail-d"></div></div></div>' +
+        '<div class="kg-mail-body"></div>' +
+        '<div class="kg-mail-rw"></div>' +
+        '<div class="kg-mail-btns">' +
+        '<button class="kg-btn primary">' + (done ? '받음 ✓' : '받기') + '</button>' +
+        '<button class="kg-btn ad">📺 AD 2배 받기</button></div>';
+      d.querySelector('.kg-mail-t').textContent = m.title;
+      d.querySelector('.kg-mail-d').textContent = m.once ? '첫 방문 감사 우편' : '오늘의 우편 · 매일 새로 와요';
+      d.querySelector('.kg-mail-body').textContent = m.body;
+      d.querySelector('.kg-mail-rw').textContent = rw.icon + ' ' + rw.label + ' ' + nf(m.reward.amount);
+      var b1 = d.querySelector('.primary'), b2 = d.querySelector('.ad');
+      if (done) { b1.disabled = true; b2.disabled = true; }
+      b1.addEventListener('click', function () { claim(m, 1); });
+      b2.addEventListener('click', function () {
+        KITAd.show({
+          title: '광고 보고 2배 받기', sub: '광고가 끝나면 ' + rw.label + ' ' + nf(m.reward.amount * 2) + '을 드려요.',
+          icon: '📺', cutTitle: '2배 지급!', claimLabel: rw.icon + ' 2배로 받기',
+          onDone: function () { claim(m, 2); }
+        });
+      });
+      list.appendChild(d);
+    });
+    var a = sheet.querySelector('#kgBgmBtn'), b = sheet.querySelector('#kgSfxBtn');
+    if (a && a.querySelector('b')) a.querySelector('b').textContent = KITA.isBgmOn() ? '켜짐' : '꺼짐';
+    if (b && b.querySelector('b')) b.querySelector('b').textContent = KITA.isSfxOn() ? '켜짐' : '꺼짐';
+    if (a) a.classList.toggle('primary', KITA.isBgmOn());
+    if (b) b.classList.toggle('primary', KITA.isSfxOn());
+  }
+
+  function open() {
+    close();
+    var t = today();
+    sheet = document.createElement('div');
+    sheet.className = 'kg-sheet-wrap';
+    sheet.style.setProperty('--kg-accent', cfg.accent);
+    sheet.style.setProperty('--kg-accent2', cfg.accent2);
+    sheet.innerHTML =
+      '<div class="kg-sheet"><div class="kg-sheet-head">' +
+      '<h3>📬 우편함</h3><p class="kg-sub">' + (t.d.getMonth() + 1) + '월 ' + t.d.getDate() + '일 ' + t.wd + '요일 · 매일 새 우편이 도착해요</p>' +
+      '<button class="kg-x" aria-label="닫기">✕</button></div>' +
+      '<div class="kg-mail-list"></div>' +
+      '<div class="kg-acct-wrap" style="margin-top:12px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px"></div>' +
+      '<div style="margin-top:10px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px">' +
+      '<div style="display:flex;gap:8px;margin-bottom:8px">' +
+      '<button class="kg-btn" id="kgBgmBtn"></button><button class="kg-btn" id="kgSfxBtn"></button></div>' +
+      '<div style="display:flex;gap:8px;margin-bottom:8px">' +
+      '<button class="kg-btn" id="kgTutoBtn">🎓 튜토리얼 다시 보기</button>' +
+      '<button class="kg-btn" id="kgHelpBtn">❔ 게임 방법</button></div>' +
+      '<div class="kg-ads" id="kgAds"></div>' +
+      '<p style="font-size:11px;opacity:.45;margin:12px 0 0;line-height:1.5">보상은 게임 안에서만 쓰이며 현금으로 바꿀 수 없어요.</p>' +
+      '</div></div>';
+    document.body.appendChild(sheet);
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
+    sheet.querySelector('.kg-x').addEventListener('click', close);
+    var a = sheet.querySelector('#kgBgmBtn'), b = sheet.querySelector('#kgSfxBtn');
+    a.innerHTML = '🎵 배경음악 <b style="opacity:.7"></b>';
+    b.innerHTML = '🔊 효과음 <b style="opacity:.7"></b>';
+    a.querySelector('b').textContent = KITA.isBgmOn() ? '켜짐' : '꺼짐';
+    b.querySelector('b').textContent = KITA.isSfxOn() ? '켜짐' : '꺼짐';
+    a.classList.toggle('primary', KITA.isBgmOn());
+    b.classList.toggle('primary', KITA.isSfxOn());
+    a.addEventListener('click', function () {
+      var on = KITA.toggleBgm();
+      a.querySelector('b').textContent = on ? '켜짐' : '꺼짐';
+      a.classList.toggle('primary', on);
+      KITA.play('ui', 0.7);
+    });
+    b.addEventListener('click', function () {
+      var on = KITA.toggleSfx();
+      b.querySelector('b').textContent = on ? '켜짐' : '꺼짐';
+      b.classList.toggle('primary', on);
+      if (on) KITA.play('ui', 0.7);
+    });
+    sheet.querySelector('#kgTutoBtn').addEventListener('click', function () {
+      close();
+      Coach.reset();
+      if (cfg.onTutorial) cfg.onTutorial();
+    });
+    sheet.querySelector('#kgHelpBtn').addEventListener('click', function () {
+      if (cfg.onHelp) cfg.onHelp();
+    });
+    renderAds();
+    if (window.Account) {
+      var slot = sheet.querySelector('.kg-acct-wrap');
+      slot.appendChild(Account.accountBlock());
+    }
+    render();
+  }
+
+  function adState() { try { return JSON.parse(localStorage.getItem('kg_adr_' + cfg.game) || '{}'); } catch (e) { return {}; } }
+  function adSave(st) { try { localStorage.setItem('kg_adr_' + cfg.game, JSON.stringify(st)); } catch (e) {} }
+
+  function renderAds() {
+    var box = sheet && sheet.querySelector('#kgAds');
+    if (!box) return;
+    var list = cfg.adRewards || [];
+    if (!list.length) { box.innerHTML = ''; return; }
+    var st = adState(), now = Date.now();
+    box.innerHTML = '<div style="font-size:11.5px;opacity:.55;margin:2px 0 6px">📺 광고 보고 더 받기</div>' +
+      '<div style="display:flex;flex-direction:column;gap:7px">' +
+      list.map(function (r, i) {
+        var left = Math.max(0, (st[r.id] || 0) - now);
+        var rw = cfg.rewards[r.kind] || { label: r.kind, icon: '🎁' };
+        var mins = left > 0 ? Math.ceil(left / 60000) + '분 후' : rw.icon + ' ' + nf(r.amount);
+        return '<button class="kg-btn ad" data-adr="' + i + '" style="min-height:42px;font-size:12.5px"' +
+          (left > 0 ? ' disabled' : '') + '>' + r.icon + ' ' + r.title + ' · ' + mins + '</button>';
+      }).join('') + '</div>';
+    box.querySelectorAll('[data-adr]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var r = list[+b.getAttribute('data-adr')];
+        KITAd.show({
+          title: r.title, sub: r.sub || '광고가 끝나면 바로 지급돼요.', icon: r.icon,
+          onDone: function () {
+            try { cfg.grant(r.kind, r.amount); } catch (e) {}
+            var s2 = adState(); s2[r.id] = Date.now() + (r.cooldownMin || 10) * 60000; adSave(s2);
+            if (window.Juice) Juice.confetti({ count: 55 });
+            renderAds();
+          }
+        });
+      });
+    });
+  }
+
+  function init(o) {
+    if (o) for (var k in o) cfg[k] = o[k];
+    return api;
+  }
+
+  var api = {
+    init: init, mount: mount, open: open, close: close, unread: unread,
+    updateBadge: updateBadge, claim: claim, isClaimed: isClaimed, mails: mails,
+    refresh: function () { updateBadge(); render(); }
+  };
+  return api;
+})();
+
+</script>
+<script>
+/* boot.js */
+/* boot.js — 공용 키트 초기화 (운빨냥많겜) */
+(function () {
+  var SFX = {
+    tap: 'tap.mp3', ui: 'ui.mp3', coin: 'coin.mp3', upgrade: 'upgrade.mp3', skill: 'skill.mp3',
+    jackpot: 'jackpot.mp3', win: 'win.mp3', lose: 'lose.mp3', error: 'error.mp3', hit: 'hit.mp3',
+    meow: 'meow.mp3', boss: 'boss.mp3', flip: 'flip.mp3', draw: 'draw.mp3', stamp: 'stamp.mp3',
+    takeoff: 'takeoff.mp3', levelup: 'levelup.mp3'
+  };
+
+  Account.boot({ game: 'lucky-defense', title: '운빨냥많겜' });
+  KITA.init({ base: 'sounds/lucky-cat/', files: SFX, prefix: 'lucky', bgmVol: 0.40, sfxVol: 0.9 });
+
+  var MAP = {
+    tap: ['tap', 1], summon: ['meow', 1], reveal: ['jackpot', 1], merge: ['upgrade', 1],
+    shot: ['hit', 0.5], hit: ['hit', 0.8], kill: ['hit', 1], coin: ['coin', 1],
+    boss: ['boss', 1], win: ['win', 1], lose: ['lose', 1], gacha: ['skill', 1],
+    heart: ['coin', 0.9], collect: ['coin', 0.8], energy: ['ui', 1], ding: ['levelup', 1],
+    error: ['error', 1]
+  };
+
+  function patchSfx() {
+    if (!window.Sfx) return;
+    Object.keys(MAP).forEach(function (k) {
+      Sfx[k] = function () { KITA.play(MAP[k][0], MAP[k][1]); };
+    });
+    Sfx.setOn = function (v) { KITA.setSfx(!!v); };
+    Sfx.isOn = function () { return KITA.isSfxOn(); };
+    Sfx.unlock = function () { KITA.unlock(); };
+  }
+
+  function grant(kind, amount) {
+    if (!window.Game) return;
+    if (kind === 'gold' || kind === 'coin' || kind === 'money') { Game.addGold ? Game.addGold(amount) : (Game.state.gold += amount); }
+    else if (kind === 'gem' || kind === 'star' || kind === 'energy') { Game.addStones ? Game.addStones(amount) : (Game.state.stones += amount); }
+    try { Game.save(); } catch (e) {}
+    try { Game.refresh && Game.refresh(); } catch (e) {}
+  }
+
+  function steps() {
+    return [
+      { sel: '#btnSummon', text: '골드로 냥이를 소환해 보세요. 같은 냥이 3마리가 모이면 합성!', wait: 'click',
+        reward: { label: '골드 300' },
+        onStepDone: function () { grant('gold', 300); Juice.popup(innerWidth / 2, innerHeight * 0.5, '+300', { size: 30 }); } },
+      { sel: '#btnMerge', text: '합성 버튼을 누르면 더 강한 냥이가 나와요.', wait: 'click',
+        reward: { label: '행운석 2' },
+        onStepDone: function () { grant('gem', 2); } },
+      { sel: '#btnAdTop', text: '[AD] 무료 버튼으로 보너스 골드를 한 번에!', wait: 'click' },
+      { sel: '#tabWorld', text: '3D 월드 탭에서 직접 날아다니며 보물을 모을 수도 있어요.', wait: 'next' }
+    ];
+  }
+
+  function boot2() {
+    patchSfx();
+    document.addEventListener('kg-audio-change', function (e) {
+      try { if (window.Game && Game.state) { Game.state.sound = e.detail.sfx; Game.save(); } } catch (err) {}
+    });
+    Mailbox.init({
+      game: 'lucky', accent: '#ffb35c', accent2: '#ff7a4d', grant: grant,
+      adRewards: [
+        { id: 'a_gold', icon: '🪙', title: '골드 2배 보너스', sub: '소환 재료를 넉넉하게', kind: 'gold', amount: 800, cooldownMin: 10 },
+        { id: 'a_gem', icon: '💎', title: '행운석 3개 즉시', sub: '행운뽑기에 바로 사용', kind: 'gem', amount: 3, cooldownMin: 30 }
+      ],
+      onTutorial: function () { Coach.start(steps(), { game: 'lucky', onDone: doneReward }); },
+      onHelp: function () { var b = document.getElementById('btnSettings'); if (b) b.click(); }
+    });
+    Mailbox.mount(document.getElementById('kgMailSlot'));
+
+    Account.start(function () {
+      setTimeout(function () { Coach.startIfNew(steps(), { game: 'lucky', onDone: doneReward }); }, 900);
+    });
+  }
+
+  function doneReward() {
+    grant('gem', 3);
+    KITA.play('jackpot', 1);
+    Juice.confetti({ count: 70 });
+    Juice.cutin({ icon: '🎓', title: '튜토리얼 완료!', sub: '행운석 3 보너스' });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot2);
+  else boot2();
 })();
 
 </script>
