@@ -15,12 +15,12 @@
   var q = new URLSearchParams(location.search);
   var one = q.get('theme');
   var list = one
-    ? [{ src: './?v=8&theme=' + encodeURIComponent(one) + (q.get('decorate') ? '&decorate=1' : '') }]
+    ? [{ src: './?v=9&theme=' + encodeURIComponent(one) + (q.get('decorate') ? '&decorate=1' : '') }]
     : [
-        { src: './?v=8&theme=cream' },
-        { src: './?v=8&theme=cat' },
-        { src: './?v=8&theme=rgb' },
-        { src: './?v=8&theme=cat&decorate=1' }
+        { src: './?v=9&theme=cream' },
+        { src: './?v=9&theme=cat' },
+        { src: './?v=9&theme=rgb' },
+        { src: './?v=9&theme=cat&decorate=1' }
       ];
   list.forEach(function (f, i) {
     var el = document.createElement('iframe');

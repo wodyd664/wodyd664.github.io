@@ -46,7 +46,7 @@
   --bg: #ffeef3;
   --bg-2: #ffdfe9;
   --spot: rgba(255, 255, 255, .9);
-  --mat: rgba(255, 250, 252, .62);
+  --mat: rgba(255, 243, 248, .74);
   --pad: #fffbfd;
   --pad-edge: rgba(255, 255, 255, .8);
   --ink: #503a45;
@@ -55,8 +55,8 @@
   --line: rgba(150, 100, 120, .15);
   --key-top: #ffffff;
   --key-mid: #fff0f5;
-  --key-side: #f9c3d6;
-  --key-edge: #e8a3bc;
+  --key-side: #f6b9cf;
+  --key-edge: #e093b1;
   --legend: #6a4555;
   --accent: #ffaec8;
   --accent-2: #ffd2e0;
@@ -632,21 +632,21 @@ body.muted #muteBtn { color: var(--muted); }
 [data-theme="cat"] .key .cap::before {
   content: '';
   position: absolute;
-  top: -5.5px;
+  top: -4.5px;
   left: 50%;
-  width: 24px;
-  height: 10px;
+  width: 17px;
+  height: 8px;
   transform: translateX(-50%);
   background:
-    radial-gradient(circle 4.2px at 6.5px 7.4px, var(--key-mid) 96%, transparent 100%),
-    radial-gradient(circle 4.2px at 17.5px 7.4px, var(--key-mid) 96%, transparent 100%);
+    radial-gradient(circle 3.1px at 4.9px 6.2px, var(--key-mid) 96%, transparent 100%),
+    radial-gradient(circle 3.1px at 12.1px 6.2px, var(--key-mid) 96%, transparent 100%);
   filter: drop-shadow(0 -.7px 0 var(--key-edge));
 }
 [data-theme="cat"] .kb-row.r1 { padding-top: 6px; }
 [data-theme="cat"] .key.is-accent .cap::before {
   background:
-    radial-gradient(circle 4.2px at 6.5px 7.4px, var(--accent) 96%, transparent 100%),
-    radial-gradient(circle 4.2px at 17.5px 7.4px, var(--accent) 96%, transparent 100%);
+    radial-gradient(circle 3.1px at 4.9px 6.2px, var(--accent) 96%, transparent 100%),
+    radial-gradient(circle 3.1px at 12.1px 6.2px, var(--accent) 96%, transparent 100%);
   filter: drop-shadow(0 -.7px 0 var(--accent-deep));
 }
 
