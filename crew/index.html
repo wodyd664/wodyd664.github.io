@@ -479,6 +479,30 @@
   function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   function hhmm(ts){ var d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
   function hash(str){ var h=0; for(var i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))|0; } return Math.abs(h); }
+  function hasJong(word){
+    var s = String(word).replace(/[\s…,.!?~\u3000]+$/,'');
+    if(!s) return false;
+    var c = s.charAt(s.length-1), code = c.charCodeAt(0);
+    if(code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28) !== 0;
+    if(/[0-9]/.test(c)) return '013678'.indexOf(c) >= 0;
+    if(/[a-zA-Z]/.test(c)) return /[lmnr]$/i.test(c);
+    return false;
+  }
+  function josa(word, kind){
+    var jong = hasJong(word);
+    if(kind==='은') return jong ? '은' : '는';
+    if(kind==='을') return jong ? '을' : '를';
+    if(kind==='이') return jong ? '이' : '가';
+    return '';
+  }
+  function fillT(tpl, topic){
+    return String(tpl).replace(/\{T\}(는|은|를|을|가|이)?/g, function(_, p){
+      if(!p) return topic;
+      if(p==='는'||p==='은') return topic + josa(topic,'은');
+      if(p==='를'||p==='을') return topic + josa(topic,'을');
+      return topic + josa(topic,'이');
+    });
+  }
   function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
   function rankW(r){ var i=RANKS.indexOf(r); return i<0?9:i; }
   function leader(){ var l=S.members.filter(function(m){return m.rank==='팀장';}); return l[0]||S.members[0]||null; }
@@ -612,7 +636,7 @@
         '카피는 짧게 자를게요. 훅은 "{T} 때문에 밤샜는데 결론은 3줄이었습니다", 본문은 과정 세 개, 마지막은 같이 할 사람 댓글 유도로요.'
       ], extra:'링크는 본문 말고 첫 댓글에 넣어야 도달이 안 깎여요. 해시태그는 두 개만.'},
       sodam: {v:[
-        '{T} 할 일 정리했습니다. 1) 타깃 한 줄 오늘 18시, 2) 첫 글 내일 9시, 3) 댓글 20개 내일 저녁. 리스크는 첫 글 반응 없음이고, 그때는 48시간 뒤 훅만 바꿔 다시 올립니다.',
+        '{T} 쪽 할 일 정리했습니다. 1) 타깃 한 줄 오늘 18시, 2) 첫 글 내일 9시, 3) 댓글 20개 내일 저녁. 리스크는 첫 글 반응 없음이고, 그때는 48시간 뒤 훅만 바꿔 다시 올립니다.',
         '{T} 체크리스트 붙여뒀습니다. 프로필 링크, 고정 글, 첫 댓글 링크, 발행 시간 3일치 — 빠진 건 링크 하나예요. 오늘 채우면 내일 바로 시작됩니다.'
       ], extra:'3일 뒤 같은 시간에 성과 확인 알림 걸어둘게요. 숫자는 제가 표로 정리합니다.'}
     },
@@ -732,7 +756,7 @@
       var intent = detect(text);
       var pack = VOICE[intent][style] || VOICE.general[style];
       var v = pack.v[hash(text + m.id + S.turn) % pack.v.length];
-      body = v.replace(/\{T\}/g, topicOf(text));
+      body = fillT(v, topicOf(text));
       if(!m.quick && m.lv >= 3 && pack.extra) body += ' ' + pack.extra;
       if(m.quick) body = body.split('. ')[0] + '.';
     }
