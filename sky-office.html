@@ -2256,6 +2256,16 @@ window.Sound = (function () {
   }
 
   function boot2() {
+
+    /* 게임 저장값이 KITA 설정을 덮어쓰지 않도록, 사용자가 고른 사운드 설정을 복원 */
+    try {
+      var pref = localStorage.getItem('kg_office_sfx');
+      if (pref !== null) {
+        var on = pref === '1';
+        KITA.setSfx(on);
+        if (window.Game && Game.state) Game.state.sound = on;
+      }
+    } catch (e) {}
     Mailbox.init({
       game: 'office', accent: '#ffd479', accent2: '#ff9f68', grant: grant,
       adRewards: [

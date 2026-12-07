@@ -5278,6 +5278,16 @@ window.Mailbox = (function () {
 
   function boot2() {
     patchSfx();
+
+    /* 게임 저장값이 KITA 설정을 덮어쓰지 않도록, 사용자가 고른 사운드 설정을 복원 */
+    try {
+      var pref = localStorage.getItem('kg_solitaire_sfx');
+      if (pref !== null) {
+        var on = pref === '1';
+        KITA.setSfx(on);
+        if (window.Game && Game.state) Game.state.sound = on;
+      }
+    } catch (e) {}
     document.addEventListener('kg-audio-change', function (e) {
       try { if (window.Game && Game.state) { Game.state.sound = e.detail.sfx; Game.save(); } } catch (err) {}
     });
