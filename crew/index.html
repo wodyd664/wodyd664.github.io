@@ -1485,6 +1485,7 @@
     renderMentions();
     renderHeader();
     bind();
+    fitViewport();
     if(applyHash()){ renderChat(); }
     autoGrow(); updateSend();
     scrollBottom();
@@ -1499,6 +1500,26 @@
     if('serviceWorker' in navigator && location.protocol === 'https:'){
       navigator.serviceWorker.register('sw.js').catch(function(){});
     }
+  }
+
+  function fitViewport(){
+    // iOS 사파리: 키보드가 올라오면 고정 레이아웃을 보이는 영역에 맞춘다
+    if(!window.visualViewport) return;
+    var vv = window.visualViewport;
+    var apply = function(){
+      var h = Math.round(vv.height);
+      if(h > 0) document.documentElement.style.setProperty('--vvh', h + 'px');
+      var app = document.querySelector('.app');
+      if(app){
+        if(window.innerWidth < 920){ app.style.height = h + 'px'; }
+        else { app.style.height = ''; }
+      }
+      if(document.activeElement && document.activeElement.id === 'inp'){ setTimeout(scrollBottom, 60); }
+    };
+    vv.addEventListener('resize', apply);
+    vv.addEventListener('scroll', apply);
+    window.addEventListener('orientationchange', function(){ setTimeout(apply, 250); });
+    apply();
   }
 
   function toast(msg){
