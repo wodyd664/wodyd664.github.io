@@ -1055,7 +1055,7 @@ body.decorate .key .cap { animation: breathe 2.4s ease-in-out infinite; }
   position: fixed;
   display: flex; align-items: center; gap: 10px;
   left: 50%;
-  bottom: calc(150px + var(--safe-b));
+  bottom: calc(292px + var(--safe-b));
   z-index: 70;
   transform: translate(-50%, 8px);
   padding: 9px 15px;
@@ -1091,7 +1091,7 @@ body.decorate .key .cap { animation: breathe 2.4s ease-in-out infinite; }
   :root { --kh: 50px; --gap: 6px; }
   .top { padding: 14px 20px 8px; }
   .brand-text b { font-size: 23px; }
-  .toast { bottom: calc(190px + var(--safe-b)); }
+  .toast { bottom: calc(316px + var(--safe-b)); }
 }
 
 @media (max-height: 720px) {
