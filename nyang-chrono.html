@@ -1462,10 +1462,8 @@ html[data-era="2"] #app.phone{
           <div id="v21Coupon"></div>
           <div class="bt-sec">릴레이 무료 상점 <small>무료 ↔ 광고</small></div>
           <div id="shopList" class="list"></div>
-          <div class="bt-sec">냥운빨 룰렛 <small>티켓 1장 또는 광고</small></div>
-          <div id="luckBox"></div>
-          <div class="bt-sec">가위바위보 <small>금화 소액 승부</small></div>
-          <div id="rpsBox"></div>
+          <div class="bt-sec">냥버스 선물 상자 <small>하루 1회 무료</small></div>
+          <div id="giftChestBox"></div>
           <div class="fine-note">모든 보상은 게임 내 아이템이며 현금·상품권으로 교환되지 않습니다.</div>
         </div>
 
@@ -1640,50 +1638,6 @@ html[data-era="2"] #app.phone{
     <p class="def-log" id="defLog">냥이들이 문을 지키고 있어요…</p>
     <div class="def-reward" id="defReward" hidden></div>
     <div class="modal-actions"><button class="btn primary" id="defClose" hidden>좋아!</button></div>
-  </div>
-</div>
-
-<div class="modal" id="modalLuck" hidden>
-  <div class="modal-card glass luck-card">
-    <h2>냥운빨 룰렛</h2>
-    <p class="modal-sub" id="luckSub">티켓으로 돌려요</p>
-    <div class="luck-strip-wrap">
-      <div class="luck-mark"></div>
-      <div class="luck-strip" id="luckStrip"></div>
-    </div>
-    <div class="luck-result" id="luckResult">…</div>
-    <div class="lot-box">
-      <div class="lot-head"><b>즉석 냥이 복권</b><span id="lotState">오늘 1장 무료</span></div>
-      <div class="lot-cards" id="lotCards"></div>
-      <div class="lot-result" id="lotResult">카드를 골라 보세요</div>
-    </div>
-    <div class="modal-actions col">
-      <button class="btn primary" id="luckTicket">티켓으로 돌리기</button>
-      <button class="btn ad" id="luckAd"><span class="ad-chip">AD 15초</span>광고로 돌리기</button>
-      <button class="btn ghost" id="luckClose">닫기</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal" id="modalRps" hidden>
-  <div class="modal-card glass rps-card">
-    <h2>냥이와 가위바위보</h2>
-    <p class="modal-sub" id="rpsSub">판돈을 고르고 손을 내요</p>
-    <div class="rps-bets" id="rpsBets"></div>
-    <div class="rps-stage">
-      <div class="rps-hand" id="rpsCat">🐱</div>
-      <div class="rps-vs">VS</div>
-      <div class="rps-hand me" id="rpsMe">✊</div>
-    </div>
-    <div class="rps-result" id="rpsResult">무엇을 낼까요?</div>
-    <div class="rps-picks">
-      <button class="btn primary" data-rps="scissors">✌️ 가위</button>
-      <button class="btn primary" data-rps="rock">✊ 바위</button>
-      <button class="btn primary" data-rps="paper">✋ 보</button>
-    </div>
-    <div class="modal-actions">
-      <button class="btn ghost" id="rpsClose">닫기</button>
-    </div>
   </div>
 </div>
 
@@ -5305,13 +5259,31 @@ const Game = (function(){
 
   /* ------------------------------------------------------------------ 냥운빨 룰렛 */
   function luckTicketCount(){ return S.tickets || 0; }
+  /* 냥버스 선물 상자 — 하루 1회, 정해진 보상(확률 없음) */
   function buildLuck(){
-    const box = $('luckBox'); if (!box) return;
+    const box = $('giftChestBox'); if (!box) return;
+    ensureQuestDay();
+    S.chest = S.chest || { day: '', claimed: false };
+    const ready = S.chest.day !== dayKey() || !S.chest.claimed;
     box.innerHTML =
-      '<div class="luck-ticket-row"><span>냥운빨 룰렛 · 연속 미당첨 ' + (S.luck.pity||0) + '/5</span>' +
-        '<b>티켓 ' + luckTicketCount() + '</b></div>' +
-      '<button class="btn primary wide" id="luckOpen" style="margin-top:7px">룰렛 열기</button>';
-    const b = $('luckOpen'); if (b) b.onclick = openLuck;
+      '<div class="luck-ticket-row"><span>매일 한 번, 정해진 선물이 들어 있어요</span>' +
+        '<b>' + (ready ? '받을 수 있어요' : '오늘 완료') + '</b></div>' +
+      '<button class="btn primary wide" id="chestOpen" style="margin-top:7px">' +
+        (ready ? '선물 상자 열기' : '내일 또 만나요') + '</button>';
+    const b = $('chestOpen');
+    if (b) b.onclick = claimChest;
+  }
+  function claimChest(){
+    ensureQuestDay();
+    S.chest = S.chest || { day: '', claimed: false };
+    if (S.chest.day === dayKey() && S.chest.claimed){ toast('오늘 선물은 이미 받았어요'); return; }
+    const gold = Math.round(dpsRaw() * 600 + 5000);
+    S.gold += gold; S.total += gold;
+    S.gems = (S.gems || 0) + 3;
+    S.chest = { day: dayKey(), claimed: true };
+    Sound.coin();
+    toast('선물 상자 · 금화 ' + fmt(gold) + ' · 보석 3');
+    buildLuck(); updateHud(true); save();
   }
   function buildStrip(){
     const strip = $('luckStrip');
