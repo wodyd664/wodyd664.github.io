@@ -1220,15 +1220,15 @@
     var t = String(txt), low = t.toLowerCase();
     var semi = sigById("semi"), coin = sigById("coin"), pqc = sigById("pqc"), pw = sigById("power"), bat = sigById("battery");
     if(/삼성|하이닉스|닉스|반도체|소부장|hbm|칩/.test(t) && semi)
-      return "반도체는 간밤 SOX " + pctTxt(semi.us.pct) + "였어요. 08:00 프리마켓 갭부터 보고, 엔비디아 10-Q(9일) 나오면 표정이 달라져요 🐶";
+      return "반도체는 간밤 SOX " + pctTxt(semi.us.pct) + "였어요. 08:00 프리마켓 갭부터 보고, 엔비디아 10-Q 제출 나오면 표정이 달라져요 🐶";
     if(/코인|비트|btc|이더|업비트|두나무/.test(t) && coin)
-      return "비트코인 지금 " + coin.us.value + "달러(" + pctTxt(coin.us.pct) + "). 4.85만 저항 못 넘으면 국장 코인주 반등도 하루짜리예요 🪙";
+      return "비트코인 지금 " + coin.us.value + "달러(" + pctTxt(coin.us.pct) + "). 4.9만~5만 저항 못 넘으면 국장 코인주 반등도 하루짜리예요 🪙";
     if(/원전|전력|변압기|두산|두빌|hd현대/.test(t) && pw)
-      return "원전·전력은 간밤 OKLO " + pctTxt(pw.us.pct) + "로 더 흘렀어요. 국장은 12/4에 이미 -9.9%, 수주 뉴스 전엔 눈치보기 🐶";
+      return "원전·전력은 간밤 OKLO " + pctTxt(pw.us.pct) + "였어요. 국장은 이미 반발한 상태라 수주 뉴스 전엔 추격보다 눌림 확인 🐶";
     if(/에코|2차전지|배터리|테슬라|sdi/.test(t) && bat)
-      return "테슬라는 3일 연속 하락(" + pctTxt(bat.us.pct) + "). 에코프로는 헝가리 재료 논쟁 중이라 개별 변동성이 커요 🔋";
+      return "테슬라는 간밤 " + pctTxt(bat.us.pct) + " 움직였어요. 국장 소재·배터리는 시초 갭부터 확인하는 게 먼저예요 🔋";
     if(/양자|pqc|보안|지니|정보인증/.test(t) && pqc)
-      return "PQC는 재료가 살아 있어요(한국정보인증 12/4 상한가). 다만 미국 양자주는 " + pctTxt(pqc.us.pct) + "로 조정, 추격은 조심 🐶";
+      return "PQC 재료는 살아 있어요. 다만 미국 양자주는 " + pctTxt(pqc.us.pct) + "로 숨 고르기, 갭 유지 여부부터 보세요 🐶";
     if(/물렸|손실|파란|하락|무서|불안|걱정/.test(t))
       return "오늘 밤 美는 줄줄이었어요. 물 한 잔 마시고, 내일 08:00 갭 확인하고 결정해요. 여기 있는 건 시황 정리지 추천은 아니에요 🐶💧";
     if(/불장|상한가|급등|오를|간다|사야/.test(t))
@@ -1238,7 +1238,7 @@
     var rot = [
       "음, 그건 아직 데이터에 없어요. 종목명이나 섹터(반도체·원전·2차전지·코인·양자)로 물어봐 주세요 🐶",
       "간밤 美는 반도체가 무거웠고 코인은 반등했어요. 궁금한 섹터를 말해 주세요!",
-      "숫자는 12/4 마감과 12/7 00:20 코인 기준이에요. 무엇이 궁금해요?"
+      "숫자는 가장 최근 마감과 코인 현재가 기준이에요. 무엇이 궁금해요?"
     ];
     return rot[Math.floor(Math.random()*rot.length)];
   }
