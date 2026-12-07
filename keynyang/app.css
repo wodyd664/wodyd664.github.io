@@ -974,6 +974,34 @@ body.decorate .key .cap { animation: breathe 2.4s ease-in-out infinite; }
 }
 .m-preview .mk { position: relative; }
 
+.m-preview.m-sound {
+  flex-direction: column;
+  gap: 9px;
+  align-items: center;
+  padding: 20px 16px 15px;
+}
+.eq { display: flex; align-items: flex-end; gap: 4px; height: 40px; }
+.eq i {
+  width: 5px; border-radius: 4px; height: 100%;
+  background: var(--accent-deep); opacity: .4;
+  transform-origin: bottom;
+  transform: scaleY(.45);
+  animation: eqBar 1.1s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.eq i:nth-child(1) { transform: scaleY(.35); animation-delay: 0s; }
+.eq i:nth-child(2) { transform: scaleY(.62); animation-delay: .1s; }
+.eq i:nth-child(3) { transform: scaleY(.48); animation-delay: .22s; }
+.eq i:nth-child(4) { transform: scaleY(.9); animation-delay: .05s; }
+.eq i:nth-child(5) { transform: scaleY(.58); animation-delay: .18s; }
+.eq i:nth-child(6) { transform: scaleY(.75); animation-delay: .3s; }
+.eq i:nth-child(7) { transform: scaleY(.4); animation-delay: .15s; }
+.m-sound.playing .eq i { animation-play-state: running; opacity: .85; }
+@keyframes eqBar {
+  0%, 100% { transform: scaleY(.4); }
+  50% { transform: scaleY(1); }
+}
+.m-sound-name { font-family: var(--font-brand); font-size: 17px; color: var(--ink); }
 .m-price { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
 .m-price b { color: var(--ink); font-weight: 400; font-size: 12px; }
 
