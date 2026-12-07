@@ -797,6 +797,7 @@
     comp = null;
     if (practice.on) endPractice();
     afterChange();
+    closeSheet();
     toastAction('메모를 비웠어요', '되돌리기', function () {
       memo.value = prev;
       resetComposer();
