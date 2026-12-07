@@ -166,7 +166,7 @@
       var locked = t.premium && state.unlock.sound.indexOf(id) < 0;
       return '<button type="button" class="s-chip' + (state.sound === id ? ' on' : '') + '" role="tab" aria-selected="' + (state.sound === id) + '" data-sound="' + id + '">' +
         '<span class="wave-icon" aria-hidden="true"><i></i><i></i><i></i></span>' +
-        t.name + (locked ? '<svg class="lock" viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.6 10.5V8a3.4 3.4 0 0 1 6.8 0v2.5"/></svg>' : '') +
+        t.name + (locked ? '<svg class="lock" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.6 10.5V8a3.4 3.4 0 0 1 6.8 0v2.5"/></svg>' : '') +
         '</button>';
     }).join('');
   }
