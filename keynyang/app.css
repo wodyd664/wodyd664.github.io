@@ -1053,6 +1053,7 @@ body.decorate .key .cap { animation: breathe 2.4s ease-in-out infinite; }
 /* ── 토스트 ─────────────────────────────────── */
 .toast {
   position: fixed;
+  display: flex; align-items: center; gap: 10px;
   left: 50%;
   bottom: calc(150px + var(--safe-b));
   z-index: 70;
@@ -1070,6 +1071,13 @@ body.decorate .key .cap { animation: breathe 2.4s ease-in-out infinite; }
   text-align: center;
 }
 .toast.show { opacity: .96; transform: translate(-50%, 0); }
+.toast.act { pointer-events: auto; padding-right: 10px; }
+.toast-act {
+  border: 0; background: none; padding: 0;
+  color: var(--accent); font-family: var(--font-ui); font-size: 11.5px;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+[data-theme="black"] .toast-act, [data-theme="rgb"] .toast-act { color: var(--accent-2); }
 
 /* ── 데스크톱 ────────────────────────────────── */
 @media (min-width: 700px) {
