@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=9">
+<link rel="stylesheet" href="app.css?v=10">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -124,7 +124,10 @@
   <div class="tray" id="tray" hidden>
     <div class="tray-head">
       <span><b>키캡 꾸미기</b> · 키를 눌러 붙여요</span>
-      <button class="tray-done" id="trayDone" type="button">완료</button>
+      <div class="tray-btns">
+        <button class="tray-eraser" id="trayEraser" type="button" aria-pressed="false">지우개</button>
+        <button class="tray-done" id="trayDone" type="button">완료</button>
+      </div>
     </div>
     <div class="tray-list" id="trayList"></div>
   </div>
@@ -196,8 +199,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/sound.js?v=9"></script>
-<script src="js/ads.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/sound.js?v=10"></script>
+<script src="js/ads.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>

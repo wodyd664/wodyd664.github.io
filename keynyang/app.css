@@ -80,7 +80,7 @@
   --pad-edge: rgba(255, 255, 255, .06);
   --ink: #e7ecf7;
   --ink-soft: #aab4c8;
-  --muted: #74809a;
+  --muted: #8892a8;
   --line: rgba(140, 170, 255, .14);
   --key-top: #262b38;
   --key-mid: #1a1e28;
@@ -533,10 +533,10 @@ body.muted #muteBtn { color: var(--muted); }
   border-radius: var(--kr);
   background: linear-gradient(180deg, var(--key-top) 0%, var(--key-mid) 55%, var(--key-side) 100%);
   box-shadow:
-    0 1.5px 0 var(--key-edge),
-    0 3px 6px -2px rgba(58, 38, 16, .26),
-    inset 0 1px 0 rgba(255, 255, 255, .8),
-    inset 0 -1px 0 rgba(0, 0, 0, .05);
+    0 2px 0 var(--key-edge),
+    0 4px 8px -3px rgba(58, 38, 16, .32),
+    inset 0 1.5px 0 rgba(255, 255, 255, .9),
+    inset 0 -2px 3px rgba(120, 90, 50, .06);
   transition: transform .07s cubic-bezier(.2, .7, .4, 1), box-shadow .07s, filter .12s;
 }
 .key .cap::after {
@@ -571,7 +571,7 @@ body.muted #muteBtn { color: var(--muted); }
   line-height: 1;
   letter-spacing: .04em;
   color: var(--legend);
-  opacity: .4;
+  opacity: .3;
   z-index: 1;
 }
 .key.wide .label { font-size: 10.5px; letter-spacing: .02em; }
@@ -600,7 +600,7 @@ body.muted #muteBtn { color: var(--muted); }
 .key.has-sticker .hint { opacity: 0; }
 
 .key.down .cap {
-  transform: translateY(2.5px) scaleY(.985);
+  transform: translateY(3px) scaleY(.98);
   box-shadow:
     0 0 0 var(--key-edge),
     0 1px 2px rgba(58, 38, 16, .22),
@@ -713,6 +713,16 @@ body.muted #muteBtn { color: var(--muted); }
 }
 .tray-head { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: var(--muted); }
 .tray-head b { color: var(--ink); font-weight: 400; font-size: 12px; margin-right: 5px; }
+.tray-btns { display: flex; align-items: center; gap: 5px; }
+.tray-eraser {
+  border: 1px solid var(--chip-line);
+  background: var(--chip);
+  color: var(--ink-soft);
+  padding: 4px 9px; border-radius: 999px;
+  font-family: var(--font-ui); font-size: 10.5px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tray-eraser[aria-pressed="true"] { background: var(--ink); color: var(--pad); border-color: transparent; }
 .tray-done {
   border: 0; background: var(--ink); color: var(--pad);
   padding: 5px 11px; border-radius: 999px;
