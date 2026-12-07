@@ -831,9 +831,17 @@
     trayList.innerHTML = STICKERS.map(function (s) {
       return '<button type="button" class="t-pick' + (decorate.pick === s.id ? ' on' : '') + '" data-sticker="' + s.id + '">' +
         s.emoji + '<span>' + s.name + '</span></button>';
-    }).join('') +
-      '<button type="button" class="t-pick eraser' + (decorate.pick === '' ? ' on' : '') + '" data-sticker="">🧽<span>지우기</span></button>';
+    }).join('');
+    var er = $('trayEraser');
+    if (er) er.setAttribute('aria-pressed', String(decorate.pick === ''));
   }
+
+  var eraserBtn = $('trayEraser');
+  if (eraserBtn) eraserBtn.addEventListener('click', function () {
+    decorate.pick = decorate.pick === '' ? STICKERS[0].id : '';
+    renderTray();
+    toast(decorate.pick === '' ? '지우개 · 키를 눌러 지워요' : '다시 붙이기');
+  });
 
   trayList.addEventListener('click', function (e) {
     var pick = e.target.closest('[data-sticker]');
