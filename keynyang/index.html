@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>키냥 — 타건음 메모장 · 기계식 타자소리 ASMR</title>
+<meta name="description" content="청축·갈축·적축·나무·슬라임·냥냥 타건음을 직접 합성해 들려주는 무료 타자 메모장. 3D 키캡이 쏙 눌리고, 고양이 키캡으로 꾸미고, 한 번에 복사하세요. 설치 없이 브라우저에서, 홈 화면에 추가하면 앱처럼.">
+<meta name="keywords" content="타건음, 타자소리, 키보드 소리, ASMR, 기계식 키보드, 키캡 꾸미기, 타자 연습, 메모장, 키냥">
+<meta name="theme-color" content="#e9dcc9">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://wodyd664.github.io/keynyang/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="키냥 — 타건음 메모장">
+<meta property="og:description" content="청축·갈축·적축·나무·슬라임·냥냥. 누를 때와 뗄 때가 다른 타건음으로 적는 메모장.">
+<meta property="og:url" content="https://wodyd664.github.io/keynyang/">
+<meta property="og:locale" content="ko_KR">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "키냥 타건음 메모장",
+  "url": "https://wodyd664.github.io/keynyang/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "All",
+  "inLanguage": "ko",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
+  "description": "누를 때와 뗄 때가 구분된 기계식 타건음과 3D 키캡, 고양이 키캡 꾸미기를 담은 무료 타자 메모장."
+}
+</script>
+</head>
+<body data-theme="cream">
+
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark" id="catMark" aria-hidden="true">
+        <svg viewBox="0 0 44 40" width="36" height="33">
+          <path class="cat-head" d="M5.4 16.6 3.2 4.9c-.3-1.6 1.4-2.7 2.7-1.8L15 9.6a21 21 0 0 1 14 0l9.1-6.5c1.3-.9 3 .2 2.7 1.8l-2.2 11.7c1.6 2.6 2.4 5.5 2.4 8.6C41 33.6 32.5 39 22 39S3 33.6 3 25.2c0-3.1.8-6 2.4-8.6Z"/>
+          <ellipse class="cat-eye" cx="15.4" cy="24" rx="2.1" ry="2.6"/>
+          <ellipse class="cat-eye" cx="28.6" cy="24" rx="2.1" ry="2.6"/>
+          <path class="cat-nose" d="M22 28.4c1.2 0 2 .8 2 1.7s-.9 1.6-2 1.6-2-.7-2-1.6.8-1.7 2-1.7Z"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <b>키냥</b>
+        <span>타건음 메모장</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="muteBtn" type="button" aria-label="소리 켜기/끄기" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path class="wave" d="M16 9.2a4 4 0 0 1 0 5.6"/><path class="wave" d="M18.6 6.8a7.5 7.5 0 0 1 0 10.4"/><path class="slash" d="M16.4 9.4l5.2 5.2M21.6 9.4l-5.2 5.2"/></svg>
+      </button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="테마 고르기">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.5 0 2.2-1 2.2-2.1 0-1.2-.9-2-.9-3 0-.9.7-1.6 1.7-1.6h1.4c2.4 0 4.4-1.6 4.4-4.2 0-3.7-3.9-6.7-8.8-6.7Z"/><circle cx="7.6" cy="11.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="7.2" r="1.15" fill="currentColor" stroke="none"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="ad-zone ad-top" id="bannerTop" aria-hidden="true" hidden></div>
+
+  <main class="stage">
+    <section class="pad" id="pad">
+      <div class="pad-top">
+        <div class="stat">
+          <b id="cpm">0</b>
+          <span>타/분</span>
+        </div>
+        <div class="stat stat-sub">
+          <b id="todayKeys">0</b>
+          <span>오늘 누른 키</span>
+        </div>
+        <div class="pad-tools">
+          <button class="ghost-btn" id="practiceBtn" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h13M4 18h7"/><path d="m18 15 2.2 2.2L18 19.4"/></svg>
+            따라치기
+          </button>
+          <button class="copy-btn" id="copyBtn" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M5.5 15H5a1.6 1.6 0 0 1-1.6-1.6V5A1.6 1.6 0 0 1 5 3.4h8.4A1.6 1.6 0 0 1 15 5v.5"/></svg>
+            복사
+          </button>
+        </div>
+      </div>
+
+      <label class="memo-wrap" for="memo">
+        <textarea id="memo" spellcheck="false" enterkeyhint="enter" placeholder="여기에 타닥타닥 적어보세요" aria-label="타자 메모장"></textarea>
+      </label>
+
+      <div class="pad-bot">
+        <span id="charCount">0자</span>
+        <span class="sep-dot" aria-hidden="true"></span>
+        <span id="soundName">청축</span>
+        <button class="mini-link" id="allSoundsBtn" type="button">소리 바꾸기</button>
+      </div>
+    </section>
+
+    <section class="practice" id="practice" hidden>
+      <div class="practice-head">
+        <span class="practice-label">따라치기</span>
+        <button class="mini-link" id="practiceNext" type="button">다음 문장</button>
+      </div>
+      <p class="practice-text" id="practiceText"></p>
+      <div class="practice-bar"><i id="practiceBar"></i></div>
+    </section>
+  </main>
+
+  <div class="soundbar" id="soundbar" role="tablist" aria-label="타건음 선택"></div>
+
+  <div class="kb-wrap">
+    <div class="kb" id="kb" data-lang="ko" aria-label="키보드"></div>
+    <div class="kb-glow" aria-hidden="true"></div>
+  </div>
+
+  <div class="ad-zone ad-bottom" id="bannerBottom" aria-hidden="true" hidden></div>
+
+  <div class="tray" id="tray" hidden>
+    <div class="tray-head">
+      <span><b>키캡 꾸미기</b> 키를 눌러 붙여요</span>
+      <button class="tray-done" id="trayDone" type="button">완료</button>
+    </div>
+    <div class="tray-list" id="trayList"></div>
+  </div>
+
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="sheetTitle">꾸미기</h2>
+    <button class="icon-btn ghost" id="sheetClose" type="button" aria-label="닫기">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="sheet-body">
+    <section class="sheet-sec" id="secTheme">
+      <div class="sec-head"><h3>테마</h3><span>다섯 가지 손맛</span></div>
+      <div class="theme-grid" id="themeGrid"></div>
+    </section>
+
+    <section class="sheet-sec" id="secSound">
+      <div class="sec-head"><h3>소리</h3><span id="volValue">70</span></div>
+      <div class="row">
+        <span class="row-label">볼륨</span>
+        <input class="vol" id="vol" type="range" min="0" max="100" value="70" step="1" aria-label="볼륨">
+      </div>
+      <div class="row">
+        <span class="row-label">고양이 효과음<em>가끔 야옹, 가끔 그르렁</em></span>
+        <button class="switch" id="catFx" type="button" role="switch" aria-checked="true" aria-label="고양이 효과음"><i></i></button>
+      </div>
+      <div class="row">
+        <span class="row-label">타건음</span>
+        <div class="sound-list" id="soundList"></div>
+      </div>
+    </section>
+
+    <section class="sheet-sec">
+      <div class="sec-head"><h3>키캡</h3><span id="stickerCount">0개 붙음</span></div>
+      <div class="row">
+        <span class="row-label">캐릭터 키캡<em>치즈냥부터 붕어빵까지</em></span>
+        <button class="ghost-btn solid" id="decorateBtn" type="button">꾸미기 시작</button>
+      </div>
+    </section>
+
+    <section class="sheet-sec">
+      <div class="sec-head"><h3>메모</h3><span>이 기기에만</span></div>
+      <div class="row">
+        <span class="row-label">적은 글<em>서버로 보내지 않아요</em></span>
+        <div class="row-btns">
+          <button class="ghost-btn" id="clearMemo" type="button">비우기</button>
+        </div>
+      </div>
+      <p class="fine">입력한 내용과 꾸민 키캡은 이 기기 브라우저에만 저장됩니다. 앱을 지우면 함께 사라져요.</p>
+    </section>
+  </div>
+</section>
+
+<section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal-card" id="modalCard">
+    <button class="icon-btn ghost modal-x" id="modalClose" type="button" aria-label="닫기">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div id="modalBody"></div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/sound.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
