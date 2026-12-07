@@ -832,9 +832,9 @@ body.decorate .key .cap { animation: breathe 2.4s ease-in-out infinite; }
 .th-card:hover { border-color: var(--accent-deep); }
 .th-card:active { transform: scale(.985); }
 .th-card .mini {
-  display: flex; gap: 4px; margin-bottom: 7px;
-  padding: 8px 8px 7px;
-  border-radius: 9px;
+  display: flex; gap: 5px; margin-bottom: 8px;
+  padding: 9px 9px 8px;
+  border-radius: 10px;
   background: linear-gradient(170deg, var(--bg), var(--bg-2));
   border: 1px solid var(--line);
 }
@@ -842,21 +842,21 @@ body.decorate .key .cap { animation: breathe 2.4s ease-in-out infinite; }
 .mini[data-theme="cat"] .mk::before {
   content: '';
   position: absolute;
-  top: -3.5px;
+  top: -3px;
   left: 50%;
-  width: 13px;
-  height: 5px;
+  width: 12px;
+  height: 4px;
   transform: translateX(-50%);
   background:
-    radial-gradient(circle 2.1px at 3.4px 3.4px, var(--key-mid) 96%, transparent 100%),
-    radial-gradient(circle 2.1px at 9.6px 3.4px, var(--key-mid) 96%, transparent 100%);
+    radial-gradient(circle 1.9px at 3px 2.6px, var(--key-mid) 96%, transparent 100%),
+    radial-gradient(circle 1.9px at 9px 2.6px, var(--key-mid) 96%, transparent 100%);
 }
 .mini .mk {
   flex: 1;
-  height: 19px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, var(--key-top), var(--key-mid) 60%, var(--key-side));
-  box-shadow: 0 1.5px 0 var(--key-edge), inset 0 1px 0 rgba(255, 255, 255, .5);
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--key-top), var(--key-mid) 58%, var(--key-side));
+  box-shadow: 0 2px 0 var(--key-edge), 0 3px 4px -3px rgba(50, 30, 10, .45), inset 0 1px 0 rgba(255, 255, 255, .8);
 }
 .mini .mk.acc { background: linear-gradient(180deg, var(--accent-2), var(--accent) 60%, var(--accent-deep)); flex: .9; }
 .th-name { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink); }
