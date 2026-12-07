@@ -36,7 +36,7 @@
   --chip: rgba(255, 253, 247, .62);
   --chip-line: rgba(122, 96, 62, .16);
   --soft: rgba(255, 250, 240, .55);
-  --sheet: rgba(252, 247, 238, .9);
+  --sheet: rgba(252, 247, 238, .95);
   --scrim: rgba(58, 44, 28, .34);
   --shadow: 0 18px 40px -22px rgba(84, 60, 30, .55);
   --noise: .26;
@@ -65,7 +65,7 @@
   --chip: rgba(255, 252, 253, .66);
   --chip-line: rgba(150, 100, 120, .16);
   --soft: rgba(255, 250, 252, .58);
-  --sheet: rgba(255, 248, 251, .92);
+  --sheet: rgba(255, 248, 251, .95);
   --scrim: rgba(90, 50, 65, .3);
   --shadow: 0 18px 40px -22px rgba(120, 60, 90, .45);
   --noise: .18;
@@ -94,7 +94,7 @@
   --chip: rgba(24, 28, 40, .7);
   --chip-line: rgba(140, 170, 255, .16);
   --soft: rgba(20, 24, 34, .55);
-  --sheet: rgba(14, 17, 25, .93);
+  --sheet: rgba(14, 17, 25, .96);
   --scrim: rgba(0, 0, 0, .55);
   --shadow: 0 20px 50px -20px rgba(0, 0, 0, .9);
   --noise: .3;
@@ -123,7 +123,7 @@
   --chip: rgba(244, 236, 217, .7);
   --chip-line: rgba(100, 80, 45, .22);
   --soft: rgba(246, 238, 220, .5);
-  --sheet: rgba(246, 238, 220, .94);
+  --sheet: rgba(246, 238, 220, .96);
   --scrim: rgba(50, 40, 25, .35);
   --shadow: 0 16px 34px -20px rgba(70, 50, 25, .5);
   --noise: .34;
@@ -152,7 +152,7 @@
   --chip: rgba(26, 26, 29, .7);
   --chip-line: rgba(255, 255, 255, .12);
   --soft: rgba(20, 20, 23, .55);
-  --sheet: rgba(16, 16, 19, .94);
+  --sheet: rgba(16, 16, 19, .96);
   --scrim: rgba(0, 0, 0, .6);
   --shadow: 0 20px 50px -24px rgba(0, 0, 0, .95);
   --noise: .2;
