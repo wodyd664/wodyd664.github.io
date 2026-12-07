@@ -209,9 +209,9 @@
   .scrim.on{opacity:1;pointer-events:auto}
   .drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);z-index:40;
           background:rgba(9,10,15,.9);backdrop-filter:blur(30px);border-left:1px solid var(--line);
-          transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);
+          transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s;opacity:0;visibility:hidden;
           display:flex;flex-direction:column;box-shadow:-30px 0 80px rgba(0,0,0,.5)}
-  .drawer.on{transform:none}
+  .drawer.on{transform:none;opacity:1;visibility:visible}
   @media (min-width:920px){
     .drawer{top:22px;bottom:22px;right:max(22px,calc(50% - 450px));border-radius:26px;
             border:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.45)}
@@ -938,7 +938,7 @@
 
     var h = '';
 
-    h += '<div class="sec"><div class="slabel">방</div>' +
+    h += '<div class="sec"><div class="slabel">방<span class="muted" style="cursor:pointer" data-act="reset">새 방으로 초기화</span></div>' +
       '<input class="field big" id="roomInput" maxlength="24" value="' + esc(S.room) + '" aria-label="방 이름">' +
       '<div class="row2"><button class="btn" data-act="copy">초대 링크 복사</button>' +
       '<button class="btn" data-act="share">스레드에 공유</button></div></div>';
@@ -1057,6 +1057,7 @@
     if(act==='share'){ shareThreads(); return; }
     if(act==='add'){ openAdd(); return; }
     if(act==='recharge'){ requestReward('fuel'); return; }
+    if(act==='reset'){ confirmReset(); return; }
     if(act==='savekey'){
       var ki = $('#keyInp'); S.key = ki ? ki.value.trim() : S.key;
       try{ if(S.key) localStorage.setItem(LSK, S.key); else localStorage.removeItem(LSK); }catch(err){}
@@ -1248,6 +1249,20 @@
       requestReward('member', {name:nm, role:rl, color:'#C9A7FF'});
     });
   }
+  function confirmReset(){
+    openModal('<h3>새 방으로 초기화</h3><p class="sh">지금 방의 대화와 팀 구성이 사라지고, 팀장·마케터 두 명으로 새로 시작합니다. 되돌릴 수 없어요.</p>' +
+      '<div class="row2"><button class="btn primary" id="resetYes">초기화</button><button class="btn" id="resetNo">취소</button></div>');
+    var y = $('#resetYes');
+    if(y) y.addEventListener('click', function(){
+      var f = freshState();
+      S.room = f.room; S.members = f.members; S.used = {}; S.day = today();
+      S.msgs = seedMsgs(); S.turn = 0;
+      closeModal(); closeDrawer(); renderChat(); renderMentions(); renderHeader(); save();
+      toast('새 방으로 시작합니다');
+    });
+    var n = $('#resetNo'); if(n) n.addEventListener('click', closeModal);
+  }
+
   function unlockByName(name){
     var p = PRESET.filter(function(x){ return x.name === name; })[0] || EXTRA.filter(function(x){ return x.name === name; })[0];
     if(!p) return;
