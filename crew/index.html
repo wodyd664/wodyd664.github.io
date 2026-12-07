@@ -97,11 +97,14 @@
   .fuel.low b{color:var(--warn)}
 
   /* ---------- chat ---------- */
+  .chatwrap{position:relative;flex:1;min-height:0;display:flex}
   .chat{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 6px;
         display:flex;flex-direction:column;gap:4px;scrollbar-width:none}
   .chat::-webkit-scrollbar{width:0}
   .chat:before{content:"";display:block;margin-top:auto}
   .chat{padding-bottom:10px}
+  .fadeTop{position:absolute;left:0;right:0;top:0;height:16px;pointer-events:none;
+           background:linear-gradient(180deg,rgba(7,8,12,.92),rgba(7,8,12,0))}
   .day{text-align:center;font-size:10.5px;color:rgba(255,255,255,.32);margin:6px 0 10px}
   .sys{align-self:center;max-width:88%;text-align:center;font-size:11.5px;color:#9aa1ae;
        padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);
@@ -388,7 +391,10 @@
     </a>
   </div>
 
-  <main class="chat" id="chat" aria-live="polite" aria-label="단톡방 대화"></main>
+  <div class="chatwrap">
+    <main class="chat" id="chat" aria-live="polite" aria-label="단톡방 대화"></main>
+    <div class="fadeTop" aria-hidden="true"></div>
+  </div>
 
   <div class="adbar bottom" id="adBottom" aria-label="광고">
     <span class="ad-tag">AD</span>
