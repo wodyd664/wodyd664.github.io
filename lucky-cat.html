@@ -474,12 +474,12 @@ body.paused .wavestrip,body.paused .stat,body.paused .bossrow{opacity:.6}
 
 /* ── 화면 플래시 (보스=붉은, 신화=황금) ───────────── */
 .flash{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:transparent}
-.flash.red{background:radial-gradient(circle at 50% 45%,rgba(255,86,54,.42),rgba(150,20,10,.42));animation:flashHit 1.35s ease-out both}
-.flash.gold{background:radial-gradient(circle at 50% 45%,rgba(255,214,90,.46),rgba(180,110,255,.38));animation:flashHit 1.35s ease-out both}
+.flash.red{background:radial-gradient(circle at 50% 45%,rgba(255,86,54,.42),rgba(150,20,10,.42));animation:flashHit .45s ease-out both}
+.flash.gold{background:radial-gradient(circle at 50% 45%,rgba(255,214,90,.46),rgba(180,110,255,.38));animation:flashHit .5s ease-out both}
+/* 0.08초 인 → 0.35초 아웃 (스펙) */
 @keyframes flashHit{
   0%{opacity:0}
-  6%{opacity:1}
-  26%{opacity:1}
+  18%{opacity:1}
   100%{opacity:0}
 }
 
@@ -2971,7 +2971,7 @@ window.ZoneBg = (function () {
   let enemies = [], shots = [], parts = [], floats = [], rings = [], tileFx = [];
   let queue = [], spawned = 0, spawnT = 0, waveT = 0, countdown = 0, nextWave = 1, waveHold = 0;
   let phase = 'idle';               // idle | wave | over | win
-  let boss = null, bossMax = 0;
+  let boss = null, bossMax = 0, elite = null, eliteMax = 0;
   let cd = {}, mana = {}, auraT = 0, volleyT = {};
   let killCount = 0, mergeCount = 0, goldSpent = 0, peakDps = 0;
   let hintSummoned = false;
@@ -3403,6 +3403,11 @@ window.ZoneBg = (function () {
     queue = buildWave(w);
     spawned = 0; spawnT = 0.15; waveT = 0; waveHold = 0;
     cd = {}; volleyT = {};
+    elite = null;
+    if (!boss) {
+      $('bossBar').classList.remove('live', 'elite-live');
+      $('bossTrack').hidden = true; $('bossHp').hidden = true;
+    }
     $('waveType').dataset.type = waveType(w);
     $('waveType').textContent = waveType(w) === 'boss' ? '보스' : waveType(w) === 'elite' ? '엘리트' : '일반';
     // 웨이브 타입 배너
@@ -3414,8 +3419,7 @@ window.ZoneBg = (function () {
       spawnMonster('boss', w, true);
     } else if (waveType(w) === 'elite') {
       showWarn('elite', '⚡ 엘리트 출현!', 'WAVE ' + w);
-      snd('reveal');
-      flashScreen('gold', 0.45);
+      snd('skill');
       cameraShake(0.2, 2);
       spawnMonster('elite', w, false, true);
     } else {
@@ -3437,6 +3441,12 @@ window.ZoneBg = (function () {
       stun: 0, slowF: 1, slowT: 0, flash: 0, phase: Math.random() * 6, dead: false,
     };
     enemies.push(e);
+    if (isElite) {
+      elite = e; eliteMax = hp;
+      $('bossBar').classList.add('live', 'elite-live');
+      $('bossTrack').hidden = false; $('bossHp').hidden = false;
+      $('bossName').textContent = ELITE_NAMES[wave] || ('엘리트 Lv.' + Math.floor(wave / 5));
+    }
     if (isBoss) {
       boss = e; bossMax = hp;
       $('bossBar').classList.add('live');
@@ -3450,6 +3460,13 @@ window.ZoneBg = (function () {
     if (!e) return;
     boss = e; bossMax = e.maxHp;
     $('bossBar').classList.add('live');
+  }
+  function clearEliteBar() {
+    elite = null; eliteMax = 0;
+    if (boss) return;
+    $('bossBar').classList.remove('live', 'elite-live');
+    $('bossTrack').hidden = true; $('bossHp').hidden = true;
+    updateBossLabel();
   }
   function hideBoss() {
     boss = null;
@@ -3582,6 +3599,7 @@ window.ZoneBg = (function () {
       }
     }
     if (e.elite) {
+      clearEliteBar();
       S.stones += 1;
       toast('엘리트 처치! +1 행운석');
       snd('coin');
@@ -3785,10 +3803,15 @@ window.ZoneBg = (function () {
 
     tickAuras(bdt);
 
-    // 보스 HP 표시
+    // 보스/엘리트 HP 표시
     if (boss && !boss.dead) {
       $('bossFill').style.width = clamp(boss.hp / bossMax * 100, 0, 100) + '%';
       $('bossHp').textContent = Math.round(clamp(boss.hp / bossMax, 0, 1) * 100) + '%';
+    } else if (elite && !elite.dead) {
+      $('bossFill').style.width = clamp(elite.hp / eliteMax * 100, 0, 100) + '%';
+      $('bossHp').textContent = Math.round(clamp(elite.hp / eliteMax, 0, 1) * 100) + '%';
+    } else if (elite && elite.dead) {
+      clearEliteBar();
     }
 
     // 몬스터 100마리 초과 → 게임 오버
@@ -3831,10 +3854,9 @@ window.ZoneBg = (function () {
     el.classList.remove('red', 'gold');
     // 리플로우로 애니메이션 재시작
     void el.offsetWidth;
-    el.style.opacity = strength === undefined ? '' : '';
     el.classList.add(type === 'red' ? 'red' : 'gold');
     clearTimeout(flashTimer);
-    flashTimer = setTimeout(function () { el.classList.remove('red', 'gold'); }, 1400);
+    flashTimer = setTimeout(function () { el.classList.remove('red', 'gold'); }, 700);
   }
   function showWarn(type, title, sub) {
     const el = $('warnBanner');
@@ -4198,6 +4220,7 @@ window.ZoneBg = (function () {
     return '유성폭발 · 마나 100이 차면 400% 피해 + 1.5초 기절';
   }
   function openUnitPanel(id) {
+    if (!id || !(S.units[id] > 0)) { closeUnitPanel(); return; }
     selId = id;
     const el = $('unitPanel');
     el.hidden = false;
@@ -4744,7 +4767,7 @@ window.ZoneBg = (function () {
     S.runs = (S.runs || 0) + 1;
     winCounted = false;
     reviveUsed = false;
-    enemies = []; shots = []; queue = []; boss = null;
+    enemies = []; shots = []; queue = []; boss = null; elite = null;
     mana = {}; cd = {}; volleyT = {};
     hideBoss();
     closeUnitPanel();
