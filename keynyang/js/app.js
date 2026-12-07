@@ -788,24 +788,21 @@
     if (!state.muted) { Sound.ensure(); Sound.play(state.sound, 'down', {}); }
   });
 
-  /* 지우기: 두 번 눌러 확인 */
-  var clearArmed = false;
+  /* 지우기: 비우고 5초 동안 되돌리기 */
   $('clearMemo').addEventListener('click', function () {
-    if (!clearArmed) {
-      clearArmed = true;
-      this.textContent = '한 번 더 누르면 지워요';
-      var self = this;
-      setTimeout(function () { clearArmed = false; self.textContent = '비우기'; }, 2600);
-      return;
-    }
-    clearArmed = false;
-    this.textContent = '비우기';
+    var prev = memo.value;
+    if (!prev) { toast('이미 비어 있어요'); return; }
     memo.value = '';
     prefix = '';
     comp = null;
     if (practice.on) endPractice();
     afterChange();
-    toast('메모를 비웠어요');
+    toastAction('메모를 비웠어요', '되돌리기', function () {
+      memo.value = prev;
+      resetComposer();
+      afterChange();
+      toast('되돌렸어요');
+    });
   });
 
   /* ── 키캡 꾸미기 ───────────────────────────── */
@@ -994,10 +991,24 @@
   /* ── 토스트 ───────────────────────────────── */
   var toastTimer = null;
   function toast(msg) {
+    toastEl.classList.remove('act');
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1900);
+  }
+  function toastAction(msg, label, fn) {
+    toastEl.classList.add('act');
+    toastEl.innerHTML = '<span>' + msg + '</span><button type="button" class="toast-act">' + label + '</button>';
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    var b = toastEl.querySelector('.toast-act');
+    b.addEventListener('click', function () {
+      fn();
+      toastEl.classList.remove('show');
+      toastEl.classList.remove('act');
+    });
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); toastEl.classList.remove('act'); }, 5200);
   }
 
   /* ── 시작 ─────────────────────────────────── */
