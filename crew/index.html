@@ -101,6 +101,7 @@
         display:flex;flex-direction:column;gap:4px;scrollbar-width:none}
   .chat::-webkit-scrollbar{width:0}
   .chat:before{content:"";display:block;margin-top:auto}
+  .chat{padding-bottom:10px}
   .day{text-align:center;font-size:10.5px;color:rgba(255,255,255,.32);margin:6px 0 10px}
   .sys{align-self:center;max-width:88%;text-align:center;font-size:11.5px;color:#9aa1ae;
        padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);
@@ -150,10 +151,10 @@
   .chip i{width:6px;height:6px;border-radius:50%;display:block;flex:none}
   .chip.all{background:rgba(239,227,106,.14);border-color:rgba(239,227,106,.34);color:#f4eda0}
   .inrow{display:flex;align-items:flex-end;gap:7px}
-  #inp{flex:1;min-height:42px;max-height:130px;resize:none;padding:11px 14px;border-radius:15px;overflow-y:auto;scrollbar-width:none;
+  #inp{-webkit-appearance:none;flex:1;min-height:42px;max-height:130px;resize:none;padding:11px 14px;border-radius:15px;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;
        background:rgba(255,255,255,.045);border:1px solid var(--line);outline:none;font-size:13.5px;line-height:1.5;
        transition:.15s}
-  #inp::-webkit-scrollbar{width:0;height:0}
+  #inp::-webkit-scrollbar{width:0;height:0;display:none}
   #inp::placeholder{color:rgba(255,255,255,.28)}
   #inp:focus{border-color:rgba(239,227,106,.38);background:rgba(255,255,255,.065)}
   .send{width:42px;height:42px;border-radius:14px;flex:none;background:var(--accent);color:var(--accent-ink);
@@ -161,6 +162,8 @@
   .send:disabled{opacity:.28;box-shadow:none;cursor:default}
   .send:not(:disabled):active{transform:scale(.95)}
   .hint{display:flex;justify-content:space-between;gap:8px;margin:6px 3px 0;font-size:10px;color:rgba(255,255,255,.3)}
+  .hint .kbd{white-space:nowrap}
+  @media(max-width:560px){ .hint .kbd{display:none} }
   .hint button{color:rgba(239,227,106,.72);font-weight:600}
   .hint button:hover{text-decoration:underline}
 
@@ -221,9 +224,10 @@
          padding:16px 16px 12px;border-bottom:1px solid var(--line);flex:none}
   .dt{font-size:15px;font-weight:800;letter-spacing:-.015em}
   .ds{font-size:11px;color:var(--muted);margin-top:2px}
-  .dbody{flex:1;overflow-y:auto;padding:14px 16px 28px;scrollbar-width:thin}
-  .dbody::-webkit-scrollbar{width:4px}
-  .dbody::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+  .dbody{flex:1;overflow-y:auto;padding:14px 16px 28px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+  .dbody::-webkit-scrollbar{width:4px;background:transparent}
+  .dbody::-webkit-scrollbar-track{background:transparent}
+  .dbody::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:4px}
 
   .sec{margin-bottom:20px}
   .slabel{display:flex;align-items:center;justify-content:space-between;gap:8px;
@@ -406,7 +410,7 @@
     </div>
     <div class="hint">
       <button id="modeHint">데모 모드 · 실제 AI 연결하기</button>
-      <span>Enter 전송 · Shift+Enter 줄바꿈</span>
+      <span class="kbd">Enter 전송 · Shift+Enter 줄바꿈</span>
     </div>
   </div>
 </div>
@@ -1453,6 +1457,12 @@
     bind();
     if(applyHash()){ renderChat(); }
     autoGrow(); updateSend();
+    scrollBottom();
+    setTimeout(scrollBottom, 350);
+    if(document.fonts && document.fonts.ready){
+      document.fonts.ready.then(function(){ setTimeout(scrollBottom, 80); });
+    }
+    window.addEventListener('load', function(){ setTimeout(scrollBottom, 60); });
     Ads.mount();
     if('serviceWorker' in navigator && location.protocol === 'https:'){
       navigator.serviceWorker.register('sw.js').catch(function(){});
