@@ -1989,7 +1989,7 @@ window.Account = (function () {
     { n: 5, gold: 15000, gem: 2 }, { n: 10, gold: 40000, gem: 5 }
   ];
   var VIP = [
-    { lv: 1, need: 0, name: 'VIP 1', perk: '일일 광고 +0%' },
+    { lv: 1, need: 0, name: 'VIP 1', perk: '광고 1회 = 10 EXP 적립' },
     { lv: 2, need: 80, name: 'VIP 2', perk: '방치 보상 골드 +5%' },
     { lv: 3, need: 260, name: 'VIP 3', perk: '출석 보석 +1 · 골드 +10%' },
     { lv: 4, need: 600, name: 'VIP 4', perk: '광고 누적 보너스 +10%' },
@@ -2598,7 +2598,7 @@ window.Account = (function () {
     var ready = !claimed;
     return '<div class="lo-sec"><div class="lo-sec-h"><b>7일 특별 출석</b><span>연속 ' + (ST.attend.streak || 0) + '일</span></div>' +
       '<div class="lo-grid7">' + cells + '</div>' +
-      '<p class="lo-sub">7일차에는 초월 스킬 확정권과 보석 10개가 함께 옵니다. 하루를 건너뛰면 1일차부터 다시 시작합니다.</p>' +
+      '<p class="lo-sub">7일차에는 ' + (CFG.transcend ? '초월 스킬 확정권과 보석 10개' : '골드 6만과 보석 10개') + '가 함께 옵니다. 하루를 건너뛰면 1일차부터 다시 시작합니다.</p>' +
       '<div class="lo-actions">' +
       '<button class="lo-btn' + (ready ? '' : ' ghost') + '" data-lo="attGet"' + (ready ? '' : ' disabled') + '>' + (ready ? '오늘 보상 받기' : '오늘은 받았어요') + '</button>' +
       '<button class="lo-btn ad' + (ready ? '' : ' ghost') + '" data-lo="attAd"' + (ready ? '' : ' disabled') + '><span class="lo-adtag">AD</span>2배 받기</button>' +
@@ -5839,7 +5839,7 @@ window.ZoneBg = (function () {
     { id: 'alchemist', name: '황금의 연금술사 마스터', need: ['yongsa', 'doduk', 'nyan'],
       aura: '연금 오라 · 주변 방어력 -30', ult: '황금 폭발 · 420% 피해 + 25골드·행운석 35%' },
     { id: 'chrononyang', name: '시간술사 크로노냥', need: ['mabeop', 'byeongae', 'jam'],
-      aura: '시간 오라 · 아군 공속 +18% · 마나 +20%', ult: '시간 정지 · 전체 2초 기질 + 아군 마나 회복' },
+      aura: '시간 오라 · 아군 공속 +18% · 마나 +20%', ult: '시간 정지 · 전체 2초 기절 + 아군 마나 회복' },
     { id: 'lunan', name: '별빛 기사 루나냥', need: ['arthur', 'gungsu', 'gureum'],
       aura: '별빛 오라 · 관통 레이저(보스 +40%)', ult: '별빛 낙하 · 520% + 보스 추가 60%' },
   ];

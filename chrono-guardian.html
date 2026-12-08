@@ -5445,7 +5445,7 @@ window.Mailbox = (function () {
     { n: 5, gold: 15000, gem: 2 }, { n: 10, gold: 40000, gem: 5 }
   ];
   var VIP = [
-    { lv: 1, need: 0, name: 'VIP 1', perk: '일일 광고 +0%' },
+    { lv: 1, need: 0, name: 'VIP 1', perk: '광고 1회 = 10 EXP 적립' },
     { lv: 2, need: 80, name: 'VIP 2', perk: '방치 보상 골드 +5%' },
     { lv: 3, need: 260, name: 'VIP 3', perk: '출석 보석 +1 · 골드 +10%' },
     { lv: 4, need: 600, name: 'VIP 4', perk: '광고 누적 보너스 +10%' },
@@ -6054,7 +6054,7 @@ window.Mailbox = (function () {
     var ready = !claimed;
     return '<div class="lo-sec"><div class="lo-sec-h"><b>7일 특별 출석</b><span>연속 ' + (ST.attend.streak || 0) + '일</span></div>' +
       '<div class="lo-grid7">' + cells + '</div>' +
-      '<p class="lo-sub">7일차에는 초월 스킬 확정권과 보석 10개가 함께 옵니다. 하루를 건너뛰면 1일차부터 다시 시작합니다.</p>' +
+      '<p class="lo-sub">7일차에는 ' + (CFG.transcend ? '초월 스킬 확정권과 보석 10개' : '골드 6만과 보석 10개') + '가 함께 옵니다. 하루를 건너뛰면 1일차부터 다시 시작합니다.</p>' +
       '<div class="lo-actions">' +
       '<button class="lo-btn' + (ready ? '' : ' ghost') + '" data-lo="attGet"' + (ready ? '' : ' disabled') + '>' + (ready ? '오늘 보상 받기' : '오늘은 받았어요') + '</button>' +
       '<button class="lo-btn ad' + (ready ? '' : ' ghost') + '" data-lo="attAd"' + (ready ? '' : ' disabled') + '><span class="lo-adtag">AD</span>2배 받기</button>' +
