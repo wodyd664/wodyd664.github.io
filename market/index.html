@@ -408,8 +408,138 @@
   .gate-num small{font-size:11px;font-weight:700;color:var(--muted);margin-left:2px}
   .gate-x{border:1px solid var(--line2);background:transparent;color:var(--dim);font-family:inherit;
     font-size:12px;padding:8px 0;width:100%;border-radius:11px;margin-top:8px;cursor:pointer}
+  /* ===== 2026-12-08 LIVE 수급 온도 ===== */
+  .btn-xls{
+    display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
+    border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--ink);
+    font-family:var(--cute);font-size:12px;padding:7px 10px;border-radius:999px;cursor:pointer;white-space:nowrap
+  }
+  .btn-xls:active{transform:scale(.97)}
+  .live-chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:0;
+    color:var(--neon);border:1px solid rgba(49,230,192,.38);background:rgba(49,230,192,.1);padding:2px 8px;border-radius:999px}
+  .live-chip i{width:5px;height:5px;border-radius:50%;background:var(--neon);animation:pulse 1.7s infinite}
+  .live-chip.calm{color:var(--muted);border-color:var(--line2);background:rgba(255,255,255,.04)}
+  .live-chip.calm i{background:var(--dim);animation:none}
+
+  .temp-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:12px}
+  .temp-num{font-family:var(--cute);font-size:46px;line-height:.92;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .temp-num small{font-size:12px;color:var(--dim);font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:700;margin-left:3px;letter-spacing:0}
+  .temp-side{text-align:right;flex:0 0 auto}
+  .temp-side b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .temp-side span{font-size:11px;color:var(--dim);letter-spacing:0}
+  .temp-bar{position:relative;height:9px;border-radius:99px;margin:11px 0 5px;overflow:visible;
+    background:linear-gradient(90deg,rgba(77,141,255,.5),rgba(255,255,255,.1) 48%,rgba(49,230,192,.45))}
+  .temp-bar .mk{position:absolute;top:-4px;width:4px;height:17px;border-radius:2px;background:#fff;
+    box-shadow:0 0 12px rgba(255,255,255,.85);transform:translateX(-2px);transition:left .5s cubic-bezier(.4,0,.2,1)}
+  .temp-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);letter-spacing:0;font-variant-numeric:tabular-nums}
+
+  .actors{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+  .actor{border:1px solid var(--line);border-radius:12px;padding:8px 8px 7px;background:rgba(255,255,255,.03)}
+  .actor .w{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:0}
+  .actor .v{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px;letter-spacing:-.02em}
+  .actor .v.sell{color:var(--down)} .actor .v.buy{color:var(--up)} .actor .v.flat{color:var(--muted)}
+  .actor .s{font-size:9.5px;color:var(--dim);margin-top:1px;letter-spacing:0}
+  .verdict{margin-top:11px;font-size:12.5px;line-height:1.6;color:var(--muted);letter-spacing:-.01em}
+  .verdict b{color:var(--ink);font-weight:800}
+  .verdict b.warn{color:var(--gold)}
+
+  /* 확인 조건 vs 무효 조건 */
+  .fc-head{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 2px}
+  .fc-head b{font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+  .fc-head span{font-size:11px;color:var(--dim);letter-spacing:0}
+  .fc-sub{display:flex;align-items:baseline;gap:6px;margin-top:2px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:0}
+  .fc-sub i{font-style:normal;color:var(--line2)}
+  .fc{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:9px;background:rgba(255,255,255,.02)}
+  .fc-h{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .fc-n{font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+  .fc-p{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums}
+  .fc-p.up{color:var(--up)} .fc-p.down{color:var(--down)}
+  .fc-v{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:0}
+  .fc-sc{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--neon);white-space:nowrap;
+    border:1px solid rgba(49,230,192,.32);background:rgba(49,230,192,.08);padding:2px 8px;border-radius:999px}
+  .fc-sc.weak{color:var(--muted);border-color:var(--line2);background:rgba(255,255,255,.04)}
+  .fc-c{display:flex;gap:7px;align-items:flex-start;font-size:12px;line-height:1.5;padding:5px 0;border-top:1px solid rgba(255,255,255,.055);letter-spacing:-.01em}
+  .fc-c:first-of-type{margin-top:7px}
+  .fc-c .t{flex:1;min-width:0;color:var(--ink)}
+  .fc-c .t em{font-style:normal;display:block;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:0}
+  .mark{flex:0 0 15px;width:15px;height:15px;border-radius:4px;display:flex;align-items:center;justify-content:center;
+    font-size:9px;font-weight:900;margin-top:1px;line-height:1}
+  .mark.ok{background:rgba(49,230,192,.16);color:var(--neon)}
+  .mark.no{background:rgba(255,255,255,.05);color:#7d879b}
+  .fc-inv{margin-top:7px;padding-top:8px;border-top:1px dashed var(--line);font-size:11.5px;line-height:1.55;color:var(--muted);letter-spacing:-.01em}
+  .fc-inv b{color:var(--gold);font-weight:800;margin-right:4px}
+
+  /* 로봇·AI 수급 레이더 */
+  .rad-row{display:grid;grid-template-columns:1fr auto auto;gap:9px;align-items:baseline;
+    padding:8px 2px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+  .rad-row:first-child{border-top:0}
+  .rad-n{font-size:13px;font-weight:700;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rad-n em{font-style:normal;color:var(--dim);font-size:10.5px;margin-left:5px;font-weight:500}
+  .rad-p{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;text-align:right;min-width:52px}
+  .rad-p.up{color:var(--up)} .rad-p.down{color:var(--down)}
+  .rad-v{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;text-align:right;min-width:56px}
+  .rad-sum{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .rad-sum .chip{font-variant-numeric:tabular-nums}
+
+  /* ===== 📊 엑셀 모드 (업무용 스프레드시트 위장) ===== */
+  #xls{position:fixed;inset:0;z-index:80;background:#fff;color:#20262d;display:none;flex-direction:column;overflow:hidden;
+    font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif;font-size:12px;line-height:1.3;letter-spacing:0}
+  #xls.on{display:flex}
+  body.xls-on{overflow:hidden}
+  .xls-bar{background:#217346;color:#fff;display:flex;align-items:center;gap:7px;padding:6px 9px;flex:0 0 auto}
+  .xls-bar .xl{width:16px;height:16px;border-radius:2px;background:#fff;color:#217346;font-weight:900;font-size:10px;
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .xls-bar .fn{font-weight:600;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .xls-bar .sp{flex:1}
+  .xls-out{border:0;background:rgba(255,255,255,.18);color:#fff;font-family:inherit;font-size:10.5px;font-weight:700;
+    padding:4px 8px;border-radius:3px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .xls-ribbon{background:#f7f8f9;border-bottom:1px solid #d6d9de;display:flex;gap:1px;padding:3px 6px 0;overflow-x:auto;flex:0 0 auto}
+  .xls-ribbon span{font-size:11px;color:#454b53;padding:4px 8px 5px;white-space:nowrap}
+  .xls-ribbon span.on{background:#fff;border:1px solid #d6d9de;border-bottom-color:#fff;color:#217346;font-weight:700;margin-bottom:-1px;border-radius:3px 3px 0 0}
+  .xls-fx{display:flex;align-items:center;background:#fff;border-bottom:1px solid #d6d9de;font-size:11px;flex:0 0 auto}
+  .xls-fx .ref{width:58px;padding:3px 6px;border-right:1px solid #e3e6ea;color:#333;font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .xls-fx .fxi{padding:3px 6px;border-right:1px solid #e3e6ea;color:#8a8f98;font-style:italic;flex:0 0 auto}
+  .xls-fx .fml{padding:3px 7px;color:#3a3f46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  .xls-body{flex:1;overflow:auto;background:#fff;-webkit-overflow-scrolling:touch}
+  table.xs{border-collapse:collapse;width:100%;table-layout:fixed;font-size:11px}
+  table.xs th,table.xs td{border:1px solid #d0d7de;padding:0}
+  table.xs thead th{background:#e2efda;color:#2c3a30;font-weight:700;font-size:10.5px;text-align:center;height:19px;overflow:hidden}
+  table.xs thead th.corner{background:#d3e3c8}
+  table.xs th.rn{background:#f0f2f4;color:#6b7178;font-weight:600;font-size:9.5px;width:25px;text-align:center}
+  table.xs td{height:25px;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#20262d;background:#fff}
+  table.xs td.n{text-align:right;font-variant-numeric:tabular-nums}
+  table.xs td.c{text-align:center}
+  table.xs td.mut{color:#8a8f98}
+  table.xs tr.hd td{background:#f1f7ec;font-weight:700;color:#1f4a2c}
+  table.xs tr.tot td{background:#fafafa;font-weight:700;border-top:2px solid #b9c6bb}
+  table.xs td.neg{color:#c0261f}
+  table.xs td.pos{color:#0f7b31}
+  table.xs td.sel{outline:2px solid #217346;outline-offset:-2px;position:relative;background:#f4faf2}
+  table.xs td.sel::after{content:"";position:absolute;right:-3px;bottom:-3px;width:6px;height:6px;background:#217346;border:1px solid #fff}
+  table.xs td.tap{cursor:pointer}
+  .xls-tabs{display:flex;align-items:center;gap:1px;background:#f0f2f4;border-top:1px solid #d6d9de;padding:3px 5px;overflow-x:auto;flex:0 0 auto}
+  .xls-tabs button{border:1px solid #d6d9de;background:#e6e9ed;color:#3f454c;font-family:inherit;font-size:10.5px;
+    padding:3px 9px;border-radius:3px 3px 0 0;cursor:pointer;white-space:nowrap}
+  .xls-tabs button.on{background:#fff;border-bottom-color:#fff;font-weight:700;color:#217346}
+  .xls-status{display:flex;align-items:center;gap:9px;background:#217346;color:#eaf3ec;font-size:9.5px;padding:3px 8px;flex:0 0 auto}
+  .xls-status .sp{flex:1}
+  .xls-modal{position:fixed;inset:0;z-index:90;background:rgba(20,28,24,.42);display:flex;align-items:center;justify-content:center;padding:18px}
+  .xls-modal[hidden]{display:none}
+  .xls-modal-in{width:100%;max-width:290px;background:#fff;border:1px solid #c6ccd2;border-radius:4px;padding:14px;
+    box-shadow:0 12px 30px rgba(0,0,0,.22);font-family:inherit;color:#20262d}
+  .xls-modal-in b{display:block;font-size:12.5px;margin-bottom:10px}
+  .xls-modal-in label{display:block;font-size:10.5px;color:#5d646c;margin:8px 0 3px}
+  .xls-modal-in input{width:100%;border:1px solid #b8bfc6;border-radius:2px;padding:6px 7px;font-family:inherit;font-size:12.5px;
+    font-variant-numeric:tabular-nums;outline:none;background:#fff;color:#20262d}
+  .xls-modal-in input:focus{border-color:#217346;box-shadow:0 0 0 1px #217346 inset}
+  .xls-modal-in .row{display:flex;gap:6px;margin-top:13px}
+  .xls-modal-in .row button{flex:1;border:1px solid #b8bfc6;background:#f4f5f6;font-family:inherit;font-size:11.5px;
+    padding:7px;border-radius:2px;cursor:pointer;color:#2c333a}
+  .xls-modal-in .row button.primary{background:#217346;border-color:#217346;color:#fff;font-weight:700}
+  .xls-modal-in .hint{font-size:9.5px;color:#8a8f98;margin-top:7px;line-height:1.5}
+
   @media (prefers-reduced-motion: reduce){
-    .dog-b,.dog .tail,.dog.down .tear,.animals .ani,.bubble.pop{animation:none!important}
+    .dog-b,.dog .tail,.dog.down .tear,.animals .ani,.bubble.pop,.temp-bar .mk{animation:none!important;transition:none!important}
   }
 </style>
 </head>
@@ -419,6 +549,7 @@
   <div class="top-in">
     <div class="brand"><span class="dot"></span>국장 브리핑 <small>무료</small></div>
     <div class="sp"></div>
+    <button class="btn-xls" id="xlsBtn" type="button" aria-pressed="false">📊 엑셀 모드</button>
     <button class="btn-install" id="installTop" hidden>⬇ 앱 설치</button>
   </div>
 </div>
@@ -467,6 +598,18 @@
   </div>
 
   <div id="app" hidden>
+
+    <!-- 00. 오늘 수급 온도 (FlowPulse 벤치마킹) -->
+    <section class="card" id="sec-flow" hidden>
+      <span class="sec-title">📊 수급 온도 · 3주체 동조</span>
+      <p class="sec-sub" id="flowSub" style="margin-bottom:2px"></p>
+      <div class="tabs" id="flowTabs" role="tablist" aria-label="시장 선택"></div>
+      <div id="flowBody"></div>
+      <div class="fc-head"><b>종목별 확인 조건 vs 무효 조건</b></div>
+      <p class="fine" id="fcNote" style="margin:0 0 12px"></p>
+      <div id="flowCards"></div>
+      <p class="fine" id="flowFine" style="margin-top:10px"></p>
+    </section>
 
     <!-- 01. 밤사이 미국장·코인 → 내일 국장 -->
     <section class="card" id="sec-night">
@@ -542,6 +685,16 @@
       <div id="themes"></div>
     </section>
 
+    <!-- 06-1. 로봇·피지컬 AI 수급 레이더 -->
+    <section class="card" id="sec-radar" hidden>
+      <span class="sec-title">🤖 테마 수급 레이더</span>
+      <p class="sec-sub" id="radarSub"></p>
+      <div class="tabs" id="radarTabs" role="tablist" aria-label="테마 선택"></div>
+      <div id="radarList"></div>
+      <div class="rad-sum" id="radarSum"></div>
+      <p class="fine" id="radarFine" style="margin-top:9px"></p>
+    </section>
+
     <a class="banner" id="toolsBanner" href="https://wodyd664.github.io/tools/" target="_blank" rel="noopener">
       <div class="t">무료 도구</div>
       <div class="h">계산기·파일 변환 20종 <span class="go">열기 →</span></div>
@@ -612,6 +765,50 @@
 </div>
 
 <a class="fab" href="#sec-index" aria-label="맨 위로">↑</a>
+
+<div id="xls" role="dialog" aria-label="스프레드시트">
+  <div class="xls-bar">
+    <span class="xl">X</span>
+    <span class="fn">12월_업무일지.xlsx</span>
+    <span class="sp"></span>
+    <button class="xls-out" id="xlsOut" type="button">📊 화면 복귀</button>
+  </div>
+  <div class="xls-ribbon" aria-hidden="true">
+    <span>파일</span><span class="on">홈</span><span>삽입</span><span>페이지 레이아웃</span><span>수식</span><span>데이터</span><span>검토</span><span>보기</span><span>도움말</span>
+  </div>
+  <div class="xls-fx" aria-hidden="true">
+    <span class="ref" id="xlsRef">A1</span>
+    <span class="fxi">fx</span>
+    <span class="fml" id="xlsFml">=IFERROR(VLOOKUP(A2,시세!A:D,2,0),"-")</span>
+  </div>
+  <div class="xls-body">
+    <table class="xs" id="xlsTable">
+      <colgroup id="xlsCols"></colgroup>
+      <thead id="xlsHead"></thead>
+      <tbody id="xlsBody"></tbody>
+    </table>
+  </div>
+  <div class="xls-tabs" id="xlsTabs">
+    <button type="button" data-sheet="quote" class="on">시세</button>
+    <button type="button" data-sheet="pnl">내 손익</button>
+    <span style="flex:1"></span>
+    <button type="button" id="xlsAdd" style="opacity:0">+</button>
+  </div>
+  <div class="xls-status">
+    <span>준비</span><span id="xlsStat">셀 A1</span><span class="sp"></span><span id="xlsSaved">—</span><span>100%</span><span>보통 보기</span>
+  </div>
+  <div class="xls-modal" id="xlsEdit" hidden>
+    <div class="xls-modal-in">
+      <b id="xlsEditName">평단가 입력</b>
+      <label for="xlsAvg">평단가(원)</label>
+      <input id="xlsAvg" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 185500">
+      <label for="xlsQty">수량(주)</label>
+      <input id="xlsQty" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 30">
+      <div class="row"><button type="button" id="xlsCancel">취소</button><button type="button" id="xlsSave" class="primary">저장</button></div>
+      <p class="hint">평단과 수량은 이 기기 브라우저에만 저장됩니다.</p>
+    </div>
+  </div>
+</div>
 
 <div id="sheet">
   <div class="sheet-in">
@@ -775,6 +972,9 @@
     $("disclaimer").textContent = d.disclaimer || "";
     $("updatedFoot").textContent = formatStamp(s.updated_at);
     renderNight(d);
+    renderFlow(d);
+    renderRadar();
+    if(XLS.on) paintXls();
 
     // ads
     var client = s.adsense_client || "";
@@ -1156,6 +1356,269 @@
     };
   }
 
+  // ================= 📊 오늘 수급 온도 · 3주체 동조 (FlowPulse 벤치마킹) =================
+  var FLOW = null, FMK = "kospi", RK = "robot";
+
+  function renderFlow(d){
+    FLOW = (d && d.flow) || null;
+    var sec = $("sec-flow"); if(!sec) return;
+    if(!FLOW || !(FLOW.markets || []).length){ sec.hidden = true; return; }
+    sec.hidden = false;
+    var live = FLOW.session === "장중";
+    $("flowSub").innerHTML = '<span class="live-chip' + (live ? "" : " calm") + '"><i></i>' + esc(FLOW.label || "") + '</span>';
+    if(!FMK || !FLOW.markets.some(function(m){ return m.key === FMK; })) FMK = FLOW.markets[0].key;
+    $("flowTabs").innerHTML = FLOW.markets.map(function(m){
+      return '<button type="button" data-mkt="' + esc(m.key) + '"' + (m.key === FMK ? ' class="on"' : '') + '>' + esc(m.name) + '</button>';
+    }).join("");
+    paintFlowMarket();
+    renderFlowCards();
+    $("flowFine").textContent = (FLOW.disclaimer || "") + " " + (FLOW.source_note || "") + " (" + (FLOW.method || "") + ")";
+  }
+
+  function paintFlowMarket(){
+    if(!FLOW) return;
+    var m = null;
+    FLOW.markets.forEach(function(x){ if(x.key === FMK) m = x; });
+    if(!m) m = FLOW.markets[0];
+    var left = Math.max(0, Math.min(100, Number(m.temp) || 0));
+    var h = '<div class="temp-top"><div class="temp-num">' + esc(m.temp) + '<small>/100</small></div>' +
+      '<div class="temp-side"><b>' + esc(m.temp_label) + '</b><span>데이터 신뢰도 ' + esc(m.confidence) + '/100</span></div></div>' +
+      '<div class="temp-bar"><span class="mk" style="left:' + left + '%"></span></div>' +
+      '<div class="temp-scale"><span>0 매도 우위</span><span>50</span><span>100 매수 우위</span></div>' +
+      '<div class="actors">' + (m.actors || []).map(function(a){
+        return '<div class="actor"><div class="w">' + esc(a.who) + '</div>' +
+          '<div class="v ' + esc(a.dir || "flat") + '">' + esc(a.txt) + '</div>' +
+          '<div class="s">' + (a.dir === "buy" ? "순매수" : (a.dir === "sell" ? "순매도" : "보합")) + '</div></div>';
+      }).join("") + '</div>';
+    var act = {};
+    (m.actors || []).forEach(function(a){ act[a.who] = a; });
+    var v = '<b>' + esc(m.name) + ' ' + esc(m.value) + ' (' + fmtPct(m.pct) + ')</b> · 거래대금 ' + esc(m.turnover) +
+      '<br>외국인 <b class="' + (act["외국인"] && act["외국인"].dir === "buy" ? "" : "warn") + '">' + esc(act["외국인"] ? act["외국인"].txt : "-") + '</b>' +
+      ' · 기관 <b>' + esc(act["기관"] ? act["기관"].txt : "-") + '</b>' +
+      ' · 프로그램 <b>' + esc(act["프로그램"] ? act["프로그램"].txt : "-") + '</b>' +
+      '<br><b>' + esc(m.sync ? m.sync.label : "") + '</b>' + (m.sync && m.sync.note ? ' — ' + esc(m.sync.note) : "") +
+      (m.breadth ? ' · 상승 ' + esc(m.breadth.up) + ' / 하락 ' + esc(m.breadth.down) : "");
+    h += '<p class="verdict">' + v + '</p>';
+    $("flowBody").innerHTML = h;
+  }
+
+  function renderFlowCards(){
+    if(!FLOW || !FLOW.stocks) return;
+    $("fcNote").textContent = "진입 신호 아님 · 수급은 직전 거래일까지";
+    $("flowCards").innerHTML = FLOW.stocks.map(function(s){
+      var cls = s.dir === "up" ? "up" : (s.dir === "down" ? "down" : "");
+      var h = '<article class="fc"><div class="fc-h">' +
+        '<span class="fc-n">' + esc(s.name) + '</span>' +
+        '<span class="fc-p ' + cls + '">' + fmtPct(s.pct) + '</span>' +
+        '<span class="fc-sc' + (s.score >= 3 ? "" : " weak") + '">확인 ' + esc(s.score) + '/' + esc(s.of) + '</span></div>' +
+        '<div class="fc-sub">' + esc(s.price) + '원 <i>·</i> ' + esc(s.value) + '</div>';
+      h += (s.conds || []).map(function(c){
+        return '<div class="fc-c"><span class="mark ' + (c.ok ? "ok" : "no") + '">' + (c.ok ? "✓" : "✕") + '</span>' +
+          '<span class="t">' + esc(c.t) + '<em>' + esc(c.note) + '</em></span></div>';
+      }).join("");
+      h += '<div class="fc-inv"><b>무효 조건</b>' + esc(s.invalid) + '</div></article>';
+      return h;
+    }).join("");
+  }
+
+  // ================= 🤖 테마 수급 레이더 =================
+  function renderRadar(){
+    var sec = $("sec-radar"); if(!sec) return;
+    if(!FLOW || !(FLOW.radar || []).length){ sec.hidden = true; return; }
+    sec.hidden = false;
+    if(!RK || !FLOW.radar.some(function(r){ return r.key === RK; })) RK = FLOW.radar[0].key;
+    $("radarTabs").innerHTML = FLOW.radar.map(function(r){
+      return '<button type="button" data-rad="' + esc(r.key) + '"' + (r.key === RK ? ' class="on"' : '') + '>' + esc(r.label) + '</button>';
+    }).join("");
+    paintRadar();
+  }
+
+  function paintRadar(){
+    if(!FLOW) return;
+    var r = null;
+    FLOW.radar.forEach(function(x){ if(x.key === RK) r = x; });
+    if(!r) r = FLOW.radar[0];
+    var list = r.stocks || [];
+    $("radarSub").textContent = "오늘 " + r.label + " " + list.length + "종목 평균 " + fmtPct(r.avg) + " · 거래대금은 오늘 누적";
+    $("radarList").innerHTML = list.map(function(s){
+      return '<a class="rad-row" href="https://finance.naver.com/item/board.naver?code=' + esc(s.code) + '" target="_blank" rel="noopener">' +
+        '<span class="rad-n">' + esc(s.name) + '<em>' + esc(s.code) + '</em></span>' +
+        '<span class="rad-p ' + esc(s.dir || "") + '">' + fmtPct(s.pct) + '</span>' +
+        '<span class="rad-v">' + esc(s.value) + '</span></a>';
+    }).join("");
+    var ups = list.filter(function(s){ return s.pct > 0; }).length;
+    var sc = 0; list.forEach(function(s){ sc += Number(s.score) || 0; });
+    $("radarSum").innerHTML = '<span class="chip">상승 ' + ups + '/' + list.length + '</span>' +
+      '<span class="chip">확인 조건 평균 ' + (list.length ? (sc / list.length).toFixed(1) : 0) + '/4</span>';
+    $("radarFine").textContent = "종목명을 누르면 네이버 종토방으로 이동합니다. 등락률은 오늘 장중, 확인 조건은 종목 카드와 같은 기준입니다.";
+  }
+
+  // ================= 📊 엑셀 모드 (업무용 스프레드시트 위장) =================
+  var XLS = { on:false, sheet:"quote", sel:"A1" }, XEDIT = null;
+  var K_POS = "ks.pos.v1";
+
+  function posAll(){ try{ var o = JSON.parse(lsGet(K_POS, "{}")); return (o && typeof o === "object") ? o : {}; }catch(e){ return {}; } }
+  function posSet(code, avg, qty){
+    var o = posAll();
+    if(!avg && !qty) delete o[code]; else o[code] = { avg: avg, qty: qty };
+    lsSet(K_POS, JSON.stringify(o));
+  }
+  function numv(t){ var v = Number(String(t == null ? "" : t).replace(/[^0-9.-]/g, "")); return isNaN(v) ? 0 : v; }
+  function comma(n){ return (n < 0 ? "-" : "") + Math.abs(Math.round(n)).toLocaleString("ko-KR"); }
+  function pctX(p){ var n = Number(p); if(isNaN(n)) return ""; return n.toFixed(2) + "%"; }
+
+  function toggleXls(){ if(XLS.on) xlsClose(); else xlsOpen(); }
+  function xlsOpen(){
+    XLS.on = true;
+    document.body.classList.add("xls-on");
+    $("xls").classList.add("on");
+    $("xlsBtn").textContent = "🧾 화면 복귀";
+    $("xlsBtn").setAttribute("aria-pressed", "true");
+    paintXls(); sfx("tap");
+  }
+  function xlsClose(){
+    XLS.on = false;
+    document.body.classList.remove("xls-on");
+    $("xls").classList.remove("on");
+    $("xlsEdit").hidden = true;
+    $("xlsBtn").textContent = "📊 엑셀 모드";
+    $("xlsBtn").setAttribute("aria-pressed", "false");
+    sfx("tap");
+  }
+
+  function paintXls(){
+    if(!XLS.on) return;
+    var mks = (FLOW && FLOW.markets) || [], sts = (FLOW && FLOW.stocks) || [];
+    var head, widths, rows = [];
+    var A = function(v, cls){ return { v: v, cls: cls || "" }; };
+    var signCls = function(p){ return Number(p) > 0 ? "pos" : (Number(p) < 0 ? "neg" : ""); };
+
+    if(XLS.sheet === "pnl"){
+      widths = [26,19,13,24,18];
+      head = ["종목", "평단", "수량", "평가손익", "수익률"];
+      var pos = posAll(), tot = 0, anyPos = false;
+      sts.forEach(function(s){
+        var px = numv(s.price), p = pos[s.code] || {}, avg = numv(p.avg), qty = numv(p.qty);
+        var pl = (avg > 0 && qty > 0) ? (px - avg) * qty : null;
+        var rate = (avg > 0) ? (px / avg - 1) * 100 : null;
+        if(pl !== null){ tot += pl; anyPos = true; }
+        rows.push({ code: s.code, name: s.name, tap: true, cells:[
+          A(s.name), A(avg ? comma(avg) : "—", "n" + (avg ? "" : " mut")),
+          A(qty ? comma(qty) : "—", "n" + (qty ? "" : " mut")),
+          A(pl === null ? "—" : comma(pl), "n" + (pl === null ? " mut" : (pl < 0 ? " neg" : " pos"))),
+          A(rate === null ? "—" : rate.toFixed(2) + "%", "n" + (rate === null ? " mut" : (rate < 0 ? " neg" : " pos")))
+        ]});
+      });
+      rows.push({ tot: true, cells: [ A("합계", "hd"), A(""), A(""), A(anyPos ? comma(tot) : "—", "n " + (tot < 0 ? "neg" : "pos")), A("") ] });
+      if(!anyPos) rows.push({ empty: true, cells: [ A("－ 평단·수량을 넣으면 손익이 계산됩니다", "mut"), A(""), A(""), A(""), A("") ] });
+    } else {
+      widths = [30,24,18,28];
+      head = ["종목", "현재가", "등락률", "거래대금"];
+      mks.forEach(function(m){
+        rows.push({ cells: [ A(m.name, "hd"), A(m.value, "n"), A(pctX(m.pct), "n " + signCls(m.pct)), A(m.turnover, "n mut") ] });
+      });
+      sts.forEach(function(s){
+        rows.push({ code: s.code, name: s.name, cells: [ A(s.name), A(s.price, "n"), A(pctX(s.pct), "n " + signCls(s.pct)), A(s.value, "n mut") ] });
+      });
+    }
+
+    $("xlsCols").innerHTML = '<col style="width:25px">' + widths.map(function(w){ return '<col style="width:' + w + '%">'; }).join("");
+    var letters = ["A", "B", "C", "D", "E"].slice(0, widths.length);
+    $("xlsHead").innerHTML = '<tr><th class="corner"></th>' + letters.map(function(c){ return '<th>' + c + '</th>'; }).join("") + '</tr>';
+
+    function rowHtml(n, r){
+      var h = '<tr' + (r.tot ? ' class="tot"' : '') + '><th class="rn">' + n + '</th>';
+      h += r.cells.map(function(c, i){
+        var ref = letters[i] + n;
+        var sel = (XLS.sel === ref) ? " sel" : "";
+        return '<td class="' + esc(c.cls || "") + sel + (r.tap ? ' tap" data-pos="' + esc(r.code) + '" data-pname="' + esc(r.name || "") + ' data-val="' + esc(c.v) + '"' : '" data-val="' + esc(c.v) + '"') + '>' + esc(c.v) + '</td>';
+      }).join("");
+      return h + '</tr>';
+    }
+
+    var body = rowHtml(1, { cells: head.map(function(x){ return A(x, "hd"); }), tot: false });
+    rows.forEach(function(r, i){ body += rowHtml(i + 2, r); });
+    // 빈 행으로 아래를 채워 실제 시트처럼 보이게
+    var last = rows.length + 1;
+    var blanks = Math.max(0, 34 - rows.length);
+    for(var k = 0; k < blanks; k++){
+      var cells = [];
+      for(var j = 0; j < widths.length; j++) cells.push(A("", ""));
+      body += rowHtml(last + 1 + k, { cells: cells });
+    }
+    $("xlsBody").innerHTML = body;
+    $("xlsStat").textContent = "셀 " + XLS.sel;
+    $("xlsSaved").textContent = FLOW ? (FLOW.hhmm + " 갱신") : "—";
+    $("xlsRef").textContent = XLS.sel;
+  }
+
+  function xlsEditOpen(code, name){
+    XEDIT = { code: code, name: name };
+    var p = posAll()[code] || {};
+    $("xlsEditName").textContent = name + " · 평단가/수량";
+    $("xlsAvg").value = p.avg ? String(p.avg) : "";
+    $("xlsQty").value = p.qty ? String(p.qty) : "";
+    $("xlsEdit").hidden = false;
+    try{ $("xlsAvg").focus(); }catch(e){}
+  }
+  function xlsEditSave(){
+    if(!XEDIT) return;
+    posSet(XEDIT.code, numv($("xlsAvg").value), numv($("xlsQty").value));
+    $("xlsEdit").hidden = true;
+    paintXls(); sfx("tap");
+  }
+
+  function setupFlow(){
+    $("flowTabs").addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-mkt]") : null;
+      if(!b) return;
+      FMK = b.getAttribute("data-mkt");
+      Array.prototype.forEach.call(this.querySelectorAll("button"), function(x){ x.classList.toggle("on", x === b); });
+      paintFlowMarket(); sfx("tap");
+    });
+    $("radarTabs").addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-rad]") : null;
+      if(!b) return;
+      RK = b.getAttribute("data-rad");
+      Array.prototype.forEach.call(this.querySelectorAll("button"), function(x){ x.classList.toggle("on", x === b); });
+      paintRadar(); sfx("tap");
+    });
+  }
+
+  function setupXls(){
+    $("xlsBtn").addEventListener("click", toggleXls);
+    $("xlsOut").addEventListener("click", xlsClose);
+    $("xlsTabs").addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-sheet]") : null;
+      if(!b) return;
+      XLS.sheet = b.getAttribute("data-sheet");
+      Array.prototype.forEach.call(this.querySelectorAll("[data-sheet]"), function(x){ x.classList.toggle("on", x === b); });
+      paintXls(); sfx("tap");
+    });
+    $("xlsTable").addEventListener("click", function(e){
+      var td = e.target.closest ? e.target.closest("td") : null;
+      if(!td) return;
+      var tr = td.parentNode, rn = tr && tr.querySelector("th.rn") ? tr.querySelector("th.rn").textContent : "";
+      var idx = Array.prototype.indexOf.call(td.parentNode.children, td) - 1;
+      var ref = ("ABCDE".charAt(idx >= 0 ? idx : 0)) + rn;
+      XLS.sel = ref;
+      $("xlsRef").textContent = ref;
+      $("xlsFml").textContent = td.getAttribute("data-val") || "";
+      $("xlsStat").textContent = "셀 " + ref;
+      Array.prototype.forEach.call(this.querySelectorAll("td.sel"), function(x){ x.classList.remove("sel"); });
+      td.classList.add("sel");
+      if(td.getAttribute("data-pos")) xlsEditOpen(td.getAttribute("data-pos"), td.getAttribute("data-pname") || "");
+    });
+    $("xlsCancel").addEventListener("click", function(){ $("xlsEdit").hidden = true; });
+    $("xlsSave").addEventListener("click", xlsEditSave);
+    ["xlsAvg", "xlsQty"].forEach(function(id){
+      $(id).addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); xlsEditSave(); } });
+    });
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape" && XLS.on && $("xlsEdit").hidden) xlsClose();
+    });
+  }
+
   // ---------- 리워드 광고 게이트 (공용) ----------
   /* 모바일 앱(WebView)으로 바꿀 때 이 함수 본문만 AdMob 보상형 광고 호출로 갈아끼우면 됩니다. */
   function showRewardedAd(seconds, onUnlock){
@@ -1281,7 +1744,7 @@
     try{ UNLOCK = JSON.parse(ssGet(K_UNLOCK,"{}")) || {}; }catch(e){ UNLOCK = {}; }
     SOUND = lsGet(K_SND,"1") !== "0";
     paintSnd();
-    setupSearch(); setupSigs(); setupGate(); setupLounge();
+    setupSearch(); setupSigs(); setupGate(); setupLounge(); setupFlow(); setupXls();
     document.addEventListener("pointerdown", function(){ wake(); }, {passive:true});
   }
   function setupSigs(){
