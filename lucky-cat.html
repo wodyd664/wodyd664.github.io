@@ -2214,8 +2214,8 @@ window.Account = (function () {
       if (!instant) { ST.ads.count++; ST.ads.lastAt = Date.now(); addVipExp(10); L.note('ad', 1); }
       ST.ads.total = (ST.ads.total || 0) + 1;
       save();
-      // 일일 누적 보너스 자동 수령
-      var got = autoAdBonus();
+      // 일일 누적 보너스 자동 수령 (광고 제거권은 광고를 보지 않았으므로 제외)
+      var got = instant ? '' : autoAdBonus();
       if (got) toast('광고 누적 보너스 ' + got);
       try { if (CFG.onAd) CFG.onAd(reason || 'etc', instant); } catch (e) { }
       if (cb) cb({ instant: instant });
