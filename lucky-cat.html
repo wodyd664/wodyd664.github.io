@@ -1686,7 +1686,7 @@ body.paused .wavestrip,body.paused .stat,body.paused .bossrow{opacity:.6}
    2026-12-08: 가짜 닉네임 로그인 제거. 실제 Google 로그인(Google Identity Services)과
    실제 카카오 로그인(Kakao JavaScript SDK)만 연결한다. Apple 버튼은 없다.
    - Google: accounts.google.com/gsi/client → initTokenClient 팝업 → userinfo 조회
-   - Kakao : t1.kakaocdn.net/kakao_js_sdk → Kakao.Auth.login 팝업 → /v2/user/me 조회
+   - Kakao : t1.kakaocdn.net/kakao_js_sdk → Kakao.Auth.authorize 리다이렉트 → code를 토큰으로 교환 → /v2/user/me 조회
    두 SDK 모두 클라이언트 키는 공개용(브라우저 노출 전제)이다. 비밀키(REST 키/시크릿)는 넣지 않는다.
 */
 window.Account = (function () {
@@ -1867,42 +1867,106 @@ window.Account = (function () {
   }
 
   /* ── Kakao JavaScript SDK ─────────────────────────────────────── */
-  function kakaoLogin(onProfile, onFail) {
-    var run = function () {
-      try {
-        if (!window.Kakao || !Kakao.Auth) throw new Error('sdk');
-        if (!Kakao.isInitialized()) Kakao.init(cfg.kakaoJsKey);
-        Kakao.Auth.login({
-          scope: 'profile_nickname,profile_image',
-          throughTalk: false,
-          success: function () {
-            Kakao.API.request({
-              url: '/v2/user/me',
-              success: function (r) {
-                var acct = (r && r.kakao_account) || {};
-                var pr = acct.profile || {};
-                try { Kakao.Auth.logout(function () {}); } catch (e) {}
-                onProfile({
-                  provider: 'kakao',
-                  providerId: String((r && r.id) || ''),
-                  name: pr.nickname || '냥이',
-                  email: acct.email || '',
-                  picture: pr.profile_image_url || pr.thumbnail_image_url || ''
-                });
-              },
-              fail: function () { onFail('kakao'); }
-            });
-          },
-          fail: function (err) {
-            var st = err && (err.status || (err.error && err.error.status));
-            onFail(st === 'AccessDenied' || st === 401 ? 'cancel' : 'kakao');
-          }
+  /* SDK 2.7.x는 Kakao.Auth.login(팝업)을 없앴다. 정적 사이트에서는
+     Kakao.Auth.authorize로 인가 페이지로 이동했다가 돌아온 code를 토큰으로 바꾼다. */
+  var KAKAO_REDIRECT_KEY = 'kg_kakao_state_';
+
+  function kakaoRedirectUri() {
+    try { return location.origin + location.pathname; }
+    catch (e) { return pageUrl(); }
+  }
+
+  function kakaoInit() {
+    if (!window.Kakao || !Kakao.Auth) throw new Error('sdk');
+    if (!Kakao.isInitialized()) Kakao.init(cfg.kakaoJsKey);
+  }
+
+  function kakaoAuthorize() {
+    var st = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    lsSet(key(KAKAO_REDIRECT_KEY), st);
+    Kakao.Auth.authorize({
+      redirectUri: kakaoRedirectUri(),
+      scope: 'profile_nickname,profile_image',
+      state: st
+    });
+  }
+
+  function kakaoToken(code) {
+    var body = new URLSearchParams({
+      grant_type: 'authorization_code',
+      client_id: cfg.kakaoJsKey,
+      redirect_uri: kakaoRedirectUri(),
+      code: code
+    });
+    return fetch('https://kauth.kakao.com/oauth/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
+      body: body.toString()
+    }).then(function (r) { return r.json(); });
+  }
+
+  function kakaoProfile(onProfile, onFail) {
+    Kakao.API.request({
+      url: '/v2/user/me',
+      success: function (r) {
+        var acct = (r && r.kakao_account) || {};
+        var pr = acct.profile || {};
+        try { Kakao.Auth.logout(function () {}); } catch (e) {}
+        onProfile({
+          provider: 'kakao',
+          providerId: String((r && r.id) || ''),
+          name: pr.nickname || '냥이',
+          email: acct.email || '',
+          picture: pr.profile_image_url || pr.thumbnail_image_url || ''
         });
-      } catch (e) { onFail('kakao'); }
-    };
-    if (window.Kakao && Kakao.Auth) { run(); return; }
+      },
+      fail: function () { onFail('kakao'); }
+    });
+  }
+
+  /* 인가 코드로 돌아온 경우 처리. 처리했으면 true */
+  function kakaoHandleReturn(onProfile, onFail, onStart) {
+    var q = {};
+    try {
+      (location.search || '').replace(/^\?/, '').split('&').forEach(function (kv) {
+        if (!kv) return;
+        var i = kv.indexOf('=');
+        q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+      });
+    } catch (e) {}
+    if (!q.code || !q.state) return false;
+    if (q.state !== lsGet(key(KAKAO_REDIRECT_KEY))) {
+      /* 다른 곳에서 시작한 인가 코드면 무시하고 주소만 정리 */
+      try { history.replaceState(null, '', location.origin + location.pathname); } catch (e) {}
+      return false;
+    }
+    lsDel(key(KAKAO_REDIRECT_KEY));
+    try { history.replaceState(null, '', location.origin + location.pathname); } catch (e) {}
+    if (onStart) onStart();
     loadScript('https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js', 6000)
-      .then(run).catch(function () { onFail('blocked'); });
+      .then(function () {
+        kakaoInit();
+        return kakaoToken(q.code);
+      })
+      .then(function (t) {
+        if (!t || !t.access_token) { onFail('kakao'); return; }
+        Kakao.Auth.setAccessToken(t.access_token);
+        kakaoProfile(onProfile, onFail);
+      })
+      .catch(function () { onFail('kakao'); });
+    return true;
+  }
+
+  function kakaoLogin(onProfile, onFail) {
+    try {
+      kakaoInit();
+      kakaoAuthorize();
+    } catch (e) {
+      if (window.Kakao) { onFail('kakao'); return; }
+      loadScript('https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js', 6000)
+        .then(function () { kakaoInit(); kakaoAuthorize(); })
+        .catch(function () { onFail('blocked'); });
+    }
   }
 
   var PROVIDERS = [
@@ -1947,8 +2011,32 @@ window.Account = (function () {
     var busy = false;
 
     var target = pageUrl();
+    var attempt = 0, armTimer = null;
 
     function say(text) { msg.textContent = text || ''; }
+
+    /* 로그인 창을 그냥 닫으면 SDK가 콜백을 주지 않는 경우가 있어, 창이 닫혀 포커스가
+       돌아온 뒤 응답이 없으면 버튼을 되살린다. */
+    function arm() {
+      var mine = ++attempt;
+      clearTimeout(armTimer);
+      var onFocus = function () {
+        window.removeEventListener('focus', onFocus);
+        setTimeout(function () {
+          if (attempt === mine && busy) {
+            busy = false; setBusy(false);
+            say('로그인을 마치지 못했어요. 다시 눌러 주세요.');
+          }
+        }, 2600);
+      };
+      window.addEventListener('focus', onFocus);
+      armTimer = setTimeout(function () {
+        if (attempt === mine && busy) {
+          busy = false; setBusy(false);
+          say('시간이 오래 걸려 연결을 멈췄어요. 다시 눌러 주세요.');
+        }
+      }, 150000);
+    }
     function showOpen(reason) {
       say(MESSAGE[reason] || MESSAGE.blocked);
       openBox.hidden = false;
@@ -1959,6 +2047,8 @@ window.Account = (function () {
     }
 
     function finish(info) {
+      if (wrap._done) return;
+      wrap._done = true;
       var name = (info.name || '').trim().slice(0, 12) || '냥이';
       var p = {
         id: (info.providerId ? info.provider + '_' + info.providerId : id()).slice(0, 64),
@@ -1983,12 +2073,14 @@ window.Account = (function () {
     }
 
     function onProfile(info) {
+      attempt++;
       busy = false;
       setBusy(false);
       if (window.KITA) KITA.play('jackpot', 0.9);
       finish(info);
     }
     function onFail(reason) {
+      attempt++;
       busy = false;
       setBusy(false);
       if (window.KITA) KITA.play('error', 1);
@@ -2017,6 +2109,7 @@ window.Account = (function () {
         setBusy(true);
         say(p.label.replace('로 시작하기', '') + ' 계정으로 연결하는 중…');
         if (window.KITA) KITA.play('ui', 0.8);
+        arm();
         if (p.id === 'google') googleLogin(onProfile, onFail);
         else kakaoLogin(onProfile, onFail);
       });
@@ -2025,6 +2118,13 @@ window.Account = (function () {
 
     wrap.querySelector('#kgGuest').addEventListener('click', function () {
       finish({ provider: 'guest', providerId: '', name: '게스트' });
+    });
+
+    /* 카카오 인가 페이지에서 돌아온 경우: 모달을 띄운 채로 계정 정보를 받아 마무리한다 */
+    kakaoHandleReturn(onProfile, onFail, function () {
+      busy = true;
+      setBusy(true);
+      say('카카오 계정 확인 중…');
     });
 
     /* 앱 안 샌드박스: 외부 로그인 창 자체가 막히므로 바로 브라우저 열기 안내 */
