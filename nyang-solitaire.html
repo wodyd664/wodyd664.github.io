@@ -5518,15 +5518,17 @@ window.StoryBg = (function () {
   }
 
   function hitCard(x, y) {
-    const rows = G.layout.rows.length;
-    for (let r = 0; r < rows; r++) {
-      for (let i = 0; i < G.cards.length; i++) {
-        const c = G.cards[i];
-        if (c.row !== r || (c.rem && !c.an) || c.an) continue;
-        if (Math.abs(x - c.px) <= G.cw / 2 && Math.abs(y - c.py) <= G.ch / 2) return c;
-      }
+    // 겹친 자리에서는 '가장 위에 그려진 카드'(높은 row)를 고른다
+    let best = null;
+    for (let i = 0; i < G.cards.length; i++) {
+      const c = G.cards[i];
+      if ((c.rem && !c.an) || c.an) continue;
+      if (Math.abs(x - c.px) > G.cw / 2 || Math.abs(y - c.py) > G.ch / 2) continue;
+      if (!best) { best = c; continue; }
+      if (c.row > best.row) best = c;
+      else if (c.row === best.row && Math.abs(x - c.px) < Math.abs(x - best.px)) best = c;
     }
-    return null;
+    return best;
   }
 
   function onTap(e) {
