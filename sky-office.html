@@ -2144,6 +2144,7 @@ window.Account = (function () {
     try {
       if (!/^https?:$/.test(location.protocol)) return true;   // pickle:, 파일 등
       if (window.__pickle || window.pickleApp) return true;
+      if (/Pickle/i.test(navigator.userAgent || '')) return true;
     } catch (e) {}
     return false;
   }
@@ -2192,7 +2193,7 @@ window.Account = (function () {
       } catch (e) { onFail('google'); }
     };
     if (window.google && google.accounts && google.accounts.oauth2) { run(); return; }
-    loadScript('https://accounts.google.com/gsi/client', 9000).then(run).catch(function () { onFail('blocked'); });
+    loadScript('https://accounts.google.com/gsi/client', 6000).then(run).catch(function () { onFail('blocked'); });
   }
 
   /* ── Kakao JavaScript SDK ─────────────────────────────────────── */
@@ -2230,7 +2231,7 @@ window.Account = (function () {
       } catch (e) { onFail('kakao'); }
     };
     if (window.Kakao && Kakao.Auth) { run(); return; }
-    loadScript('https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js', 9000)
+    loadScript('https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js', 6000)
       .then(run).catch(function () { onFail('blocked'); });
   }
 
