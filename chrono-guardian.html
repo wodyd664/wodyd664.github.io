@@ -8773,27 +8773,27 @@ window.Mailbox = (function () {
      획득 경로는 출석(5·7일) · 보스 · 도감 · 누적 처치 · 초월 수집이다.
      실제 발동 효과는 game.js castTranscend()가 담당한다. */
   var TRANSCEND = [
-    { id:273, code:'CHRONO_REWIND', key:'trRewind', nameKo:'크로노 리와인드', cd:45, dur:0, unlock:0,
+    { id:273, code:'CHRONO_REWIND', key:'trRewind', nameKo:'크로노 리와인드', shortKo:'리와인드', cd:45, dur:0, unlock:0,
       accent:'CYAN_GOLD', ic:'i-gear', fx:'aegis', atk:0, crit:false,
       desc:'모든 일반 스킬 쿨타임 초기화 · 대형 쿨다운 -30초 · HP 12% 회복',
       how:'7일 출석 7일차' },
-    { id:274, code:'RIFT_CLEAVE', key:'trRift', nameKo:'시공 단절참', cd:28, dur:0, unlock:0,
+    { id:274, code:'RIFT_CLEAVE', key:'trRift', nameKo:'시공 단절참', shortKo:'단절참', cd:28, dur:0, unlock:0,
       accent:'HYPER_ROSE', ic:'i-sword', fx:'finale', atk:0, crit:true,
       desc:'보스 현재 체력 12% + 공격력 600% 고정 피해',
       how:'보스 10회 격파' },
-    { id:275, code:'ECHO_CLONE', key:'trEcho', nameKo:'메아리 분신', cd:34, dur:0, unlock:0,
+    { id:275, code:'ECHO_CLONE', key:'trEcho', nameKo:'메아리 분신', shortKo:'메아리', cd:34, dur:0, unlock:0,
       accent:'NEBULA_STAR', ic:'i-finale', fx:'hype', atk:0, crit:false,
       desc:'최근 사용한 스킬 2개를 연속 재발동',
       how:'장비 도감 8종 수집' },
-    { id:276, code:'STARLIGHT_AEGIS', key:'trAegis', nameKo:'별빛 수호진', cd:30, dur:3, unlock:0,
+    { id:276, code:'STARLIGHT_AEGIS', key:'trAegis', nameKo:'별빛 수호진', shortKo:'수호진', cd:30, dur:3, unlock:0,
       accent:'MINT_GLASS', ic:'i-shield', fx:'aegis', atk:0, crit:false,
       desc:'3초간 피격 무효 · 받은 피해 200% 반격',
       how:'7일 출석 5일차' },
-    { id:277, code:'GOLDEN_GEAR', key:'trGold', nameKo:'황금 톱니바퀴', cd:60, dur:8, unlock:0,
+    { id:277, code:'GOLDEN_GEAR', key:'trGold', nameKo:'황금 톱니바퀴', shortKo:'톱니', cd:60, dur:8, unlock:0,
       accent:'CLOCK_GRID', ic:'i-gear', fx:'finale', atk:0, crit:false,
       desc:'8초간 골드 획득 2배',
       how:'누적 1,000마리 처치' },
-    { id:278, code:'DIMENSION_COLLAPSE', key:'trCollapse', nameKo:'차원 붕괴', cd:50, dur:5, unlock:0,
+    { id:278, code:'DIMENSION_COLLAPSE', key:'trCollapse', nameKo:'차원 붕괴', shortKo:'붕괴', cd:50, dur:5, unlock:0,
       accent:'ORBIT_ROSE', ic:'i-finale', fx:'meteor', atk:0, crit:false,
       desc:'화면 전체 적에게 5초간 매초 공격력 120% 지속 피해',
       how:'초월 스킬 3종 보유' }
@@ -11156,7 +11156,7 @@ window.Mailbox = (function () {
         if (!s) return '';
         var lock = !skillUnlocked(id);
         var acc = ACCENT[s.accent] || ACCENT.CYAN_GOLD;
-        var nm = s.kind === 'exag' ? ('#' + s.no) : (s.short || s.nameKo);
+        var nm = s.kind === 'exag' ? ('#' + s.no) : (s.kind === 'transcend' ? (s.shortKo || s.nameKo) : (s.short || s.nameKo));
         return '<button class="skill sk-' + (s.accent || 'CYAN_GOLD') + (lock ? ' lock' : '') + '" data-skill="' + id + '" style="--ac1:' + acc.c1 + ';--ac2:' + acc.c2 + '">' +
           '<span class="sk-ic"><svg><use href="#' + s.ic + '"/></svg></span>' +
           '<em>' + nm + '</em><span class="cd"></span></button>';
