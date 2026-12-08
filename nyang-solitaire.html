@@ -7953,6 +7953,22 @@ window.StoryBg = (function () {
     g.closePath(); g.fill();
     g.restore();
 
+    // 성 아래 그림자 · 따뜻한 빛무리 (성에 무게를 준다)
+    if (live.lay) {
+      var lcx = live.lay.cx, lbw = live.lay.bw, lbase = H - 14;
+      var warm = g.createRadialGradient(lcx, lbase - 30, 10, lcx, lbase - 30, lbw * .75);
+      warm.addColorStop(0, 'rgba(255,236,180,.16)');
+      warm.addColorStop(1, 'rgba(255,236,180,0)');
+      g.fillStyle = warm;
+      g.beginPath(); g.ellipse(lcx, lbase - 30, lbw * .75, lbw * .42, 0, 0, 7); g.fill();
+      var sh2 = g.createRadialGradient(lcx, lbase, 2, lcx, lbase, lbw * .62);
+      sh2.addColorStop(0, 'rgba(30,56,34,.30)');
+      sh2.addColorStop(.65, 'rgba(30,56,34,.13)');
+      sh2.addColorStop(1, 'rgba(30,56,34,0)');
+      g.fillStyle = sh2;
+      g.beginPath(); g.ellipse(lcx, lbase, lbw * .62, lbw * .16, 0, 0, 7); g.fill();
+    }
+
     // 왕 냥이 (숨쉬기·꼬리·왕관 반짝)
     if (live.lay && window.Art) {
       var s2 = live.lay.catS;
@@ -8020,7 +8036,7 @@ window.StoryBg = (function () {
     if (!live.cv || !window.Pets) return;
     live.pets = Pets.create({
       kinds: ['rabbit', 'bear', 'catBori'],
-      size: 1.05,
+      size: 1.14,
       sound: function () { try { if (window.KITA) KITA.play('pet', .85); } catch (e) {} },
       onPet: onPetPoke
     });
