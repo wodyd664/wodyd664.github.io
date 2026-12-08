@@ -2658,6 +2658,33 @@ PP.World = (function () {
     makeConstellation(catPts, new THREE.Vector3(-70, 150, -260), 34, '#a8e8ff');
     makeConstellation(fishPts, new THREE.Vector3(200, 20, -250), 30, '#ffd9a0');
     makeConstellation(flowerPts, new THREE.Vector3(-240, -30, 90), 28, '#d7c6ff');
+    makeConstellation(catPts, new THREE.Vector3(60, 90, 280), 30, '#c9f0d8');
+    makeConstellation(flowerPts, new THREE.Vector3(-120, 40, 300), 26, '#ffd0e0');
+
+    /* 은은한 성운 — 순수 검정 대신 색이 번지는 우주 */
+    const NEB = ['#5f7fd8', '#8f6fc8', '#4f9fc8', '#c78fd0', '#6fa8d8', '#7f8fe0'];
+    for (let i = 0; i < 6; i++) {
+      const d = randomDir(i * 9 + 4);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTexture(NEB[i]), transparent: true, opacity: 0.13, depthWrite: false,
+        blending: THREE.AdditiveBlending
+      }));
+      sp.position.copy(d.multiplyScalar(380));
+      sp.scale.setScalar(260 + i * 26);
+      spaceGroup.add(sp);
+    }
+
+    /* 사방으로 흩어진 작은 행성들 — 어느 방향에서 줌아웃해도 우주가 보이게 */
+    const RING = [[16, 30], [24, 95], [-18, 155], [8, 210], [-28, 265], [30, 310], [-6, 340], [12, 70]];
+    const COLS = ['#4f86c9', '#c78fd0', '#e8a06a', '#5fb8a8', '#8f9fd8', '#d98fa8'];
+    RING.forEach(function (a, i) {
+      const az = a[1] * Math.PI / 180, el = a[0] * Math.PI / 180;
+      const dist = 300 + (i % 3) * 45;
+      const pos = new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).multiplyScalar(dist);
+      distantPlanet(pos, 7 + (i % 4) * 3, COLS[i % COLS.length], {
+        rim: '#cfe0ff', glow: 0.18, ring: i === 3 ? '#f0d8ff' : null
+      });
+    });
   }
 
   function makeConstellation(pts2, pos, scale, color) {
