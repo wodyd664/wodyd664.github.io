@@ -138,6 +138,11 @@ body.deco #decoTray{pointer-events:auto;}
 #actE b{font-size:19px; color:#8a4a1f;}
 body.touch #joystick{display:block;}
 body.touch #prompt{display:none;}
+body.touch #decoTray{top:calc(98px + var(--safe-t)); bottom:auto; left:12px; right:12px; width:auto;
+  transform:translateY(-10px);}
+body.touch #decoTray.on{transform:translateY(0);}
+body.deco #toasts{top:calc(190px + var(--safe-t));}
+body.deco #actF,body.deco #actB{display:none;}
 body.touch #touchActs{display:flex;}
 #actF,#actB{width:54px; height:54px;}
 body.touch #hud{transform:translateX(-50%) scale(.92);}
@@ -154,7 +159,8 @@ body.touch #hud{transform:translateX(-50%) scale(.92);}
   z-index:23; padding:9px 11px; border-radius:20px; opacity:0; pointer-events:none; transition:all .22s;
   width:min(430px, calc(100vw - 24px)); display:flex; flex-direction:column; gap:7px;}
 #decoTray.on{opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto;}
-.trayTitle{font-size:10.5px; font-weight:800; color:var(--muted); letter-spacing:.3px;}
+.trayTop{display:flex; align-items:center; gap:6px;}
+.trayTitle{font-size:10.5px; font-weight:800; color:var(--muted); letter-spacing:.3px; flex:1;}
 .trayRow{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px;}
 .trayItem{display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 9px; border-radius:13px;
   background:rgba(255,255,255,.66); border:1px solid rgba(255,255,255,.85); min-width:62px;}
@@ -162,9 +168,8 @@ body.touch #hud{transform:translateX(-50%) scale(.92);}
 .trayItem i{font-style:normal; font-size:17px;}
 .trayItem b{font-size:9.5px; font-weight:800; color:var(--ink2);}
 .trayItem span{font-size:9px; color:var(--muted);}
-.trayBtns{display:flex; gap:6px;}
-.trayBtns button{flex:1; font-size:11px; font-weight:800; padding:7px 10px; border-radius:11px;
-  background:rgba(255,255,255,.8); border:1px solid rgba(255,255,255,.9); color:var(--ink2);}
+.trayTop button{font-size:10.5px; font-weight:800; padding:5px 10px; border-radius:9px;
+  background:rgba(255,255,255,.85); border:1px solid rgba(255,255,255,.95); color:var(--ink2);}
 
 /* ── 시트 ──────────────────────────────────────────── */
 #sheetBackdrop{position:absolute; inset:0; background:rgba(70,48,32,.24); backdrop-filter:blur(3px); opacity:0;
@@ -2955,7 +2960,10 @@ PP.Game = (function () {
         o.castShadow = false;
         o.material = o.material.clone();
         o.material.transparent = true;
-        o.material.opacity = 0.55;
+        o.material.opacity = 0.62;
+        o.material.color = new THREE.Color('#a9e0b6');
+        o.material.emissive = new THREE.Color('#4f8f63');
+        o.material.emissiveIntensity = 0.28;
       }
     });
     deco.ghost = g;
@@ -3111,6 +3119,8 @@ PP.Game = (function () {
       el.innerHTML = deco.kind
         ? '<b>[E]</b> 놓기 · <b>[R]</b> 돌리기 · <b>[B]</b> 끝내기'
         : (st.placed.length ? '<b>탭</b>으로 치우기 · <b>[B]</b> 끝내기' : '가구를 먼저 만들어요');
+      const elb = $('actELabel');
+      if (elb) elb.textContent = deco.kind ? '놓기' : '치우기';
       return;
     }
     const lab = focusLabel(focus);
@@ -3290,13 +3300,15 @@ PP.Game = (function () {
     if (!deco.on) { tray.classList.remove('on'); return; }
     tray.classList.add('on');
     const kinds = ownedKinds();
-    tray.innerHTML = '<div class="trayTitle">놓을 가구</div><div class="trayRow">' +
+    tray.innerHTML =
+      '<div class="trayTop"><span class="trayTitle">놓을 가구</span>' +
+        '<button id="trayRot">돌리기</button><button id="trayDone">끝내기</button></div>' +
+      '<div class="trayRow">' +
       (kinds.length ? kinds.map(function (k) {
         return '<button class="trayItem ' + (deco.kind === k ? 'sel' : '') + '" data-k="' + k + '">' +
           '<i>' + RECIPES[k].icon + '</i><b>' + RECIPES[k].name + '</b><span>×' + st.crafted[k] + '</span></button>';
       }).join('') : '<span class="dim">가구 없음 · 재료로 제작하세요</span>') +
-      '</div>' +
-      '<div class="trayBtns"><button id="trayRot">돌리기 R</button><button id="trayDone">꾸미기 끝내기</button></div>';
+      '</div>';
   }
 
   /* ── 시간대 ─────────────────────────────────────────── */
