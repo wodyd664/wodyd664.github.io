@@ -6296,6 +6296,38 @@ window.Mailbox = (function () {
     takeoff: 'takeoff.mp3', levelup: 'levelup.mp3'
   };
 
+/* ── 스토어 결제·보상형 광고 연동 훅 ───────────────────────────
+     네이티브/원스토어가 아래 플래그를 실제로 켰을 때만 활성화된다.
+     (켜지 않으면 게임은 정직한 '테스트 결제' 모드로 동작한다)
+       window.AndroidBridge.billingReady() === true  →  PickleBilling.available
+       window.AndroidBridge.adsReady() === true      →  PickleAds.available
+     실제 빌드에서는 광고 시청 완료/결제 성공 콜백을
+     AndroidBridge.onAdReward(ok) / onPurchaseResult(sku, ok) 로 되돌려 주면 된다. */
+  (function () {
+    try {
+      var AB = window.AndroidBridge;
+      if (!AB) return;
+      if (typeof AB.billingReady === 'function' && AB.billingReady()) {
+        window.PickleBilling = {
+          available: true,
+          purchase: function (sku) {
+            try { AB.buy(sku); } catch (e) { }
+            return false;   /* 결제 결과는 네이티브 콜백이 정한다 */
+          }
+        };
+      }
+      if (typeof AB.adsReady === 'function' && AB.adsReady()) {
+        window.PickleAds = {
+          available: true,
+          showRewarded: function (onDone, onFail) {
+            window.__pickleAdDone = function (ok) { try { ok ? onDone() : onFail && onFail(); } catch (e) { } };
+            try { AB.showRewarded(); } catch (e) { onFail && onFail(); }
+          }
+        };
+      }
+    } catch (e) { }
+  })();
+
   Account.boot({ game: 'chrono-hero-rpg', title: '크로노 가디언' });
   KITA.init({ base: 'sounds/chrono-guardian/', files: SFX, prefix: 'chrono', bgmVol: 0.34, sfxVol: 0.9 });
 
