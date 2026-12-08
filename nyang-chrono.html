@@ -3803,6 +3803,7 @@ window.Account = (function () {
         return kakaoToken(q.code);
       })
       .then(function (t) {
+        window.__kgDbg = t;
         if (!t || !t.access_token) { onFail('kakao'); return; }
         Kakao.Auth.setAccessToken(t.access_token);
         kakaoProfile(onProfile, onFail);
