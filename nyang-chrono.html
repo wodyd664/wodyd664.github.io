@@ -3729,8 +3729,10 @@ window.Account = (function () {
   }
 
   function kakaoInit() {
-    if (!window.Kakao || !Kakao.Auth) throw new Error('sdk');
+    if (!window.Kakao || typeof Kakao.init !== 'function') throw new Error('sdk');
+    /* Kakao.Auth 같은 모듈은 init() 시점에 등록된다. 그래서 init 전에는 Auth로 검사하지 않는다. */
     if (!Kakao.isInitialized()) Kakao.init(cfg.kakaoJsKey);
+    if (!Kakao.Auth || typeof Kakao.Auth.authorize !== 'function') throw new Error('sdk');
   }
 
   function kakaoAuthorize() {
