@@ -4382,6 +4382,8 @@ window.StoryBg = (function () {
   // iOS는 사용자 제스처 안에서 "동기적으로" 컨텍스트를 만들고 1샘플을 재생해야 풀린다.
   function unlock() {
     if (!on) return;
+    /* kit/audio.js 가 있으면 잠금 해제·효과음은 mp3 <audio> 쪽이 맡는다 — 레거시 WAV 폴백은 끈다 */
+    if (window.KITA) return;
     const c = ensure();
     if (!c) return;
     try {
@@ -8743,10 +8745,11 @@ window.StoryBg = (function () {
 window.KIT = window.KIT || {};
 window.KITA = (function () {
   var cfg = { base: 'sounds/nyang-solitaire/', bgm: 'bgm.mp3', files: {}, bgmVol: 0.42, sfxVol: 0.85, prefix: 'kg' };
-  var bgmEl = null, bgmFailed = 0, started = false, unlocked = false;
+  var bgmEl = null, bgmStarting = false, started = false, unlocked = false;
   var pool = {}, pools = 3, fadeTimer = null;
   var bgmOn = ls(cfg.prefix + '_bgm', true, true);
   var sfxOn = ls(cfg.prefix + '_sfx', true, true);
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   function ls(key, dflt, readOnly) {
     try {
@@ -8764,7 +8767,7 @@ window.KITA = (function () {
   function make(name) {
     var f = cfg.files[name] || (name + '.mp3');
     var a = document.createElement('audio');
-    a.preload = 'metadata';
+    a.preload = 'auto';
     a.src = url(f);
     a.setAttribute('playsinline', '');
     a.setAttribute('webkit-playsinline', '');
@@ -8809,23 +8812,36 @@ window.KITA = (function () {
     } catch (e) { return false; }
   }
 
+  /* 첫 터치에서 미리 받아 둔 효과음으로 잠금을 푼다.
+     실제 .play() 프로미스가 성공한 뒤에만 unlocked = true 로 기록한다(iOS 는 실패해도 프로미스를 준다). */
   function primeAll() {
-    var names = ['tap', 'ui', 'pop1', 'pop2', 'pop3', 'pet'];
+    var want = ['tap', 'ui', 'hit', 'flip', 'pop1'];
+    var names = want.filter(function (n) { return !!cfg.files[n]; });
+    if (!names.length) names = ['tap', 'ui'];
     names.forEach(function (n) {
       var el = poolFor(n)[0];
-      if (!el || el.currentTime > 0) return;
+      if (!el || el.dataset && el.dataset.primed) return;
       try {
         el.preload = 'auto';
         el.muted = true;
         var p = el.play();
-        if (p && p.then) p.then(function () { el.pause(); el.currentTime = 0; el.muted = false; }).catch(function () { el.muted = false; });
-        else { el.pause(); el.currentTime = 0; el.muted = false; }
-      } catch (e) {}
+        if (p && p.then) {
+          p.then(function () {
+            el.pause(); el.currentTime = 0; el.muted = false;
+            if (el.dataset) el.dataset.primed = '1';
+            unlocked = true;
+          }).catch(function () { el.muted = false; });
+        } else {
+          el.pause(); el.currentTime = 0; el.muted = false;
+          if (el.dataset) el.dataset.primed = '1';
+          unlocked = true;
+        }
+      } catch (e) { el.muted = false; }
     });
   }
 
   function startBgm() {
-    if (!bgmOn || started) return;
+    if (!bgmOn || started || bgmStarting) return;
     if (!bgmEl) {
       bgmEl = document.createElement('audio');
       bgmEl.preload = 'auto';
@@ -8834,20 +8850,28 @@ window.KITA = (function () {
       bgmEl.setAttribute('playsinline', '');
       bgmEl.setAttribute('webkit-playsinline', '');
       bgmEl.style.display = 'none';
-      bgmEl.volume = 0;
+      bgmEl.volume = isIOS ? cfg.bgmVol : 0.05;
       try { document.body.appendChild(bgmEl); } catch (e) {}
     }
     try {
+      bgmStarting = true;
       var p = bgmEl.play();
       if (p && p.then) {
         p.then(function () {
-          started = true; fadeIn();
+          bgmStarting = false;
+          started = true;
+          unlocked = true;
+          fadeIn();
         }).catch(function () {
-          bgmFailed++;
-          setTimeout(function () { if (bgmFailed < 6) startBgm(); }, 400 * bgmFailed);
+          bgmStarting = false;
         });
-      } else { started = true; fadeIn(); }
-    } catch (e) { bgmFailed++; }
+      } else {
+        bgmStarting = false;
+        started = true;
+        unlocked = true;
+        fadeIn();
+      }
+    } catch (e) { bgmStarting = false; }
   }
 
   function fadeIn() {
@@ -8867,14 +8891,12 @@ window.KITA = (function () {
   }
 
   function unlock() {
-    if (unlocked) { if (bgmOn && !started) startBgm(); return; }
-    unlocked = true;
-    primeAll();
-    startBgm();
+    if (!unlocked) primeAll();
+    if (bgmOn && !started) startBgm();
   }
 
   function install() {
-    ['touchstart', 'pointerdown', 'mousedown', 'keydown', 'click'].forEach(function (ev) {
+    ['touchend', 'click', 'pointerdown', 'keydown'].forEach(function (ev) {
       document.addEventListener(ev, function () { unlock(); }, { capture: true, passive: true });
     });
     document.addEventListener('visibilitychange', function () {

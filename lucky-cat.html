@@ -2038,6 +2038,14 @@ window.Account = (function () {
     return e;
   }
   function toast(m) { try { if (CFG && CFG.toast) CFG.toast(m); } catch (e) { } }
+  /* 미션 문구는 게임 말투로 바꿀 수 있다. CFG.labels = { d:{kill:'...'}, w:{kill:'...'} } */
+  function labelOf(id, weekly, def) {
+    try {
+      var m = CFG && CFG.labels && (weekly ? CFG.labels.w : CFG.labels.d);
+      if (m && m[id]) return m[id];
+    } catch (e) { }
+    return def;
+  }
   function snd(n) { try { if (CFG && CFG.sound) CFG.sound(n); } catch (e) { } }
   function haptic() { try { if (CFG && CFG.haptic) CFG.haptic(); } catch (e) { } }
 
@@ -2247,6 +2255,23 @@ window.Account = (function () {
     return out.length ? out.join(' · ') : '';
   }
 
+  /* 게임이 자체 광고 화면(레거시 지면)을 이미 보여준 경우 — 같은 집계에 넣는다.
+     광고 횟수·쿨타임·VIP EXP·미션 진행·누적 보너스를 watchAd 와 동일하게 처리. */
+  L.logAd = function (reason) {
+    if (!ST) return false;
+    rollover();
+    ST.ads.count = (ST.ads.count || 0) + 1;
+    ST.ads.lastAt = Date.now();
+    ST.ads.total = (ST.ads.total || 0) + 1;
+    addVipExp(10);
+    L.note('ad', 1);
+    var got = autoAdBonus();
+    save(); refreshBadge();
+    if (loOpen && loTab === 'ad') renderBody();
+    try { if (CFG.onAd) CFG.onAd(reason || 'etc', false); } catch (e) { }
+    return got || true;
+  };
+
   /* ---------------- 오프라인 방치 보상 ---------------- */
   function computeOffline(sec) {
     var s = Math.min(OFFLINE_MAX, Math.max(OFFLINE_MIN, sec));
@@ -2287,8 +2312,8 @@ window.Account = (function () {
     var when = (h ? h + '시간 ' : '') + (m || !h ? m + '분' : '');
     when = when.trim();
     var body =
-      '<div class="lo-hero"><span class="lo-moon">🌙</span><b>' + when + ' 동안 사냥했어요</b>' +
-      '<small>' + (p.capped ? '최대 12시간까지 쌓입니다' : '가디언이 쉬는 동안 자동으로 벌었습니다') + '</small></div>' +
+      '<div class="lo-hero"><span class="lo-moon">🌙</span><b>' + (CFG.offlineTitle ? CFG.offlineTitle(when, p) : when + ' 동안 사냥했어요') + '</b>' +
+      '<small>' + (CFG.offlineSub ? CFG.offlineSub(p) : (p.capped ? '최대 12시간까지 쌓입니다' : '가디언이 쉬는 동안 자동으로 벌었습니다')) + '</small></div>' +
       '<div class="lo-rows">' + offlineRows(p, 1) + '</div>' +
       '<div class="lo-actions">' +
       '<button class="lo-btn" data-lo="offGet">그냥 받기</button>' +
@@ -2365,7 +2390,7 @@ window.Account = (function () {
     return DAILY.map(function (m) {
       var mm = m.id === 'act' ? (CFG.actMission || m) : m;
       return {
-        id: m.id, label: mm.label || m.label, goal: mm.goal || m.goal,
+        id: m.id, label: labelOf(m.id, false, mm.label || m.label), goal: mm.goal || m.goal,
         gold: m.gold, gem: m.gem,
         prog: Math.min(mm.goal || m.goal, ST.mis.d[m.id] || 0),
         claimed: !!ST.mis.claimedD[m.id]
@@ -2375,7 +2400,7 @@ window.Account = (function () {
   function weeklyList() {
     return WEEKLY.map(function (m) {
       return {
-        id: m.id, label: m.label, goal: m.goal, gold: m.gold, gem: m.gem,
+        id: m.id, label: labelOf(m.id, true, m.label), goal: m.goal, gold: m.gold, gem: m.gem,
         prog: Math.min(m.goal, ST.mis.w[m.id] || 0),
         claimed: !!ST.mis.claimedW[m.id]
       };
@@ -4888,6 +4913,8 @@ window.ZoneBg = (function () {
   // iOS는 사용자 제스처 안에서 "동기적으로" 컨텍스트를 만들고 1샘플을 재생해야 풀린다.
   function unlock() {
     if (!on) return;
+    /* kit/audio.js 가 있으면 잠금 해제·효과음은 mp3 <audio> 쪽이 맡는다 — 레거시 WAV 폴백은 끈다 */
+    if (window.KITA) return;
     const c = ensure();
     if (!c) return;
     try {
@@ -9840,10 +9867,11 @@ window.ZoneBg = (function () {
 window.KIT = window.KIT || {};
 window.KITA = (function () {
   var cfg = { base: 'sounds/lucky-cat/', bgm: 'bgm.mp3', files: {}, bgmVol: 0.42, sfxVol: 0.85, prefix: 'kg' };
-  var bgmEl = null, bgmFailed = 0, started = false, unlocked = false;
+  var bgmEl = null, bgmStarting = false, started = false, unlocked = false;
   var pool = {}, pools = 3, fadeTimer = null;
   var bgmOn = ls(cfg.prefix + '_bgm', true, true);
   var sfxOn = ls(cfg.prefix + '_sfx', true, true);
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   function ls(key, dflt, readOnly) {
     try {
@@ -9861,7 +9889,7 @@ window.KITA = (function () {
   function make(name) {
     var f = cfg.files[name] || (name + '.mp3');
     var a = document.createElement('audio');
-    a.preload = 'metadata';
+    a.preload = 'auto';
     a.src = url(f);
     a.setAttribute('playsinline', '');
     a.setAttribute('webkit-playsinline', '');
@@ -9906,23 +9934,36 @@ window.KITA = (function () {
     } catch (e) { return false; }
   }
 
+  /* 첫 터치에서 미리 받아 둔 효과음으로 잠금을 푼다.
+     실제 .play() 프로미스가 성공한 뒤에만 unlocked = true 로 기록한다(iOS 는 실패해도 프로미스를 준다). */
   function primeAll() {
-    var names = ['tap', 'ui'];
+    var want = ['tap', 'ui', 'hit', 'flip', 'pop1'];
+    var names = want.filter(function (n) { return !!cfg.files[n]; });
+    if (!names.length) names = ['tap', 'ui'];
     names.forEach(function (n) {
       var el = poolFor(n)[0];
-      if (!el || el.currentTime > 0) return;
+      if (!el || el.dataset && el.dataset.primed) return;
       try {
         el.preload = 'auto';
         el.muted = true;
         var p = el.play();
-        if (p && p.then) p.then(function () { el.pause(); el.currentTime = 0; el.muted = false; }).catch(function () { el.muted = false; });
-        else { el.pause(); el.currentTime = 0; el.muted = false; }
-      } catch (e) {}
+        if (p && p.then) {
+          p.then(function () {
+            el.pause(); el.currentTime = 0; el.muted = false;
+            if (el.dataset) el.dataset.primed = '1';
+            unlocked = true;
+          }).catch(function () { el.muted = false; });
+        } else {
+          el.pause(); el.currentTime = 0; el.muted = false;
+          if (el.dataset) el.dataset.primed = '1';
+          unlocked = true;
+        }
+      } catch (e) { el.muted = false; }
     });
   }
 
   function startBgm() {
-    if (!bgmOn || started) return;
+    if (!bgmOn || started || bgmStarting) return;
     if (!bgmEl) {
       bgmEl = document.createElement('audio');
       bgmEl.preload = 'auto';
@@ -9931,20 +9972,28 @@ window.KITA = (function () {
       bgmEl.setAttribute('playsinline', '');
       bgmEl.setAttribute('webkit-playsinline', '');
       bgmEl.style.display = 'none';
-      bgmEl.volume = 0;
+      bgmEl.volume = isIOS ? cfg.bgmVol : 0.05;
       try { document.body.appendChild(bgmEl); } catch (e) {}
     }
     try {
+      bgmStarting = true;
       var p = bgmEl.play();
       if (p && p.then) {
         p.then(function () {
-          started = true; fadeIn();
+          bgmStarting = false;
+          started = true;
+          unlocked = true;
+          fadeIn();
         }).catch(function () {
-          bgmFailed++;
-          setTimeout(function () { if (bgmFailed < 6) startBgm(); }, 400 * bgmFailed);
+          bgmStarting = false;
         });
-      } else { started = true; fadeIn(); }
-    } catch (e) { bgmFailed++; }
+      } else {
+        bgmStarting = false;
+        started = true;
+        unlocked = true;
+        fadeIn();
+      }
+    } catch (e) { bgmStarting = false; }
   }
 
   function fadeIn() {
@@ -9964,14 +10013,12 @@ window.KITA = (function () {
   }
 
   function unlock() {
-    if (unlocked) { if (bgmOn && !started) startBgm(); return; }
-    unlocked = true;
-    primeAll();
-    startBgm();
+    if (!unlocked) primeAll();
+    if (bgmOn && !started) startBgm();
   }
 
   function install() {
-    ['touchstart', 'pointerdown', 'mousedown', 'keydown', 'click'].forEach(function (ev) {
+    ['touchend', 'click', 'pointerdown', 'keydown'].forEach(function (ev) {
       document.addEventListener(ev, function () { unlock(); }, { capture: true, passive: true });
     });
     document.addEventListener('visibilitychange', function () {
