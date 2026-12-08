@@ -2323,6 +2323,14 @@ PP.World = (function () {
     camPitch = clamp(camPitch + dy * 0.0042, 0.05, 1.22);
     orthonormalize();
   }
+  /* 캐릭터 뒤쪽으로 시점을 맞춘다(카메라 정면 보기) */
+  function setCamBehind(up, facing) {
+    const f = facing.clone().addScaledVector(up, -facing.dot(up));
+    if (f.lengthSq() < 1e-6) return;
+    camDir.copy(f).normalize().negate();
+    orthonormalize();
+  }
+
   function zoom(factor) {
     camDist = clamp(camDist * factor, 4.4, 15.5);
   }
@@ -2412,7 +2420,7 @@ PP.World = (function () {
 
   return {
     R, SPAWN, POND, PHASES,
-    init, update, resize, orbit, zoom,
+    init, update, resize, orbit, zoom, setCamBehind,
     surfaceH, surfPos, dirAt, snapDir, add, randomDir,
     makeProp, makeTree, makeRock, makeFlowerPatch, makeFlower,
     screenPos, raycast,
@@ -2675,7 +2683,7 @@ PP.Game = (function () {
         st.visited[n.def.id] = true;
         if (n.def.scoreReq > 0) {
           setTimeout(function () {
-            toast(n.def.icon + ' ' + n.def.name + '가 놀러 왔어요!', 'visitor');
+            toast((npcIcon[n.def.kind] || '🐾') + ' ' + n.def.name + '가 놀러 왔어요!', 'visitor');
             S().play('gift');
             PP.Chars.bounce(n.root);
             say(n, n.def.name + ': 안녕! 이 행성 정말 예쁘다~', 4.2);
@@ -2954,6 +2962,9 @@ PP.Game = (function () {
 
   function makeGhost(kind) {
     clearGhost();
+    W().scene.children.slice().forEach(function (o) {
+      if (o.userData && o.userData.isGhost) W().scene.remove(o);
+    });
     const g = W().makeProp(kind);
     g.traverse(function (o) {
       if (o.isMesh) {
@@ -2966,6 +2977,8 @@ PP.Game = (function () {
         o.material.emissiveIntensity = 0.28;
       }
     });
+    g.userData.isGhost = true;
+    g.children.forEach(function (c) { c.userData.isGhost = true; });
     deco.ghost = g;
     W().scene.add(g);
   }
@@ -3124,7 +3137,12 @@ PP.Game = (function () {
       return;
     }
     const lab = focusLabel(focus);
-    if (!lab) { el.classList.remove('on'); return; }
+    if (!lab) {
+      el.classList.remove('on');
+      const elb = $('actELabel');
+      if (elb) elb.textContent = '채집';
+      return;
+    }
     el.classList.add('on');
     el.innerHTML = '<b>[' + lab.key + ']</b> ' + lab.text;
     const elm = $('actELabel');
@@ -3168,8 +3186,9 @@ PP.Game = (function () {
       }
       const p = n.root.position.clone().addScaledVector(n.dir, 1.25);
       const sp = W().screenPos(p);
+      const onScreen = sp.visible && sp.x > 90 && sp.x < window.innerWidth - 90 && sp.y > 70;
       n.bubble.style.transform = 'translate(-50%,-100%) translate(' + sp.x + 'px,' + sp.y + 'px)';
-      n.bubble.style.opacity = sp.visible ? '1' : '0';
+      n.bubble.style.opacity = onScreen ? '1' : '0';
     });
     const nm = $('nameTags');
     if (nm) {
@@ -3187,7 +3206,7 @@ PP.Game = (function () {
         const p = n.root.position.clone().addScaledVector(n.dir, n.root.userData.height + 0.25);
         const sp = W().screenPos(p);
         tag.style.transform = 'translate(-50%,-100%) translate(' + sp.x + 'px,' + sp.y + 'px)';
-        tag.style.opacity = sp.visible && sp.y > 70 ? '0.9' : '0';
+        tag.style.opacity = sp.visible && sp.y > 70 && sp.x > 40 && sp.x < window.innerWidth - 40 ? '0.9' : '0';
       });
     }
   }
@@ -3470,7 +3489,7 @@ PP.Game = (function () {
       const t = e.target.closest ? e.target.closest('[data-mk]') : null;
       if (t) { craft(t.getAttribute('data-mk')); return; }
       const tray = e.target.closest ? e.target.closest('.trayItem') : null;
-      if (tray) { deco.kind = tray.getAttribute('data-k'); deco.ghost = null; renderDecoTray(); updateGhost(); S().play('click'); return; }
+      if (tray) { deco.kind = tray.getAttribute('data-k'); clearGhost(); renderDecoTray(); updateGhost(); S().play('click'); return; }
       if (e.target.id === 'trayRot') { deco.rot += Math.PI / 4; updateGhost(); S().play('click'); }
       if (e.target.id === 'trayDone') toggleDeco(false);
       if (e.target.id === 'sheetClose' || e.target.id === 'sheetBackdrop') closeSheet();
