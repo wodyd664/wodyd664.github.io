@@ -3186,8 +3186,10 @@ PP.Game = (function () {
       }
       const p = n.root.position.clone().addScaledVector(n.dir, 1.25);
       const sp = W().screenPos(p);
-      const onScreen = sp.visible && sp.x > 90 && sp.x < window.innerWidth - 90 && sp.y > 70;
-      n.bubble.style.transform = 'translate(-50%,-100%) translate(' + sp.x + 'px,' + sp.y + 'px)';
+      const onScreen = sp.visible && sp.y > 70;
+      const halfW = Math.min(150, n.bubble.offsetWidth / 2 + 10);
+      const cx = Math.max(halfW, Math.min(window.innerWidth - halfW, sp.x));
+      n.bubble.style.transform = 'translate(-50%,-100%) translate(' + cx + 'px,' + sp.y + 'px)';
       n.bubble.style.opacity = onScreen ? '1' : '0';
     });
     const nm = $('nameTags');
