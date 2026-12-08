@@ -9805,6 +9805,7 @@ function killBoss(){
   s.gold += gold; s.total += gold; s.gems += gems;
   if (ticket) s.tickets = (s.tickets || 0) + 1;
   v.kills++;
+  v.stageBest = Math.max(v.stageBest || 1, stage);
   save();
   sound('fanfare'); haptic(30);
   showBossWin(stage, gold, gems, ticket);
@@ -11600,6 +11601,7 @@ window.Lobby = (function () {
   function save() { try { Game._save(); } catch (e) {} }
   function sound(k) { try { if (Game._sound && Game._sound[k]) Game._sound[k](); } catch (e) {} }
   function stage() { return Math.max(1, V().stage || 1); }
+  function bestStage() { var v = V(); return Math.max(1, v.stageBest || 1, v.stage || 1); }
   function trophies() { return S().trophies || 0; }
   function catSum() { var s = S(), n = 0; ['apprentice', 'smith', 'forger', 'robot', 'mage'].forEach(function (k) { n += (s.cats && s.cats[k]) || 0; }); Object.keys(s.upg || {}).forEach(function (k) { n += s.upg[k] || 0; }); return n; }
   function lv() { return 1 + Math.floor(catSum() / 4); }
@@ -11833,7 +11835,7 @@ window.Lobby = (function () {
       var n = catSum();
       return { name: (acc && acc.name) || '집사', avatar: '🐱', level: lv(), pct: (n % 4) / 4 };
     },
-    best: function () { return { icon: '👑', label: '최고 기록', value: 'STAGE ' + stage() + ' · ' + ((V().kills) || 0) + '격파' }; },
+    best: function () { return { icon: '👑', label: '최고 기록', value: 'STAGE ' + bestStage() + ' · ' + ((V().kills) || 0) + '격파' }; },
     diffBanner: diffBanner,
     stage: {
       draw: function (cv, t) {
