@@ -12672,6 +12672,17 @@ window.Mascots = (function () {
 
     c.save();
     c.translate(cr.x, cr.y);
+    /* 바닥 웅장한 빛무리 (어두운 배경에서도 또렷하게) */
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    var gw = 26 * (cr.h / 34);
+    var gg = c.createRadialGradient(0, -2, 1, 0, -2, gw);
+    gg.addColorStop(0, 'rgba(255,214,150,.30)');
+    gg.addColorStop(0.55, 'rgba(255,190,120,.12)');
+    gg.addColorStop(1, 'rgba(255,170,90,0)');
+    c.beginPath(); c.ellipse(0, -2, gw, gw * 0.42, 0, 0, 6.2832);
+    c.fillStyle = gg; c.fill();
+    c.restore();
     /* 그림자 */
     c.save();
     c.globalAlpha = 0.3 * (1 - lift / 60);
