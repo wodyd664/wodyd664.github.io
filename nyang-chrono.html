@@ -10176,11 +10176,6 @@ window.Lobby = (function () {
     panelEl.hidden = true; panelId = null;
     document.body.classList.remove('kgl-open');
     stopRaf();
-    if (!enterFired) {
-      enterFired = true;
-      var cb = queued; queued = [];
-      cb.forEach(function (f) { try { f(); } catch (e) {} });
-    }
     if (!silent) call('onClose');
   }
   function code(title, text, note) {
@@ -10191,6 +10186,13 @@ window.Lobby = (function () {
     $('kglCodeN').textContent = note || '길게 눌러 선택·복사할 수 있어요';
     el.hidden = false;
     sfx('ui');
+  }
+
+  function flushEnter() {
+    if (enterFired) return;
+    enterFired = true;
+    var cb = queued; queued = [];
+    cb.forEach(function (f) { try { f(); } catch (e) {} });
   }
 
   function isOpen() { return openFlag; }
@@ -10238,6 +10240,7 @@ window.Lobby = (function () {
     var payload = { diff: d, diffMul: diffMul(), mult: mult(), cost: cost, free: !!free };
     sfx('takeoff'); haptic(18);
     hide();
+    flushEnter();
     call('start', payload);
   }
 
@@ -10260,6 +10263,7 @@ window.Lobby = (function () {
     close: hide,
     isOpen: isOpen,
     onceEnterPlay: onceEnterPlay,
+    enteredPlay: flushEnter,
     refresh: renderAll,
     openPanel: openPanel,
     closePanel: closePanel,
@@ -10365,6 +10369,7 @@ window.Lobby = (function () {
     var m = (R.diff.mul || 1) * R.mult;
     var gem = Math.round((R.diff.gem || 1) * R.mult);
     var bonus = Math.round(earned * (m - 1) * 0.8 + earned * 0.2);
+    bonus = Math.max(bonus, Math.round(40 * m));   // 첫 플레이도 보람 있게 최소 보상
     var d = R.diff;
     exitSession();
     var s = S();
@@ -10528,6 +10533,7 @@ window.Lobby = (function () {
 
     start: function (p) { Lobby.hide(true); startSession(p); },
     mode: function (m) {
+      if (window.Lobby && Lobby.enteredPlay) Lobby.enteredPlay();
       if (m === (cfg.modes.left)) {
         Lobby.hide(); goPane('bt');
         setTimeout(function () {
