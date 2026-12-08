@@ -3050,10 +3050,49 @@ html[data-palette="velvet"] body { background: radial-gradient(120% 80% at 50% 0
 <script>
 /* kit/account.js */
 /* kit/account.js — 로그인/계정 선택 · 계정별 세이브 분리 · 백업 코드
-   game.js 보다 먼저 로드되어, 계정 전환 시 세이브를 게임이 읽기 전에 복원한다. */
+   game.js 보다 먼저 로드되어, 계정 전환 시 세이브를 게임이 읽기 전에 복원한다.
+
+   2026-12-08: 가짜 닉네임 로그인 제거. 실제 Google 로그인(Google Identity Services)과
+   실제 카카오 로그인(Kakao JavaScript SDK)만 연결한다. Apple 버튼은 없다.
+   - Google: accounts.google.com/gsi/client → initTokenClient 팝업 → userinfo 조회
+   - Kakao : t1.kakaocdn.net/kakao_js_sdk → Kakao.Auth.login 팝업 → /v2/user/me 조회
+   두 SDK 모두 클라이언트 키는 공개용(브라우저 노출 전제)이다. 비밀키(REST 키/시크릿)는 넣지 않는다.
+*/
 window.Account = (function () {
-  var cfg = { game: 'game', title: '냥코 스튜디오' };
+  var cfg = {
+    game: 'game',
+    title: '냥코 스튜디오',
+    page: '',                        // 배포 페이지 파일명 (브라우저에서 열기 안내용)
+    googleClientId: '317393972835-nul39d2ubn8ons37f2oqqfvusptu861m.apps.googleusercontent.com',
+    kakaoJsKey: '1deffcd82d1c27fceac2fa43200dcce9'
+  };
   var ACCT = 'kg_acct_', SNAP = 'kg_save_', PENDING = 'kg_pending_', REG = 'kg_reg_';
+
+  var PAGES = {
+    'guryong-forge': 'nyang-chrono.html',
+    'chrono-hero-rpg': 'chrono-guardian.html',
+    'lucky-defense': 'lucky-cat.html',
+    'air-office-tycoon': 'sky-office.html',
+    'solitaire-story': 'nyang-solitaire.html'
+  };
+  var SITE = 'https://wodyd664.github.io/';
+
+  /* 로그인 모달 전용 스타일: 게임마다 kit.css 사본이 달라도 동일하게 보이도록 여기서 주입한다. */
+  function injectStyle() {
+    if (document.getElementById('kg-login-style')) return;
+    var st = document.createElement('style');
+    st.id = 'kg-login-style';
+    st.textContent =
+      '.kg-prov-ic{display:inline-flex;align-items:center}' +
+      '.kg-prov[disabled]{cursor:default}' +
+      '.kg-login-msg{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:#ffd9a8}' +
+      '.kg-login-msg:empty{display:none}' +
+      '.kg-login-open{margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:5px}' +
+      '.kg-login-open[hidden]{display:none}' +
+      '.kg-login-open small{font-size:10px;opacity:.45}' +
+      '.kg-open-link{width:100%;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}';
+    document.head.appendChild(st);
+  }
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -3115,70 +3154,193 @@ window.Account = (function () {
     } catch (e) { return null; }
   }
 
-  function osUser() {
+  /* ── 외부 스크립트 로더 ───────────────────────────────────────── */
+  function loadScript(src, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var el = document.createElement('script');
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        reject(new Error('timeout'));
+      }, timeoutMs || 8000);
+      el.src = src;
+      el.async = true;
+      el.onload = function () {
+        if (done) return;
+        done = true; clearTimeout(timer); resolve();
+      };
+      el.onerror = function () {
+        if (done) return;
+        done = true; clearTimeout(timer); reject(new Error('load'));
+      };
+      document.head.appendChild(el);
+    });
+  }
+
+  /* 앱 안(미니앱) 샌드박스처럼 외부 네트워크가 막힌 곳인지 */
+  function sandboxed() {
     try {
-      if (window.osWeb && typeof window.osWeb.getUserInfo === 'function') {
-        window.osWeb.getUserInfo(function (res) {
-          if (res && res.result && res.data && res.data.nickname) {
-            var box = document.querySelector('#kgNick');
-            if (box && !box.value) box.value = res.data.nickname;
+      if (!/^https?:$/.test(location.protocol)) return true;   // pickle:, 파일 등
+      if (window.__pickle || window.pickleApp) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function pageUrl() {
+    var file = cfg.page || PAGES[cfg.game] || '';
+    return file ? SITE + file : SITE;
+  }
+
+  /* ── Google Identity Services ─────────────────────────────────── */
+  var gClient = null;
+  function googleLogin(onProfile, onFail) {
+    var run = function () {
+      try {
+        if (!window.google || !google.accounts || !google.accounts.oauth2) {
+          throw new Error('gis');
+        }
+        if (!gClient) {
+          gClient = google.accounts.oauth2.initTokenClient({
+            client_id: cfg.googleClientId,
+            scope: 'openid email profile',
+            ux_mode: 'popup',
+            callback: function (resp) {
+              if (!resp || resp.error || !resp.access_token) {
+                onFail(resp && resp.error === 'access_denied' ? 'cancel' : 'google');
+                return;
+              }
+              var tok = resp.access_token;
+              fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: 'Bearer ' + tok }
+              }).then(function (r) { return r.json(); }).then(function (u) {
+                try { google.accounts.oauth2.revoke(tok, function () {}); } catch (e) {}
+                if (!u || !u.sub) { onFail('google'); return; }
+                onProfile({
+                  provider: 'google',
+                  providerId: u.sub,
+                  name: u.name || (u.email || '').split('@')[0] || '냥이',
+                  email: u.email || '',
+                  picture: u.picture || ''
+                });
+              }).catch(function () { onFail('google'); });
+            }
+          });
+        }
+        gClient.requestAccessToken();
+      } catch (e) { onFail('google'); }
+    };
+    if (window.google && google.accounts && google.accounts.oauth2) { run(); return; }
+    loadScript('https://accounts.google.com/gsi/client', 9000).then(run).catch(function () { onFail('blocked'); });
+  }
+
+  /* ── Kakao JavaScript SDK ─────────────────────────────────────── */
+  function kakaoLogin(onProfile, onFail) {
+    var run = function () {
+      try {
+        if (!window.Kakao || !Kakao.Auth) throw new Error('sdk');
+        if (!Kakao.isInitialized()) Kakao.init(cfg.kakaoJsKey);
+        Kakao.Auth.login({
+          scope: 'profile_nickname,profile_image',
+          throughTalk: false,
+          success: function () {
+            Kakao.API.request({
+              url: '/v2/user/me',
+              success: function (r) {
+                var acct = (r && r.kakao_account) || {};
+                var pr = acct.profile || {};
+                try { Kakao.Auth.logout(function () {}); } catch (e) {}
+                onProfile({
+                  provider: 'kakao',
+                  providerId: String((r && r.id) || ''),
+                  name: pr.nickname || '냥이',
+                  email: acct.email || '',
+                  picture: pr.profile_image_url || pr.thumbnail_image_url || ''
+                });
+              },
+              fail: function () { onFail('kakao'); }
+            });
+          },
+          fail: function (err) {
+            var st = err && (err.status || (err.error && err.error.status));
+            onFail(st === 'AccessDenied' || st === 401 ? 'cancel' : 'kakao');
           }
         });
-      }
-    } catch (e) {}
+      } catch (e) { onFail('kakao'); }
+    };
+    if (window.Kakao && Kakao.Auth) { run(); return; }
+    loadScript('https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js', 9000)
+      .then(run).catch(function () { onFail('blocked'); });
   }
 
   var PROVIDERS = [
-    { id: 'kakao', label: '카카오로 시작하기', icon: '🟡', bg: '#FEE500', fg: '#3c1e1e' },
-    { id: 'google', label: 'Google로 시작하기', icon: '🔵', bg: '#ffffff', fg: '#20232a' },
-    { id: 'apple', label: 'Apple로 시작하기', icon: '⚫', bg: '#111114', fg: '#ffffff' }
+    {
+      id: 'kakao', label: '카카오로 시작하기', bg: '#FEE500', fg: '#3c1e1e',
+      icon: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#3c1e1e" d="M12 3.2c-5 0-9 3.1-9 6.9 0 2.4 1.6 4.5 4 5.8l-1 3.6c-.1.4.3.7.6.5l4.2-2.8c.4.1.8.1 1.2.1 5 0 9-3.1 9-6.9s-4-7.2-9-7.2z"/></svg>'
+    },
+    {
+      id: 'google', label: 'Google로 시작하기', bg: '#ffffff', fg: '#20232a',
+      icon: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.4z"/><path fill="#34A853" d="M12 22c2.7 0 4.9-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.7-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.7 9.4 6 12 6z"/></svg>'
+    }
   ];
 
+  var MESSAGE = {
+    blocked: '지금 화면에서는 로그인 창을 열 수 없어요. 휴대폰 브라우저에서 열면 카카오·Google 계정으로 바로 시작할 수 있어요.',
+    google: 'Google 로그인을 마치지 못했어요. 다시 눌러 주세요.',
+    kakao: '카카오 로그인을 마치지 못했어요. 다시 눌러 주세요.',
+    cancel: '로그인을 취소했어요.'
+  };
+
   function loginModal(after) {
+    injectStyle();
     var wrap = document.createElement('div');
     wrap.className = 'kg-login';
     wrap.innerHTML =
       '<div class="kg-login-card">' +
       '<div class="kg-login-hero"><span>🐾</span></div>' +
       '<h2>' + cfg.title + '</h2>' +
-      '<p class="lead">지금 시작하면 매일 우편으로 선물이 와요</p>' +
+      '<p class="lead">카카오 또는 Google 계정으로 시작해요</p>' +
       '<div class="kg-providers"></div>' +
-      '<div class="kg-nick kg-hide"><input id="kgNick" maxlength="12" placeholder="닉네임 (2~12자)" autocomplete="off"><button class="kg-btn primary" id="kgNickOk">시작하기</button></div>' +
+      '<p class="kg-login-msg" id="kgMsg" role="status" aria-live="polite"></p>' +
+      '<div class="kg-login-open" id="kgOpen" hidden></div>' +
       '<button class="kg-btn guest" id="kgGuest">👤 게스트로 바로 시작</button>' +
-      '<p class="fine">게임 진행은 이 기기에 저장돼요. 설정에서 언제든 계정 전환과 백업 코드를 쓸 수 있어요.</p>' +
+      '<p class="fine">로그인하면 진행이 계정에 묶여 폰을 바꿔도 이어서 할 수 있어요.</p>' +
       '<p class="fine" style="opacity:.55">광고가 포함된 무료 게임입니다.</p>' +
       '</div>';
     document.body.appendChild(wrap);
+
     var provBox = wrap.querySelector('.kg-providers');
-    var nickBox = wrap.querySelector('.kg-nick');
-    var chosen = null;
+    var msg = wrap.querySelector('#kgMsg');
+    var openBox = wrap.querySelector('#kgOpen');
+    var busy = false;
 
-    PROVIDERS.forEach(function (p) {
-      var b = document.createElement('button');
-      b.className = 'kg-prov';
-      b.style.background = p.bg;
-      b.style.color = p.fg;
-      b.innerHTML = '<span>' + p.icon + '</span>' + p.label;
-      b.addEventListener('click', function () {
-        chosen = p;
-        nickBox.classList.remove('kg-hide');
-        var input = wrap.querySelector('#kgNick');
-        input.placeholder = p.label.replace('로 시작하기', '') + ' 닉네임';
-        provBox.classList.add('kg-dim');
-        input.focus();
-        if (window.KITA) KITA.play('ui', 0.8);
-      });
-      provBox.appendChild(b);
-    });
+    var target = pageUrl();
 
-    function finish(name, provider) {
+    function say(text) { msg.textContent = text || ''; }
+    function showOpen(reason) {
+      say(MESSAGE[reason] || MESSAGE.blocked);
+      openBox.hidden = false;
+      openBox.innerHTML =
+        '<a class="kg-btn primary kg-open-link" href="' + target + '" target="_blank" rel="noopener">' +
+        '브라우저에서 열어 로그인</a>' +
+        '<small>' + target.replace('https://', '') + '</small>';
+    }
+
+    function finish(info) {
+      var name = (info.name || '').trim().slice(0, 12) || '냥이';
       var p = {
-        id: id(), name: (name || '').trim().slice(0, 12) || '냥이',
-        provider: provider, created: new Date().toISOString().slice(0, 10),
+        id: (info.providerId ? info.provider + '_' + info.providerId : id()).slice(0, 64),
+        name: name,
+        provider: info.provider,
+        providerId: info.providerId || '',
+        email: info.email || '',
+        picture: info.picture || '',
+        created: new Date().toISOString().slice(0, 10),
         code: ''
       };
       p.code = makeCode(p);
-      var reg = registry(); reg[p.id] = { name: p.name, provider: p.provider, created: p.created };
+      var reg = registry();
+      reg[p.id] = { name: p.name, provider: p.provider, created: p.created };
       saveRegistry(reg);
       lsSet(key(ACCT), JSON.stringify(p));
       lsSet(key(SNAP) + p.id, JSON.stringify(snapshot()));
@@ -3188,18 +3350,65 @@ window.Account = (function () {
       if (after) setTimeout(after, 220);
     }
 
-    wrap.querySelector('#kgNickOk').addEventListener('click', function () {
-      var v = wrap.querySelector('#kgNick').value.trim();
-      if (v.length < 1) { wrap.querySelector('#kgNick').focus(); return; }
-      finish(v, chosen ? chosen.id : 'kakao');
+    function onProfile(info) {
+      busy = false;
+      setBusy(false);
+      if (window.KITA) KITA.play('jackpot', 0.9);
+      finish(info);
+    }
+    function onFail(reason) {
+      busy = false;
+      setBusy(false);
+      if (window.KITA) KITA.play('error', 1);
+      if (reason === 'blocked') showOpen('blocked');
+      else if (reason === 'cancel') say(MESSAGE.cancel);
+      else showOpen(reason === 'google' ? 'google' : reason === 'kakao' ? 'kakao' : 'blocked');
+    }
+    function setBusy(on) {
+      Array.prototype.forEach.call(provBox.querySelectorAll('button'), function (b) {
+        b.disabled = !!on;
+        b.style.opacity = on ? '.55' : '1';
+      });
+    }
+
+    PROVIDERS.forEach(function (p) {
+      var b = document.createElement('button');
+      b.className = 'kg-prov';
+      b.style.background = p.bg;
+      b.style.color = p.fg;
+      b.innerHTML = '<span class="kg-prov-ic">' + p.icon + '</span>' + p.label;
+      b.addEventListener('click', function () {
+        if (busy) return;
+        busy = true;
+        say('');
+        openBox.hidden = true;
+        setBusy(true);
+        say(p.label.replace('로 시작하기', '') + ' 계정으로 연결하는 중…');
+        if (window.KITA) KITA.play('ui', 0.8);
+        if (p.id === 'google') googleLogin(onProfile, onFail);
+        else kakaoLogin(onProfile, onFail);
+      });
+      provBox.appendChild(b);
     });
-    wrap.querySelector('#kgGuest').addEventListener('click', function () { finish('게스트', 'guest'); });
-    osUser();
+
+    wrap.querySelector('#kgGuest').addEventListener('click', function () {
+      finish({ provider: 'guest', providerId: '', name: '게스트' });
+    });
+
+    /* 앱 안 샌드박스: 외부 로그인 창 자체가 막히므로 바로 브라우저 열기 안내 */
+    if (sandboxed()) {
+      say(MESSAGE.blocked);
+      openBox.hidden = false;
+      openBox.innerHTML =
+        '<a class="kg-btn primary kg-open-link" href="' + target + '" target="_blank" rel="noopener">' +
+        '브라우저에서 열어 로그인</a>' +
+        '<small>' + target.replace('https://', '') + '</small>';
+    }
   }
 
   function label(p) {
     if (!p) return '게스트';
-    var m = { kakao: '카카오', google: 'Google', apple: 'Apple', guest: '게스트' };
+    var m = { kakao: '카카오', google: 'Google', guest: '게스트' };
     return p.name + ' · ' + (m[p.provider] || p.provider);
   }
 
@@ -3224,11 +3433,13 @@ window.Account = (function () {
   /* 설정(우편함) 시트에 넣을 계정 블록 HTML + 이벤트 */
   function accountBlock() {
     var p = profile();
+    var provTxt = p ? ({ kakao: '카카오 계정', google: 'Google 계정', guest: '게스트 계정 · 이 기기에만 저장' }[p.provider] || p.provider) : '로그인 정보 없음';
+    var sub = p && p.email ? provTxt + ' · ' + p.email : provTxt;
     var div = document.createElement('div');
     div.className = 'kg-acct';
     div.innerHTML =
       '<div class="kg-acct-row"><div><b>' + (p ? p.name : '게스트') + '</b>' +
-      '<small>' + (p ? (p.provider === 'guest' ? '게스트 계정 · 이 기기에만 저장' : p.provider.toUpperCase() + ' 계정 · 이 기기에 저장') : '로그인 정보 없음') + '</small></div>' +
+      '<small>' + sub + '</small></div>' +
       '<button class="kg-btn" id="kgSwitch">계정 전환</button></div>' +
       '<div class="kg-acct-code"><input id="kgCode" placeholder="백업 코드 붙여넣기" /><button class="kg-btn" id="kgImport">불러오기</button></div>' +
       '<div class="kg-acct-actions"><button class="kg-btn primary" id="kgExport">백업 코드 복사</button>' +
@@ -3305,7 +3516,7 @@ window.Account = (function () {
   return {
     boot: boot, start: start, needLogin: needLogin, profile: profile,
     label: label, accountBlock: accountBlock, makeCode: makeCode, readCode: readCode,
-    snapshot: snapshot, restore: restore
+    snapshot: snapshot, restore: restore, pageUrl: pageUrl
   };
 })();
 
