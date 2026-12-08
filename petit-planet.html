@@ -720,12 +720,31 @@ PP.Account = (function () {
       busy = true; setBusy(true); say('카카오 계정 확인 중…');
     });
 
+    /* 앱(미니앱)처럼 로그인 창이 막힌 화면: 게스트 시작을 맨 위로 올린다 */
+    function promoteGuest() {
+      if (wrap._promoted) return;
+      wrap._promoted = true;
+      const gb = wrap.querySelector('#kgGuest');
+      const lead = wrap.querySelector('.lead');
+      if (gb) {
+        provBox.parentNode.insertBefore(gb, provBox);
+        gb.textContent = '게스트로 시작하기';
+        gb.style.marginTop = '0';
+        gb.style.marginBottom = '12px';
+        gb.style.background = 'linear-gradient(150deg,#ffd79b,#ffab6b)';
+        gb.style.color = '#4a2d12';
+        gb.style.fontWeight = '800';
+      }
+      if (lead) lead.textContent = '앱에서는 게스트로 바로 시작할 수 있어요';
+    }
+
     if (sandboxed()) {
+      promoteGuest();
       showOpen('blocked');
     } else {
       ensure('https://accounts.google.com/gsi/client', 6000).catch(function () {});
       ensure(KAKAO_SRC, 6000).then(function () { try { kakaoInit(); } catch (e) {} })
-        .catch(function () { if (!wrap._done && !busy) showOpen('blocked'); });
+        .catch(function () { if (!wrap._done && !busy) { promoteGuest(); showOpen('blocked'); } });
     }
   }
 
