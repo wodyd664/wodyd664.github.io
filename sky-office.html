@@ -623,6 +623,24 @@ body[data-pane="world"] #toasts{bottom:calc(238px + var(--safeb))}
   .logo b{letter-spacing:.06em}
 }
 
+/* ── 새 판 배너 (빠른 시작) ── */
+.rush-banner{
+  position:absolute;left:10px;right:10px;top:56px;z-index:9;
+  display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:14px;
+  background:linear-gradient(135deg,#ffcf72,#ff8f4c);color:#2b1608;
+  box-shadow:0 12px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.45);
+  animation:rbIn .45s cubic-bezier(.2,.9,.3,1.25);
+  pointer-events:none;
+}
+.rush-banner.air{background:linear-gradient(135deg,#9ce4ff,#4a9fe0);color:#052236}
+.rush-banner .rb-ic{font-size:20px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.rush-banner .rb-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.rush-banner b{font-size:13.5px;font-weight:900;letter-spacing:-.02em}
+.rush-banner em{font-style:normal;font-size:10.5px;font-weight:800;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rush-banner.out{animation:rbOut .7s forwards}
+@keyframes rbIn{from{opacity:0;transform:translateY(-16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes rbOut{to{opacity:0;transform:translateY(-12px)}}
+
 </style>
 <style>
 /* kit.css — 우편함 · 튜토리얼 코치 · 대형 연출 공용 스타일 */
@@ -2823,6 +2841,185 @@ window.Sound = (function () {
 
 </script>
 <script>
+/* planes.js */
+/* =========================================================================
+   planes.js — 디테일 기체 렌더러 (스카이 오피스 타이쿤)
+   위에서 본 항공기: 기수 콕핏 유리 · 창문 열 · 동체 그라데이션 · 주익/엔진 ·
+   꼬리날개 리버리 · 항법등 · 엔진 불꽃 · 프로펠러.
+   좌표: 기수 +x, 동체 길이 44 단위(중심 0), 폭 ±4.6.
+   ========================================================================= */
+window.Planes = (function () {
+  'use strict';
+
+  function ln(c, stops, x0, y0, x1, y1) {
+    var g = c.createLinearGradient(x0, y0, x1, y1);
+    for (var i = 0; i < stops.length; i++) try { g.addColorStop(stops[i][0], stops[i][1]); } catch (e) {}
+    return g;
+  }
+  function ell(c, x, y, rx, ry, rot) {
+    c.beginPath(); c.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), rot || 0, 0, 6.2832);
+  }
+  function path(c, pts) {
+    c.beginPath();
+    for (var i = 0; i < pts.length; i += 2) i ? c.lineTo(pts[i], pts[i + 1]) : c.moveTo(pts[i], pts[i + 1]);
+    c.closePath();
+  }
+  function hexA(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  function draw(c, o) {
+    o = o || {};
+    var t = o.t || 0;
+    var type = o.type || 'airliner';
+    var col = o.color || '#82d8ff';
+    var sc = o.s == null ? 1 : o.s;
+    var gold = !!o.gold;
+    var body = gold ? '#ffd98a' : '#f4f9ff';
+    var body2 = gold ? '#e0a63c' : '#c3d6ea';
+    var glass = gold ? '#7a4d10' : '#274a68';
+
+    c.save();
+    c.translate(o.x || 0, o.y || 0);
+    c.rotate(o.ang || 0);
+    c.scale(sc, sc);
+
+    /* ── 동체 그림자 ── */
+    c.save(); c.globalAlpha = .22;
+    ell(c, -1, 3.2, 22, 4.6); c.fillStyle = '#001018'; c.fill();
+    c.restore();
+
+    /* ── 꼬리 수직날개 (뒤) ── */
+    path(c, [-13, 0, -20, -1.4, -22, -1.0, -19.6, 0, -22, 1.0, -20, 1.4]);
+    c.fillStyle = ln(c, [[0, col], [1, hexA(col, .7)]], -22, -1.4, -13, 1.4);
+    c.fill();
+    c.strokeStyle = 'rgba(10,26,42,.55)'; c.lineWidth = .5; c.stroke();
+
+    /* ── 주익 ── */
+    var wing = type === 'jet'
+      ? [3, 0, -11, -12.5, -16.5, -12.5, -7, -1.4, -16.5, 12.5, -11, 12.5]
+      : [3.4, 0, -6.4, -10.6, -11.2, -10.4, -4.6, -1.2, -11.2, 10.4, -6.4, 10.6];
+    path(c, wing);
+    c.fillStyle = ln(c, [[0, gold ? '#ffe9b4' : '#eaf3ff'], [1, gold ? '#d89a2e' : '#b9cfe6']], 0, -12, 0, 12);
+    c.fill();
+    c.strokeStyle = 'rgba(16,38,60,.45)'; c.lineWidth = .55; c.stroke();
+    /* 앞전 하이라이트 */
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = .5;
+    c.beginPath(); c.moveTo(3.4, 0); c.lineTo(-6.4, -10.6); c.stroke();
+    c.beginPath(); c.moveTo(3.4, 0); c.lineTo(-6.4, 10.6); c.stroke();
+    /* 윙렛 */
+    c.strokeStyle = hexA(col, .9); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(-10.8, -10.4); c.lineTo(-12.6, -12.6); c.stroke();
+    c.beginPath(); c.moveTo(-10.8, 10.4); c.lineTo(-12.6, 12.6); c.stroke();
+
+    /* ── 엔진 ── */
+    var ex = type === 'jet' ? -3.5 : -1.2;
+    [-4.6, 4.6].forEach(function (ey, k) {
+      var ey2 = (type === 'jet' ? 5.4 : 4.6) * (k ? 1 : -1);
+      /* 나셀 */
+      ell(c, ex, ey2, type === 'jet' ? 3.6 : 3.1, type === 'jet' ? 2.4 : 2.1);
+      c.fillStyle = ln(c, [[0, '#f6fbff'], [.5, '#c9daea'], [1, '#8ea7bd']], ex, ey2 - 2.4, ex, ey2 + 2.4);
+      c.fill();
+      c.strokeStyle = 'rgba(12,30,48,.6)'; c.lineWidth = .5; c.stroke();
+      /* 인테이크 */
+      ell(c, ex + (type === 'jet' ? 2.4 : 2.0), ey2, 1.1, (type === 'jet' ? 1.9 : 1.7));
+      c.fillStyle = '#1b2d3e'; c.fill();
+      /* 팬/불꽃 */
+      if (type === 'jet') {
+        var fl = .6 + .4 * Math.sin(t * 26 + k * 2);
+        c.save(); c.globalCompositeOperation = 'lighter';
+        ell(c, ex - 3.4, ey2, 3.4 * fl, 1.5);
+        c.fillStyle = ln(c, [[0, 'rgba(180,235,255,.85)'], [.5, 'rgba(110,190,255,.5)'], [1, 'rgba(80,140,255,0)']], ex - 6, ey2, ex, ey2);
+        c.fill();
+        c.restore();
+      } else {
+        c.strokeStyle = 'rgba(230,245,255,.7)'; c.lineWidth = .5;
+        var a = t * 40 + k;
+        c.beginPath(); c.moveTo(ex + 2, ey2 - 1.4); c.lineTo(ex + 2 + Math.cos(a) * 1.5, ey2 + Math.sin(a) * 1.5); c.stroke();
+      }
+    });
+
+    /* ── 동체 ── */
+    c.beginPath();
+    c.moveTo(-19, 0);
+    c.bezierCurveTo(-19, -3.6, -15, -4.6, -9, -4.6);
+    c.lineTo(9, -4.6);
+    c.bezierCurveTo(15, -4.6, 19.2, -2.8, 19.6, 0);
+    c.bezierCurveTo(19.2, 2.8, 15, 4.6, 9, 4.6);
+    c.lineTo(-9, 4.6);
+    c.bezierCurveTo(-15, 4.6, -19, 3.6, -19, 0);
+    c.closePath();
+    c.fillStyle = ln(c, [[0, body], [.45, '#ffffff'], [1, body2]], 0, -4.6, 0, 4.6);
+    c.fill();
+    c.strokeStyle = 'rgba(16,38,60,.6)'; c.lineWidth = .6; c.stroke();
+
+    /* ── 콕핏 유리 ── */
+    c.beginPath();
+    c.moveTo(19.4, 0);
+    c.bezierCurveTo(18.4, -2.6, 16, -3.4, 13.6, -3.4);
+    c.lineTo(10.6, -3.0);
+    c.bezierCurveTo(13.4, -1.4, 14.4, 1.4, 10.6, 3.0);
+    c.lineTo(13.6, 3.4);
+    c.bezierCurveTo(16, 3.4, 18.4, 2.6, 19.4, 0);
+    c.closePath();
+    c.fillStyle = ln(c, [[0, glass], [.6, '#3f6f96'], [1, '#8fc8e6']], 11, -3.4, 19.6, 3.4);
+    c.fill();
+    c.strokeStyle = 'rgba(10,26,42,.7)'; c.lineWidth = .4; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = .45;
+    c.beginPath(); c.moveTo(15.6, -2.4); c.lineTo(17.6, -0.6); c.stroke();
+
+    /* ── 창문 ── */
+    var lit = gold ? '#7a4d10' : '#2a465f';
+    for (var w = 0; w < 7; w++) {
+      var wx = 1.4 + w * 1.35;
+      c.fillStyle = w % 3 === 0 ? 'rgba(255,226,150,.85)' : lit;
+      c.fillRect(wx, -3.6, .62, .62);
+      c.fillRect(wx, 3.0, .62, .62);
+    }
+    /* 도어 라인 */
+    c.strokeStyle = 'rgba(60,90,115,.35)'; c.lineWidth = .35;
+    c.beginPath(); c.moveTo(-6.6, -4.2); c.lineTo(-6.6, 4.2); c.stroke();
+    c.beginPath(); c.moveTo(9.4, -4.2); c.lineTo(9.4, 4.2); c.stroke();
+
+    /* ── 리버리 ── */
+    c.fillStyle = gold ? '#b8801f' : hexA(col, .95);
+    c.beginPath();
+    c.moveTo(-19, .9); c.lineTo(20, .2); c.lineTo(20, -.3); c.lineTo(-19, -1.1);
+    c.closePath(); c.fill();
+    /* 꼬리 로고 */
+    c.save();
+    c.translate(-17.4, 0);
+    c.fillStyle = gold ? '#7a4d10' : col;
+    c.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rad = i % 2 ? 1.1 : 2.4;
+      var ag = -Math.PI / 2 + i * Math.PI / 5;
+      var px = Math.cos(ag) * rad, py = Math.sin(ag) * rad * .8;
+      i ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
+    c.closePath(); c.fill();
+    c.restore();
+
+    /* ── 항법등 ── */
+    var blink = (Math.sin(t * 3.2) > .2) ? 1 : .25;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    c.fillStyle = 'rgba(255,80,80,' + (0.5 * blink) + ')';
+    ell(c, -10.6, -10.6, 1.8, 1.8); c.fill();
+    c.fillStyle = 'rgba(90,255,160,' + (0.5 * blink) + ')';
+    ell(c, -10.6, 10.6, 1.8, 1.8); c.fill();
+    c.fillStyle = 'rgba(255,255,220,.55)';
+    ell(c, 19.2, 0, 1.6, 1.6); c.fill();
+    c.restore();
+
+    c.restore();
+  }
+
+  return { draw: draw };
+})();
+
+</script>
+<script>
 /* scene.js */
 /* 실시간 운항 맵 — 2D canvas scene */
 window.Scene = (function () {
@@ -2917,8 +3114,12 @@ window.Scene = (function () {
     ctx.closePath();
   }
 
-  /* ─── plane art ─── */
+  /* ─── plane art (planes.js) ─── */
   function drawPlane(x, y, ang, s, type, color) {
+    if (window.Planes) {
+      Planes.draw(ctx, { x: x, y: y, ang: ang, s: s * 0.92, type: type, color: color, t: lastT * 0.001 });
+      return;
+    }
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(ang);
@@ -3096,6 +3297,16 @@ window.Scene = (function () {
       ctx.ellipse(cx + cw * 0.22, cy - ch * 0.5, cw * 0.26, ch * 0.8, 0, 0, 6.283);
       ctx.ellipse(cx - cw * 0.24, cy + ch * 0.12, cw * 0.22, ch * 0.7, 0, 0, 6.283);
       ctx.fill();
+      /* 구름 윗면 하이라이트 + 아랫면 그늘 */
+      ctx.fillStyle = 'rgba(255,255,255,' + (cl.a * 0.55) + ')';
+      ctx.beginPath();
+      ctx.ellipse(cx + cw * 0.18, cy - ch * 0.76, cw * 0.2, ch * 0.34, 0, 0, 6.283);
+      ctx.ellipse(cx - cw * 0.12, cy - ch * 0.5, cw * 0.16, ch * 0.3, 0, 0, 6.283);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(20,40,70,' + (cl.a * 0.5) + ')';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + ch * 0.62, cw * 0.34, ch * 0.28, 0, 0, 6.283);
+      ctx.fill();
     }
 
     // route arcs
@@ -3269,6 +3480,26 @@ window.Scene = (function () {
     }
     ctx.globalAlpha = 1;
 
+    if (rushT > 0) {
+      rushT -= dt;
+      var rx = HUB.x * W, ry = HUB.y * H;
+      var k = Math.max(0, rushT / 1.6);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = .45 * k;
+      var rg2 = ctx.createRadialGradient(rx, ry, 2, rx, ry, 60);
+      rg2.addColorStop(0, 'rgba(255,233,189,.55)');
+      rg2.addColorStop(1, 'rgba(255,200,120,0)');
+      ctx.fillStyle = rg2;
+      ctx.beginPath(); ctx.arc(rx, ry, 60, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = .9 * k;
+      ctx.strokeStyle = 'rgba(255,233,189,.8)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(rx, ry, 10 + (1 - k) * 46, 0, 6.283); ctx.stroke();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
     // flash fade
     for (var fid in flashes) {
       flashes[fid] -= dt * 0.9;
@@ -3342,6 +3573,21 @@ window.Scene = (function () {
     }
   }
 
+  /* 새 운항 — 활주로 스트로브 + 이륙 연출 */
+  var rushT = 0;
+  function rush() {
+    rushT = 1.6;
+    var x = HUB.x * W, y = HUB.y * H;
+    for (var i = 0; i < 30; i++) {
+      parts.push({
+        x: x + (Math.random() - 0.5) * 30, y: y + (Math.random() - 0.2) * 10,
+        vx: (Math.random() - 0.5) * .5, vy: -.2 - Math.random() * .8,
+        r: 1 + Math.random() * 1.6, life: .8 + Math.random() * .9,
+        col: ['#ffe9bd', '#82d8ff', '#ffffff'][i % 3]
+      });
+    }
+  }
+
   function spawnTakeoff(nodeId) {
     var n = NODES[nodeId]; if (!n) return;
     var x = n.x * W, y = n.y * H;
@@ -3364,7 +3610,7 @@ window.Scene = (function () {
     }
   }
 
-  return { init: init, frame: frame, resize: resize, burst: burst, spawnTakeoff: spawnTakeoff, NODES: NODES };
+  return { init: init, frame: frame, resize: resize, burst: burst, spawnTakeoff: spawnTakeoff, rush: rush, NODES: NODES };
 })();
 
 </script>
@@ -4195,6 +4441,21 @@ window.World = (function () {
     }, 1900);
   }
 
+  /* ───────── 새 운항(빠른 시작) ───────── */
+  function newVoyage() {
+    /* 취항 노선을 모두 출발선으로 — 새 출항 연출 */
+    var k = 0;
+    ROUTES.forEach(function (r) {
+      var rs = state.routes[r.id];
+      if (!rs || !rs.unlocked) return;
+      rs.prog = (k % 6) * 0.05;
+      k++;
+    });
+    state.flights = state.flights || 0;
+    try { if (window.Scene && Scene.rush) Scene.rush(); } catch (e) {}
+    save();
+  }
+
   /* ───────── UI build ───────── */
   function buildOffice() {
     var host = document.getElementById('officeList');
@@ -4942,6 +5203,7 @@ window.World = (function () {
   }
 
   window.Game = {
+    newVoyage: newVoyage,
     get state() { return state; },
     get version() { return VERSION; },
     fmtWon: fmtWon,
@@ -5577,9 +5839,10 @@ window.Lobby = (function () {
       var cls = 'kgl-dcard-i' + (cur ? ' on' : '') + (locked ? ' lock' : '');
       return '<button class="' + cls + '" data-diff="' + esc(d.id) + '"' + (locked ? ' aria-disabled="true"' : '') + '>' +
         '<span class="kgl-dbanner t-' + esc(d.tone || 'green') + '">' +
-          '<i class="kgl-dsky"></i><i class="kgl-dground"></i>' +
-          '<span class="kgl-dglyphs">' + (d.glyphs || []).map(function (g, i) { return '<b style="--i:' + i + '">' + esc(g) + '</b>'; }).join('') + '</span>' +
-          '<span class="kgl-dbig">' + esc(d.glyph || '🐱') + '</span>' +
+          (C.diffBanner ? C.diffBanner(d) :
+            '<i class="kgl-dsky"></i><i class="kgl-dground"></i>' +
+            '<span class="kgl-dglyphs">' + (d.glyphs || []).map(function (g, i) { return '<b style="--i:' + i + '">' + esc(g) + '</b>'; }).join('') + '</span>' +
+            '<span class="kgl-dbig">' + esc(d.glyph || '🐱') + '</span>') +
           (cur ? '<em class="kgl-ribbon">현재 플레이 중입니다</em>' : '') +
           (locked ? '<em class="kgl-lock">🔒 ' + esc(d.lockText || '잠김') + '</em>' : '') +
         '</span>' +
@@ -5811,11 +6074,40 @@ window.Lobby = (function () {
     R.arr = 0;
     R.rival = Math.max(4, 7 / (R.diff.hp || 1));
     boostFor(1);
+    /* 새 운항 — 기체들이 서울에서 다시 이륙하는 새 판 */
+    try { if (Game.newVoyage) Game.newVoyage(); } catch (e) {}
     showHud();
     try { Game.showPane('office'); } catch (e) {}
+    showRushBanner();
     toast('✈ ' + modeName(kind) + ' 시작! 60초 · 보상 ×' + ((R.diff.mul || 1) * R.mult).toFixed(1));
   }
   function modeName(k) { return k === 'race' ? '노선 레이스' : k === 'timeattack' ? '타임어택' : '빠른 출항'; }
+
+
+  /* 새 운항 러시 배너 — 다음 개척 노선을 목표로 */
+  function showRushBanner() {
+    var host = document.getElementById('sceneWrap') || document.body;
+    var old = document.getElementById('rushBanner');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var nx = null;
+    try {
+      var st = S(), RTS = window.ROUTES || [];
+      for (var i = 0; i < RTS.length; i++) {
+        var rs = st.routes && st.routes[RTS[i].id];
+        if (rs && !rs.unlocked) { nx = RTS[i]; break; }
+      }
+    } catch (e) {}
+    var d = document.createElement('div');
+    d.id = 'rushBanner';
+    d.className = 'rush-banner air';
+    d.innerHTML = '<span class="rb-ic">✈</span>' +
+      '<span class="rb-t"><b>새 운항 러시</b><em>' +
+      (nx ? '다음 노선 · ' + nx.city + ' 개척' : '전 노선 순항 중 · 수익 극대화') +
+      '</em></span>';
+    host.appendChild(d);
+    setTimeout(function () { d.classList.add('out'); }, 3200);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 4200);
+  }
 
   function showHud() {
     var host = document.getElementById('raidHud');
@@ -5911,9 +6203,88 @@ window.Lobby = (function () {
     Lobby.openPanel('gems');
   }
 
+  /* ───────── 난이도 모달 일러스트 배너 (SVG) ───────── */
+  function diffBanner(d) {
+    var tone = d.tone || 'green';
+    var T = {
+      green:  { s1: '#1e4a72', s2: '#0a1c30', acc: '#6ee7c8', cloud: '#cfe6f7' },
+      red:    { s1: '#4a1d18', s2: '#160707', acc: '#ff8a6a', cloud: '#e8b0a0' },
+      violet: { s1: '#2c1446', s2: '#0d0618', acc: '#b49bff', cloud: '#cfc0f0' },
+      gold:   { s1: '#4a3410', s2: '#1a1003', acc: '#ffd479', cloud: '#ffe9bd' }
+    }[tone] || { s1: '#1e4a72', s2: '#0a1c30', acc: '#6ee7c8', cloud: '#cfe6f7' };
+    var id = 'sb' + (d.id || 'x');
+    var storm = (tone === 'red' || tone === 'violet');
+    var bolt = storm
+      ? '<path d="M28 6 l-6 12 l5 0 l-4 10 l10 -13 l-5 0 l4 -9 z" fill="#ffe9a8" opacity=".85">' +
+        '<animate attributeName="opacity" values="0;.9;.1;.8;0" dur="2.6s" repeatCount="indefinite"/></path>'
+      : '';
+    var extra = tone === 'gold'
+      ? '<g fill="#ffe9bd"><circle cx="20" cy="12" r="1"/><circle cx="140" cy="10" r="1.1"/><circle cx="118" cy="17" r=".7"/></g>'
+      : '';
+    return '<svg class="kgl-dart" viewBox="0 0 160 62" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">' +
+      '<defs>' +
+        '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="' + T.s1 + '"/><stop offset="1" stop-color="' + T.s2 + '"/></linearGradient>' +
+        '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f0f7ff"/><stop offset="1" stop-color="#b9cfe6"/></linearGradient>' +
+        '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#cdeeff"/><stop offset=".5" stop-color="#3f7fb0"/><stop offset="1" stop-color="#17395c"/></linearGradient>' +
+        '<linearGradient id="' + id + 'c" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#e6f4ff" stop-opacity=".55"/></linearGradient>' +
+      '</defs>' +
+      '<rect width="160" height="62" fill="url(#' + id + 's)"/>' + bolt + extra +
+      /* 구름 */
+      '<g fill="' + T.cloud + '" opacity=".30">' +
+        '<ellipse cx="34" cy="46" rx="30" ry="8"/><ellipse cx="52" cy="41" rx="16" ry="6"/>' +
+        '<ellipse cx="128" cy="50" rx="34" ry="9"/><ellipse cx="146" cy="45" rx="18" ry="6"/>' +
+      '</g>' +
+      /* 비행운 */
+      '<path d="M4 40 C 30 32 52 30 70 30 L 70 34 C 52 34 30 37 8 45 Z" fill="url(#' + id + 'c)"/>' +
+      /* 여객기 */
+      '<g transform="translate(84 30) rotate(-7)">' +
+        '<animateTransform attributeName="transform" type="translate" values="84 30;84 27;84 30" dur="4.6s" repeatCount="indefinite"/>' +
+        /* 꼬리 */
+        '<path d="M-37 1 L-47 -18 L-40 -18 L-27 0 Z" fill="' + T.acc + '" stroke="#0a1c30" stroke-width="1.1"/>' +
+        '<path d="M-44 -14 L-40 -14 L-37 -5 L-41 -5 Z" fill="#0a1c30" opacity=".28"/>' +
+        '<path d="M-35 5 L-48 9 L-47 12 L-33 9 Z" fill="#dfeaf6" stroke="#0a1c30" stroke-width=".8"/>' +
+        /* 동체 */
+        '<path d="M-42 1 C -43 -6 -37 -11 -24 -11 L 30 -11 C 42 -11 51 -7 56 0 C 51 7 42 11 30 11 L -24 11 C -37 11 -43 7 -42 1 Z" fill="url(#' + id + 'f)" stroke="#0a1c30" stroke-width="1.4"/>' +
+        /* 리버리 */
+        '<path d="M-42 4 C -28 8 20 8 56 0 C 20 6 -28 6 -42 4 Z" fill="' + T.acc + '"/>' +
+        /* 창문 */
+        '<g fill="#26456a">' +
+          '<rect x="-26" y="-5" width="3.2" height="2.4" rx="1"/><rect x="-19" y="-5" width="3.2" height="2.4" rx="1"/>' +
+          '<rect x="-12" y="-5" width="3.2" height="2.4" rx="1"/><rect x="-5" y="-5" width="3.2" height="2.4" rx="1"/>' +
+          '<rect x="2" y="-5" width="3.2" height="2.4" rx="1"/><rect x="9" y="-5" width="3.2" height="2.4" rx="1"/>' +
+          '<rect x="16" y="-5" width="3.2" height="2.4" rx="1"/><rect x="23" y="-5" width="3.2" height="2.4" rx="1"/>' +
+        '</g>' +
+        '<g fill="#ffe1a0"><rect x="-19" y="-5" width="3.2" height="2.4" rx="1"/><rect x="9" y="-5" width="3.2" height="2.4" rx="1"/></g>' +
+        /* 콕핏 */
+        '<path d="M55 0 C 52 -4 48 -6 44 -7 L 43 -3 C 47 -2 51 -1 55 0 C 51 1 47 2 43 3 L 44 7 C 48 6 52 4 55 0 Z" fill="url(#' + id + 'g)" stroke="#0a1c30" stroke-width=".9"/>' +
+        /* 날개 */
+        '<path d="M2 5 L-19 24 L-9 26 L 11 8 Z" fill="#e8f2fc" stroke="#0a1c30" stroke-width="1"/>' +
+        '<path d="M2 5 L-19 24 L-14 24.6 L 7 7 Z" fill="' + T.acc + '" opacity=".2"/>' +
+        /* 엔진 */
+        '<g transform="translate(-4 13)">' +
+          '<ellipse cx="0" cy="0" rx="9" ry="4.4" fill="#eaf4ff" stroke="#0a1c30" stroke-width="1"/>' +
+          '<ellipse cx="-1" cy="0" rx="2.8" ry="3.8" fill="#1b3350"/>' +
+          '<path d="M-9 0 L-21 0 L-18 2.6 L-9 2.6 Z" fill="' + T.acc + '" opacity=".75">' +
+            '<animate attributeName="opacity" values=".3;.85;.4;.8;.3" dur="1.1s" repeatCount="indefinite"/></path>' +
+        '</g>' +
+        '<circle cx="-38" cy="1" r="1.8" fill="#ff6a6a"><animate attributeName="opacity" values="1;.2;1" dur="1.7s" repeatCount="indefinite"/></circle>' +
+      '</g>' +
+      /* 활주로 등 */
+      '<g fill="#ffe9bd" opacity=".8">' +
+        '<circle cx="10" cy="58" r="1.2"/><circle cx="26" cy="57" r="1"/><circle cx="42" cy="58" r="1.2"/>' +
+        '<circle cx="118" cy="58" r="1.2"/><circle cx="134" cy="57" r="1"/><circle cx="150" cy="58" r="1.2"/>' +
+      '</g>' +
+      '</svg>';
+  }
+
   /* ───────── config ───────── */
   var cfg = {
     game: 'air-office-lobby',
+    diffBanner: diffBanner,
     theme: 'air',
     brand: { title: '스카이 오피스', sub: '타이쿤', mark: '✈' },
     fmt: function (n) { return fmt(n); },
@@ -5939,18 +6310,112 @@ window.Lobby = (function () {
     },
     best: function () { return { icon: '🏁', label: '최고 기록', value: fmt(S().money || 0) + ' · ' + (S().flights || 0) + '회 비행' }; },
     stage: {
-      html: '<svg class="kgl-plane" viewBox="0 0 220 220" aria-hidden="true">' +
-        '<defs><radialGradient id="kgSky" cx="50%" cy="42%" r="60%"><stop offset="0%" stop-color="#2f6ea8"/><stop offset="70%" stop-color="#14335c"/><stop offset="100%" stop-color="#0a1b31"/></radialGradient></defs>' +
-        '<circle cx="110" cy="110" r="96" fill="url(#kgSky)" stroke="rgba(160,200,255,.22)"/>' +
-        '<circle cx="110" cy="110" r="78" fill="none" stroke="rgba(160,200,255,.14)" stroke-dasharray="3 7"/>' +
-        '<circle cx="110" cy="110" r="52" fill="none" stroke="rgba(160,200,255,.10)"/>' +
-        '<g class="kg-plane-body"><path d="M110 52 L126 120 L110 132 L94 120 Z" fill="#eaf4ff"/>' +
-        '<path d="M110 52 L126 120 L110 132 Z" fill="#c8dcf2"/>' +
-        '<path d="M110 96 L64 126 L74 134 L108 120 Z" fill="#ffc75a"/>' +
-        '<path d="M110 96 L156 126 L146 134 L112 120 Z" fill="#f5a623"/>' +
-        '<path d="M110 132 L118 146 L110 152 L102 146 Z" fill="#82d8ff"/></g>' +
-        '<g fill="rgba(200,225,255,.5)"><circle cx="52" cy="70" r="2"/><circle cx="170" cy="86" r="1.6"/><circle cx="60" cy="156" r="2.2"/></g>' +
-        '</svg>'
+      html: '<svg class="kgl-plane" viewBox="0 0 240 240" aria-hidden="true" style="width:100%;height:100%">' +
+        '<defs>' +
+          '<radialGradient id="skyG" cx="50%" cy="34%" r="72%">' +
+            '<stop offset="0" stop-color="#3d7fb8"/><stop offset="52%" stop-color="#1b4a7c"/><stop offset="100%" stop-color="#07182c"/></radialGradient>' +
+          '<linearGradient id="fus" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#f2f8ff"/><stop offset=".78" stop-color="#cfdff0"/><stop offset="1" stop-color="#9fb6cc"/></linearGradient>' +
+          '<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0" stop-color="#bfe6ff"/><stop offset=".5" stop-color="#3f7fb0"/><stop offset="1" stop-color="#17395c"/></linearGradient>' +
+          '<linearGradient id="livery" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0" stop-color="#ffc75a"/><stop offset="1" stop-color="#ff9a4d"/></linearGradient>' +
+          '<linearGradient id="ctr" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#dff1ff" stop-opacity=".5"/></linearGradient>' +
+          '<linearGradient id="flame" x1="1" y1="0" x2="0" y2="0">' +
+            '<stop offset="0" stop-color="#fff6d0"/><stop offset=".45" stop-color="#ffc75a"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></linearGradient>' +
+          '<radialGradient id="sunG" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0" stop-color="#ffe6b0" stop-opacity=".85"/><stop offset="1" stop-color="#ffc75a" stop-opacity="0"/></radialGradient>' +
+          '<clipPath id="skyClip"><circle cx="120" cy="118" r="108"/></clipPath>' +
+        '</defs>' +
+        '<circle cx="120" cy="118" r="108" fill="url(#skyG)"/>' +
+        '<g clip-path="url(#skyClip)">' +
+          /* 별 */
+          '<g fill="#eaf6ff" opacity=".85">' +
+            '<circle cx="46" cy="52" r="1.3"/><circle cx="86" cy="30" r="1"/><circle cx="168" cy="42" r="1.4"/>' +
+            '<circle cx="204" cy="76" r="1"/><circle cx="30" cy="96" r="1.1"/><circle cx="148" cy="22" r=".9"/>' +
+            '<circle cx="196" cy="126" r="1.2"/><circle cx="60" cy="20" r=".8"/>' +
+          '</g>' +
+          /* 해 */
+          '<circle cx="176" cy="70" r="46" fill="url(#sunG)"/>' +
+          '<circle cx="176" cy="70" r="15" fill="#ffe9b8" opacity=".55"/>' +
+          /* 구름 레이어 */
+          '<g opacity=".5" fill="#dff1ff">' +
+            '<ellipse cx="70" cy="92" rx="34" ry="9"/><ellipse cx="88" cy="84" rx="18" ry="7"/>' +
+            '<ellipse cx="180" cy="150" rx="40" ry="10"/><ellipse cx="200" cy="142" rx="20" ry="7"/>' +
+          '</g>' +
+          '<g opacity=".22" fill="#0d2b4a">' +
+            '<ellipse cx="70" cy="99" rx="30" ry="4"/><ellipse cx="180" cy="157" rx="34" ry="5"/>' +
+          '</g>' +
+          /* 비행운 */
+          '<path d="M18 150 C 46 132 76 118 106 110 L 106 118 C 78 126 52 140 30 158 Z" fill="url(#ctr)"/>' +
+          /* 기체 */
+          '<g transform="translate(120 116) rotate(-11)">' +
+            '<animateTransform attributeName="transform" type="translate" values="120 116;120 110;120 116" dur="5.4s" repeatCount="indefinite"/>' +
+            /* 꼬리날개 */
+            '<path d="M-52 2 L-66 -27 L-56 -27 L-38 -1 Z" fill="url(#livery)" stroke="#0d2740" stroke-width="1.4"/>' +
+            '<path d="M-62 -21 L-56 -21 L-52 -9 L-58 -9 Z" fill="#0d2740" opacity=".3"/>' +
+            /* 수평 꼬리 */
+            '<path d="M-50 8 L-68 13 L-66 17 L-48 13 Z" fill="#dfeaf6" stroke="#0d2740" stroke-width="1.1"/>' +
+            /* 동체 */
+            '<path d="M-60 2 C -62 -10 -52 -17 -34 -18 L 44 -18 C 62 -18 76 -12 84 0 C 76 12 62 18 44 18 L -34 18 C -52 17 -62 10 -60 2 Z" fill="url(#fus)" stroke="#0d2740" stroke-width="2"/>' +
+            /* 리버리 라인 */
+            '<path d="M-60 6 C -40 12 30 12 84 0 C 30 9 -40 9 -60 6 Z" fill="url(#livery)" opacity=".95"/>' +
+            '<path d="M-56 -12 C -30 -6 30 -6 74 2 C 30 -2 -30 -2 -56 -12 Z" fill="url(#livery)" opacity=".35"/>' +
+            /* 창문 */
+            '<g fill="#26456a">' +
+              '<rect x="-38" y="-8" width="4.6" height="3.4" rx="1.4"/>' +
+              '<rect x="-28" y="-8" width="4.6" height="3.4" rx="1.4"/>' +
+              '<rect x="-18" y="-8" width="4.6" height="3.4" rx="1.4"/>' +
+              '<rect x="-8" y="-8" width="4.6" height="3.4" rx="1.4"/>' +
+              '<rect x="2" y="-8" width="4.6" height="3.4" rx="1.4"/>' +
+              '<rect x="12" y="-8" width="4.6" height="3.4" rx="1.4"/>' +
+              '<rect x="22" y="-8" width="4.6" height="3.4" rx="1.4"/>' +
+              '<rect x="32" y="-8" width="4.6" height="3.4" rx="1.4"/>' +
+            '</g>' +
+            '<g fill="#ffe1a0" opacity=".9"><rect x="-28" y="-8" width="4.6" height="3.4" rx="1.4"/><rect x="12" y="-8" width="4.6" height="3.4" rx="1.4"/></g>' +
+            /* 콕핏 유리 */
+            '<path d="M83 0 C 79 -5 74 -8 69 -9 L 67 -4 C 72 -3 77 -1 83 0 C 77 1 72 3 67 4 L 69 9 C 74 8 79 5 83 0 Z" fill="url(#glass)" stroke="#0d2740" stroke-width="1.2"/>' +
+            '<path d="M79 -3 C 76 -6 73 -7.4 70 -8.2" stroke="#ffffff" stroke-width="1.8" opacity=".6" fill="none" stroke-linecap="round"/>' +
+            /* 날개 */
+            '<path d="M4 8 L-28 39 L-13 42 L 17 12 Z" fill="#e8f2fc" stroke="#0d2740" stroke-width="1.5"/>' +
+            '<path d="M4 8 L-28 39 L-20 40 L 12 11 Z" fill="url(#livery)" opacity=".22"/>' +
+            '<path d="M-24 36 L-30 44 L-26 44 L-20 38 Z" fill="url(#livery)" stroke="#0d2740" stroke-width="1"/>' +
+            /* 엔진 */
+            '<g transform="translate(-2 20)">' +
+              '<ellipse cx="0" cy="0" rx="15" ry="7" fill="#eaf4ff" stroke="#0d2740" stroke-width="1.5"/>' +
+              '<ellipse cx="0" cy="0" rx="15" ry="7" fill="#9fb6cc" opacity=".25"/>' +
+              '<ellipse cx="-1" cy="0" rx="4.6" ry="6.2" fill="#1b3350"/>' +
+              '<ellipse cx="-2.4" cy="0" rx="2.4" ry="4.6" fill="#7fc4ff" opacity=".8"/>' +
+              '<path d="M-15 0 L-34 0 L-30 4 L-15 4 Z" fill="url(#flame)" opacity=".75">' +
+                '<animate attributeName="opacity" values=".35;.85;.45;.8;.35" dur="1.2s" repeatCount="indefinite"/>' +
+              '</path>' +
+            '</g>' +
+            /* 항법등 */
+            '<circle cx="-58" cy="2" r="2.4" fill="#ff6a6a">' +
+              '<animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/>' +
+            '</circle>' +
+            '<circle cx="-30" cy="42" r="2" fill="#6effc0">' +
+              '<animate attributeName="opacity" values=".2;1;.2" dur="1.6s" repeatCount="indefinite"/>' +
+            '</circle>' +
+          '</g>' +
+          /* 활주로 + 관제탑 */
+          '<path d="M-10 226 C 40 206 200 206 250 226 L 250 240 L -10 240 Z" fill="#0a1f36"/>' +
+          '<path d="M20 224 C 60 212 180 212 220 224" stroke="#3a6a92" stroke-width="2" stroke-dasharray="6 7" fill="none"/>' +
+          '<g fill="#ffe9bd">' +
+            '<circle cx="34" cy="222" r="1.8"/><circle cx="66" cy="216" r="1.6"/><circle cx="104" cy="212" r="1.6"/>' +
+            '<circle cx="146" cy="212" r="1.6"/><circle cx="186" cy="216" r="1.6"/><circle cx="216" cy="221" r="1.8"/>' +
+          '</g>' +
+          '<g transform="translate(228 176)">' +
+            '<rect x="-7" y="10" width="14" height="30" fill="#0c2743"/>' +
+            '<rect x="-11" y="0" width="22" height="12" rx="3" fill="#12365b"/>' +
+            '<rect x="-8" y="3" width="16" height="6" rx="2" fill="#6ee7c8" opacity=".55"/>' +
+            '<circle cx="0" cy="-3" r="2" fill="#ff7f8f"><animate attributeName="opacity" values="1;.2;1" dur="2s" repeatCount="indefinite"/></circle>' +
+          '</g>' +
+        '</g>' +
+        '<circle cx="120" cy="118" r="108" fill="none" stroke="rgba(160,200,255,.25)" stroke-width="1.5"/>' +
+        '<circle cx="120" cy="118" r="94" fill="none" stroke="rgba(160,200,255,.12)" stroke-dasharray="3 8"/>' +
+      '</svg>'
     },
 
     quickLeft: [
