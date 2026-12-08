@@ -3649,6 +3649,17 @@ window.Account = (function () {
     });
   }
 
+  var sdkPromise = {};
+  function ensure(src, timeoutMs) {
+    if (!sdkPromise[src]) {
+      sdkPromise[src] = loadScript(src, timeoutMs).catch(function (e) {
+        delete sdkPromise[src];
+        throw e;
+      });
+    }
+    return sdkPromise[src];
+  }
+
   /* 앱 안(미니앱) 샌드박스처럼 외부 네트워크가 막힌 곳인지 */
   function sandboxed() {
     try {
@@ -3703,7 +3714,8 @@ window.Account = (function () {
       } catch (e) { onFail('google'); }
     };
     if (window.google && google.accounts && google.accounts.oauth2) { run(); return; }
-    loadScript('https://accounts.google.com/gsi/client', 6000).then(run).catch(function () { onFail('blocked'); });
+    ensure('https://accounts.google.com/gsi/client', 6000)
+      .then(function () { run(); }, function () { onFail('blocked'); });
   }
 
   /* ── Kakao JavaScript SDK ─────────────────────────────────────── */
@@ -3797,16 +3809,17 @@ window.Account = (function () {
     return true;
   }
 
+  var KAKAO_SRC = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js';
+
   function kakaoLogin(onProfile, onFail) {
-    try {
-      kakaoInit();
-      kakaoAuthorize();
-    } catch (e) {
-      if (window.Kakao) { onFail('kakao'); return; }
-      loadScript('https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js', 6000)
-        .then(function () { kakaoInit(); kakaoAuthorize(); })
-        .catch(function () { onFail('blocked'); });
-    }
+    var go = function () {
+      try {
+        kakaoInit();
+        kakaoAuthorize();
+      } catch (e) { onFail('kakao'); }
+    };
+    if (window.Kakao && Kakao.isInitialized && Kakao.isInitialized()) { go(); return; }
+    ensure(KAKAO_SRC, 6000).then(function () { go(); }, function () { onFail('blocked'); });
   }
 
   var PROVIDERS = [
@@ -3969,12 +3982,16 @@ window.Account = (function () {
 
     /* 앱 안 샌드박스: 외부 로그인 창 자체가 막히므로 바로 브라우저 열기 안내 */
     if (sandboxed()) {
-      say(MESSAGE.blocked);
-      openBox.hidden = false;
-      openBox.innerHTML =
-        '<a class="kg-btn primary kg-open-link" href="' + target + '" target="_blank" rel="noopener">' +
-        '브라우저에서 열어 로그인</a>' +
-        '<small>' + target.replace('https://', '') + '</small>';
+      showOpen('blocked');
+    } else {
+      /* 미리 SDK를 받아 둔다: 첫 클릭이 바로 로그인 창을 열 수 있고,
+         네트워크가 막힌 곳이면 누르기 전에 브라우저 열기 안내를 보여 준다. */
+      ensure('https://accounts.google.com/gsi/client', 6000).catch(function () {});
+      ensure(KAKAO_SRC, 6000).then(function () {
+        try { kakaoInit(); } catch (e) {}
+      }).catch(function () {
+        if (!wrap._done && !busy) showOpen('blocked');
+      });
     }
   }
 
