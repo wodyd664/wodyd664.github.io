@@ -4286,13 +4286,13 @@ window.Mailbox = (function () {
     // 터치 스탬프 (모바일: 누른 자리에 커서 도장)
     for (var st = cur.stamps.length - 1; st >= 0; st--) {
       var sm = cur.stamps[st]; sm.life += dt;
-      if (sm.life > 1) { cur.stamps.splice(st, 1); continue; }
-      var half = .22;
+      if (sm.life > .7) { cur.stamps.splice(st, 1); continue; }
+      var half = .12;
       var sc, al = 1;
-      if (sm.life < half) { var u = sm.life / half; sc = 1.35 - u * .45; al = u; }
-      else { var u2 = (sm.life - half) / (1 - half); sc = .9 + u2 * .25; al = 1 - u2; }
-      ctx.save(); ctx.globalAlpha = al * .95;
-      ctx.translate(sm.x, sm.y); ctx.scale(sc, sc);
+      if (sm.life < half) { var u = sm.life / half; sc = 1.0 - u * .15; al = u * .9; }
+      else { var u2 = (sm.life - half) / (.7 - half); sc = .85 - u2 * .1; al = (1 - u2) * .85; }
+      ctx.save(); ctx.globalAlpha = al;
+      ctx.translate(sm.x, sm.y); ctx.scale(sc * .78, sc * .78);
       cur.skin.draw(ctx, cur.t);
       ctx.restore();
     }
