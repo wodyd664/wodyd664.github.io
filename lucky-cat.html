@@ -3546,7 +3546,7 @@ window.ZoneBg = (function () {
   function goldMul() { return (1 + 0.3 * (S.upg.gold || 0)) * D().gold * (coopMul() > 1 ? 1.1 : 1); }
   function unitDmg(id) {
     const st = STAT[id];
-    return st.dmg * dmgMul() * tierMul(Art.UNITS[id].r);
+    return st.dmg * dmgMul() * tierMul(Art.UNITS[id].r) * coopMul();
   }
   function unitDps(id, stack) {
     const st = STAT[id];
@@ -3897,7 +3897,7 @@ window.ZoneBg = (function () {
   }
 
   function waveComplete() {
-    const bonus = Math.round((30 + S.wave * 2) * goldMul() * coopMul());
+    const bonus = Math.round((30 + S.wave * 2) * goldMul());
     S.gold += bonus;
     let stones = 0;
     if (S.wave % 5 === 0) stones = 1;
@@ -3990,7 +3990,7 @@ window.ZoneBg = (function () {
     const idx = enemies.indexOf(e);
     if (idx >= 0) enemies.splice(idx, 1);
     const p = enemyPos(e);
-    const gold = Math.round((e.boss ? 50 : e.elite ? 15 : 5) * goldMul() * coopMul());
+    const gold = Math.round((e.boss ? 50 : e.elite ? 15 : 5) * goldMul());
     S.gold += gold;
     killCount++; S.kills = (S.kills || 0) + 1;
     snd('kill');
