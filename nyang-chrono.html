@@ -15221,7 +15221,7 @@ window.Mascots = (function () {
 
     quickLeft: [
       { id: 'vip', icon: '🎟️', label: 'VIP', sub: function () { return 'VIP ' + (window.NyangOps ? NyangOps.vip().lv : 1); }, onClick: function () { openLive('vip'); } },
-      { id: 'shop', icon: '🛒', label: '특별 상점', sub: '패키지 · ₩1,900~', onClick: function () { openLive('shop'); } }
+      { id: 'shop', icon: '🛒', label: '특별 상점', sub: '₩1,900~', onClick: function () { openLive('shop'); } }
     ],
     quickRight: [
       { id: 'recruit', icon: '📣', label: '모집', sub: function () { var s = S(); var n = 0; Object.keys(s.cats || {}).forEach(function (k) { if (s.cats[k] > 0) n++; }); return n + '/5 고용'; }, onClick: function () { goPane('cat'); } },
@@ -15819,7 +15819,7 @@ window.Mascots = (function () {
       confirmName: '전설 무기 · 동료 확정권',
       actMission: { id: 'act', label: '냥이 15번 쓰다듬기', goal: 15 },
       labels: {
-        d: { kill: '모루 100번 두드리기', boss: '관문 왕 1회 격파', ad: '광고 2회 시청' },
+        d: { kill: '모루 100번 두드리기', boss: '왕 1회 격파', ad: '광고 2회 시청' },
         w: { kill: '모루 700번 두드리기', boss: '왕 5회 격파' }
       },
       toast: toast,
