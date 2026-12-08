@@ -7720,39 +7720,73 @@ window.ZoneBg = (function () {
     const W = cv.width, H = cv.height;
     const t = 0.4;
     const pal = {
-      normal: ['#bfe9ff', '#e9f9ff', '#8fd06a'],
-      hard: ['#4a2a4a', '#8a5a7a', '#5a3a2a'],
-      hell: ['#2a1030', '#5a2a6a', '#3a1a3a'],
-      abyss: ['#0b0f1a', '#1a2436', '#0e1420'],
-    }[id] || ['#bfe9ff', '#e9f9ff', '#8fd06a'];
-    const g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, pal[0]); g.addColorStop(0.62, pal[1]); g.addColorStop(0.63, pal[2]); g.addColorStop(1, pal[2]);
+      normal: { sky: ['#bfe9ff', '#e6f7ff'], sun: '#fff6c8', far: '#a9cfe6', ground: '#8fd06a', stone: '#d9d2c0', line: '#9fd28a', glow: '#ffe08a' },
+      hard: { sky: ['#4a2a4a', '#8a5a7a'], sun: '#ffc09a', far: '#5a3a4a', ground: '#5a3a2a', stone: '#7a6252', line: '#c98a6a', glow: '#ff9a6a' },
+      hell: { sky: ['#2a1030', '#5a2a6a'], sun: '#ff9ad0', far: '#3a1a4a', ground: '#3a1a3a', stone: '#5c3a64', line: '#c06bff', glow: '#e08aff' },
+      abyss: { sky: ['#0b0f1a', '#1a2436'], sun: '#9ab8ff', far: '#121a28', ground: '#0e1420', stone: '#2a3448', line: '#6a5a9a', glow: '#8fa8ff' },
+    }[id] || { sky: ['#bfe9ff', '#e6f7ff'], sun: '#fff6c8', far: '#a9cfe6', ground: '#8fd06a', stone: '#d9d2c0', line: '#9fd28a', glow: '#ffe08a' };
+    const GY = H * 0.72;
+
+    // 하늘
+    const g = c.createLinearGradient(0, 0, 0, GY);
+    g.addColorStop(0, pal.sky[0]); g.addColorStop(1, pal.sky[1]);
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    // 땅
-    c.fillStyle = 'rgba(0,0,0,.08)';
-    c.beginPath(); c.ellipse(W * 0.4, H * 0.72, W * 0.5, H * 0.18, 0, 0, 7); c.fill();
-    // 몬스터들
-    const mobs = id === 'normal' ? ['slime', 'slime', 'bat'] : id === 'hard' ? ['gob', 'bat', 'skull'] : ['skull', 'elite', 'boss'];
-    mobs.forEach(function (k, i) {
-      const x = W * (0.2 + i * 0.24), y = H * (0.62 + (i % 2) * 0.06);
-      try { Art.drawMob(c, x, y, id === 'normal' ? 62 : 72, k === 'boss' ? 'boss' : k, t + i, 1); } catch (e) { }
-    });
-    // 영웅 냥이
-    try { Art.drawCat(c, W * 0.66, H * 0.66, 108, 'nyan', t, { noAura: true }); } catch (e) { }
-    // 이펙트
+    // 광원
+    const lg = c.createRadialGradient(W * 0.78, H * 0.16, 2, W * 0.78, H * 0.16, H * 0.42);
+    lg.addColorStop(0, pal.sun); lg.addColorStop(0.18, pal.glow + '88'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = lg; c.fillRect(0, 0, W, GY);
+    // 별 (어두운 난이도)
     if (id === 'hell' || id === 'abyss') {
-      c.fillStyle = 'rgba(180,80,255,.18)';
-      for (let i = 0; i < 14; i++) {
-        const x = (i * 97) % W, y = H - ((i * 53) % H);
-        c.beginPath(); c.arc(x, y, 6 + (i % 4) * 4, 0, 7); c.fill();
+      for (let i = 0; i < 26; i++) {
+        c.fillStyle = 'rgba(255,255,255,' + (0.2 + (i % 4) * 0.15) + ')';
+        c.beginPath(); c.arc((i * 61) % W, (i * 37) % (H * 0.5), 1 + (i % 2) * 0.6, 0, 7); c.fill();
       }
     }
+    // 원경 능선
+    c.fillStyle = pal.far; c.globalAlpha = 0.7;
+    c.beginPath(); c.moveTo(0, GY);
+    [[0, GY - 26], [W * .18, GY - 48], [W * .34, GY - 30], [W * .52, GY - 58], [W * .7, GY - 34], [W * .86, GY - 50], [W, GY - 28]].forEach(function (p) { c.lineTo(p[0], p[1]); });
+    c.lineTo(W, GY); c.closePath(); c.fill(); c.globalAlpha = 1;
+
+    // 바닥
+    const fg = c.createLinearGradient(0, GY, 0, H);
+    fg.addColorStop(0, pal.stone); fg.addColorStop(1, pal.ground);
+    c.fillStyle = fg; c.fillRect(0, GY, W, H - GY);
+    // 바닥 라인
+    c.strokeStyle = pal.line; c.globalAlpha = .5; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(0, GY + .5); c.lineTo(W, GY + .5); c.stroke(); c.globalAlpha = 1;
+    // 룬 아치
+    c.save();
+    c.translate(W * .58, GY + 6); c.scale(1, .26);
+    c.strokeStyle = pal.line; c.globalAlpha = .3; c.lineWidth = 2.4;
+    c.beginPath(); c.arc(0, 0, W * .3, 0, 7); c.stroke();
+    c.globalAlpha = .18; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(0, 0, W * .23, 0, 7); c.stroke();
+    c.restore();
+
+    // 몬스터
+    const mobs = id === 'normal' ? ['slime', 'slime', 'bat'] : id === 'hard' ? ['gob', 'bat', 'skull'] : ['skull', 'elite', 'boss'];
+    mobs.forEach(function (k, i) {
+      const x = W * (0.14 + i * 0.16), y = GY - 2 + (i % 2) * 3;
+      const sz = k === 'boss' ? 66 : k === 'elite' ? 46 : 40;
+      try { Art.drawMob(c, x, y, sz, k, t + i, 1); } catch (e) { }
+    });
+    // 영웅 냥이
+    try { Art.drawCat(c, W * 0.72, GY - 6, 96, 'nyan', t, { noAura: true }); } catch (e) { }
+    // 이펙트
+    if (id === 'hell' || id === 'abyss') {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      const eg = c.createRadialGradient(W * .5, GY - 30, 2, W * .5, GY - 30, W * .3);
+      eg.addColorStop(0, pal.glow + '66'); eg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = eg; c.beginPath(); c.arc(W * .5, GY - 30, W * .3, 0, 7); c.fill();
+      c.restore();
+    }
     if (id === 'abyss') {
-      c.fillStyle = 'rgba(4,6,12,.55)'; c.fillRect(0, 0, W, H);
+      c.fillStyle = 'rgba(4,6,12,.35)'; c.fillRect(0, 0, W, H);
     }
     // 비네트
-    const v = c.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, H * 0.95);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(30,18,8,.35)');
+    const v = c.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, H * 1.05);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(30,18,8,.42)');
     c.fillStyle = v; c.fillRect(0, 0, W, H);
   }
   function pickDiff(id) {
