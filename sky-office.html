@@ -809,6 +809,9 @@ body[data-pane="world"] #toasts{bottom:calc(238px + var(--safeb))}
   color: #f9f4ea; font-family: Jua, "Apple SD Gothic Neo", system-ui, sans-serif;
   animation: kgUpCard .26s cubic-bezier(.2,.9,.3,1.1) both;
 }
+/* 게임 CSS 의 .card 규칙(스카이 사무실 카드)이 코치 카드를 가로채지 않도록 리셋 */
+.kg-coach .card{display:block;align-items:initial;gap:0;max-width:none;margin:0;box-sizing:border-box}
+
 @keyframes kgUpCard {
   from { transform: translateX(-50%) translateY(18px); opacity: .5; }
   to { transform: translateX(-50%) translateY(0); opacity: 1; }
@@ -1361,7 +1364,395 @@ body.kgl-open #app{overflow:hidden}
 .kgl.t-air .kgl-code{color:#bfe6ff;border-color:rgba(160,210,255,.35)}
 
 </style>
-<!-- 스카이 오피스 타이쿤 v1.2.0 (2026-12-08) · 로비 허브 + 난이도 선택 + 5탭 -->
+<style>
+/* kit/living.css — 등급 바 · 커서 스킨 · 마스코트 레이어 · 승급 연출 · 유리 광택 폴리시
+   (냥이 키우기 · 스카이 오피스 공용) */
+
+/* ─────────────── 등급 · 목표 바 ─────────────── */
+.kgr-host{position:relative;z-index:4;display:block}
+.goalbar.kgr-host{padding:0;background:none;border:0;height:auto;margin:6px 10px 0;white-space:normal;overflow:visible}
+#goalbar.kgr-host{margin:7px 0 8px}
+.goalbar.kgr-host>span{overflow:visible}
+.kgr{
+  position:relative;display:flex;flex-direction:column;gap:4px;
+  padding:7px 10px 8px;border-radius:14px;
+  border:1px solid rgba(255,210,150,.22);
+  background:
+    linear-gradient(180deg, rgba(255,236,206,.10), rgba(255,205,140,.035) 40%, rgba(0,0,0,0) 100%),
+    linear-gradient(135deg, rgba(60,34,22,.72), rgba(32,20,16,.60));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.35), 0 6px 16px rgba(0,0,0,.28);
+  backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+  overflow:hidden;
+  --kgr-a:#ffcf7a;--kgr-b:#ff9a5c;
+  transition:border-color .3s, box-shadow .3s;
+}
+.kgr::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.07) 45%, transparent 60%);
+  transform:translateX(-120%);
+  animation:kgrSheen 7s ease-in-out infinite;
+}
+@keyframes kgrSheen{0%,72%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.kgr-top{
+  display:flex;align-items:center;gap:7px;width:100%;
+  background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;
+  min-width:0;
+}
+.kgr-badge{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}
+.kgr-ic{
+  flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-style:normal;
+  background:radial-gradient(120% 120% at 30% 15%, #fff3d0, #ffcf7a 45%, #e08a3c 100%);
+  box-shadow:0 4px 10px rgba(255,150,60,.32), inset 0 1px 0 rgba(255,255,255,.8), inset 0 -2px 4px rgba(140,70,10,.28);
+  border:1px solid rgba(120,60,10,.35);
+}
+.kgr-nm{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.kgr-nm b{
+  font-size:12px;color:#fff4dd;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 1px 6px rgba(255,180,90,.35);
+}
+.kgr-nm em{
+  font-family:"Galmuri","Galmuri11",monospace;font-style:normal;font-size:9px;color:#ffce8e;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95;margin-top:1px;
+}
+.kgr-nums{display:flex;align-items:center;gap:5px;flex:none}
+.kgr-nums>span{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:3px 6px;border-radius:8px;font-size:9.5px;color:#ffe9c8;
+  background:rgba(255,225,180,.09);border:1px solid rgba(255,215,170,.16);
+}
+.kgr-nums i{font-style:normal;font-size:9px;opacity:.95;filter:drop-shadow(0 0 4px rgba(255,190,110,.4))}
+.kgr-nums b{font-family:"Galmuri","Galmuri11",monospace;font-weight:400;font-size:10px;color:#fff6e4;letter-spacing:-.02em}
+.kgr-chev{flex:none;color:#ffcf9a;font-size:13px;opacity:.7;margin-left:1px}
+.kgr-line{display:flex;align-items:center;gap:7px;min-width:0}
+.kgr-goal{
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:5px;
+  font-size:10.5px;color:#ffe6c6;white-space:nowrap;overflow:hidden;
+}
+.kgr-goal i{font-style:normal;font-size:10px;flex:none;filter:drop-shadow(0 0 5px rgba(255,180,90,.4))}
+.kgr-goal b{font-weight:400;font-size:10.5px;color:#fff1da;overflow:hidden;text-overflow:ellipsis}
+.kgr-goal em{font-style:normal;font-family:"Galmuri","Galmuri11",monospace;font-size:9px;color:#ffbe86;flex:none;opacity:.9}
+.kgr-goal .gb-next{display:none}
+.kgr-gtxt{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kgr-prog{flex:none;display:flex;align-items:center;gap:5px}
+.kgr-prog>i{
+  display:block;width:58px;height:6px;border-radius:99px;overflow:hidden;
+  background:rgba(0,0,0,.38);box-shadow:inset 0 1px 2px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,220,180,.10);
+}
+.kgr-prog u{
+  display:block;height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,#ffb347,#ffd97a 55%,#fff3c8);
+  box-shadow:0 0 8px rgba(255,190,90,.6);
+  transition:width .5s cubic-bezier(.2,.8,.2,1);
+}
+.kgr-prog b{
+  font-family:"Galmuri","Galmuri11",monospace;font-weight:400;font-size:9px;color:#ffd59a;letter-spacing:-.03em;
+}
+.kgr.hot{border-color:rgba(255,200,110,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 1px rgba(255,190,90,.22), 0 6px 20px rgba(255,150,60,.22)}
+/* 관문 왕 */
+.boss-hud.gate{border-color:rgba(255,196,90,.62);background:linear-gradient(180deg, rgba(56,32,10,.9), rgba(30,18,8,.78));box-shadow:0 6px 22px rgba(255,150,40,.24), inset 0 1px 0 rgba(255,255,255,.1)}
+.boss-hud.gate .bh-stage{color:#ffd479}
+.boss-hud.gate #bossSub{color:#ffe0a8}
+.boss-hud.gate .bh-bar i{background:linear-gradient(90deg,#ff9a3c,#ffd479)}
+.kgr.hot .kgr-prog u{animation:kgrGlow 1.4s ease-in-out infinite}
+@keyframes kgrGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+
+/* 스카이(air) 테마 */
+.kgr-air{
+  border-color:rgba(130,216,255,.28);
+  background:
+    linear-gradient(180deg, rgba(190,230,255,.12), rgba(130,200,255,.04) 42%, rgba(0,0,0,0) 100%),
+    linear-gradient(135deg, rgba(12,42,72,.82), rgba(8,24,44,.64));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), inset 0 -1px 0 rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.32);
+}
+.kgr-air .kgr-ic{
+  background:radial-gradient(120% 120% at 30% 15%, #eaf9ff, #9fe0ff 45%, #3f8fc4 100%);
+  border-color:rgba(20,80,120,.45);color:#0c2b45;
+  box-shadow:0 4px 10px rgba(70,180,255,.3), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -2px 4px rgba(20,70,110,.28);
+}
+.kgr-air .kgr-nm b{color:#eaf7ff;text-shadow:0 1px 6px rgba(120,210,255,.4)}
+.kgr-air .kgr-nm em{color:#a8e1ff}
+.kgr-air .kgr-nums>span{background:rgba(160,220,255,.10);border-color:rgba(150,215,255,.18);color:#dcf2ff}
+.kgr-air .kgr-nums b{color:#f2fbff}
+.kgr-air .kgr-prog u{background:linear-gradient(90deg,#4fd3ff,#9fe8ff 55%,#eafcff);box-shadow:0 0 8px rgba(120,220,255,.6)}
+.kgr-air .kgr-prog b{color:#b6e7ff}
+.kgr-air .kgr-goal{color:#dcf2ff}
+.kgr-air .kgr-goal b{color:#f2fbff}
+.kgr-air .kgr-goal em{color:#8fd7ff}
+
+/* ─────────────── 로드맵 시트 ─────────────── */
+/* 로비 헤더 등급 칩 */
+.kgl-rank{
+  display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;padding:4px 9px 4px 5px;
+  border-radius:10px;text-align:left;color:#ffe7c4;
+  background:linear-gradient(90deg, rgba(255,205,140,.16), rgba(255,150,80,.04));
+  border:1px solid rgba(255,205,140,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.kgl-rkic{
+  flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:11px;
+  background:radial-gradient(120% 120% at 30% 15%, #fff3d0, #ffcf7a 46%, #e08a3c);
+  box-shadow:0 2px 6px rgba(255,150,60,.3), inset 0 1px 0 rgba(255,255,255,.75);
+}
+.kgl-rkt{display:flex;flex-direction:column;line-height:1.05;min-width:0;flex:none}
+.kgl-rkt b{font-size:9.5px;font-weight:800;color:#fff2dd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kgl-rkt em{font-style:normal;font-size:8px;font-weight:700;color:#ffbe86;opacity:.9;white-space:nowrap}
+.kgl-rkbar{flex:1;min-width:30px;height:4px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;margin-left:2px;box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+.kgl-rkbar u{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ffb347,#ffe6a8);box-shadow:0 0 6px rgba(255,190,90,.6);transition:width .4s}
+.kgl-rkpct{flex:none;font-family:"Galmuri","Galmuri11",monospace;font-size:8.5px;color:#ffd59a}
+.kgl-rank.hot{border-color:rgba(255,200,110,.65);box-shadow:0 0 0 1px rgba(255,190,90,.2), 0 0 14px rgba(255,150,60,.24)}
+.kgl.t-air .kgl-rank{background:linear-gradient(90deg, rgba(150,215,255,.16), rgba(60,120,190,.05));border-color:rgba(150,215,255,.32);color:#dcf2ff}
+.kgl.t-air .kgl-rkic{background:radial-gradient(120% 120% at 30% 15%, #eaf9ff, #9fe0ff 46%, #3f8fc4)}
+.kgl.t-air .kgl-rkt b{color:#eaf7ff}
+.kgl.t-air .kgl-rkt em{color:#8fd7ff}
+.kgl.t-air .kgl-rkbar u{background:linear-gradient(90deg,#4fd3ff,#eafcff)}
+.kgl.t-air .kgl-rkpct{color:#b6e7ff}
+
+/* 로드맵 시트 */
+.kgr-modal[hidden],.kgr-cerb[hidden],.kgcur-modal[hidden]{display:none}
+.kgr-modal{
+  position:fixed;inset:0;z-index:9700;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(6,4,10,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;transition:opacity .22s ease;padding:0;
+}
+.kgr-modal.on{opacity:1}
+.kgr-sheet{
+  width:100%;max-width:440px;max-height:88vh;overflow-y:auto;
+  border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,#241a15 0%,#1a1310 100%);
+  border:1px solid rgba(255,210,150,.18);border-bottom:0;
+  box-shadow:0 -20px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+  transform:translateY(14px);transition:transform .26s cubic-bezier(.2,.9,.2,1);
+}
+.kgr-modal.on .kgr-sheet{transform:translateY(0)}
+.kgr-shead{position:relative;padding-right:34px;margin-bottom:12px}
+.kgr-seyebrow{font-family:"Galmuri","Galmuri11",monospace;font-size:9px;letter-spacing:.14em;color:#ffb877;text-transform:uppercase}
+.kgr-shead h3{margin:3px 0 0;font-size:18px;color:#fff3dd;font-weight:400}
+.kgr-sx{
+  position:absolute;right:0;top:0;width:30px;height:30px;border-radius:50%;
+  border:1px solid rgba(255,220,180,.18);background:rgba(255,220,180,.07);color:#ffd9a8;font-size:13px;
+}
+.kgr-curcard{
+  display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;margin-bottom:12px;
+  background:linear-gradient(135deg, rgba(255,200,120,.16), rgba(255,150,80,.05));
+  border:1px solid rgba(255,200,130,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+}
+.kgr-curbadge{
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none;
+  background:radial-gradient(120% 120% at 30% 15%, #fff6dd, #ffd27f 48%, #e08a3c);
+  box-shadow:0 6px 14px rgba(255,150,60,.3), inset 0 1px 0 rgba(255,255,255,.85);
+  border:1px solid rgba(120,60,10,.3);
+}
+.kgr-curinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.kgr-curinfo span{font-size:9px;color:#ffbe86;font-family:"Galmuri","Galmuri11",monospace;letter-spacing:.04em}
+.kgr-curinfo b{font-size:15px;color:#fff4e2;font-weight:400}
+.kgr-curinfo em{font-style:normal;font-size:10px;color:#e8c9a8;font-family:"Galmuri","Galmuri11",monospace}
+.kgr-curbuff{flex:none;text-align:right;display:flex;flex-direction:column;gap:1px}
+.kgr-curbuff span{font-size:9px;color:#c9a98a}
+.kgr-curbuff b{font-size:16px;color:#ffd479;font-family:"Galmuri","Galmuri11",monospace;font-weight:400}
+.kgr-list{display:flex;flex-direction:column;gap:7px}
+.kgr-boost{display:none;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.kgr-bst{
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 7px;
+  border-radius:12px;border:1px solid rgba(255,200,120,.26);
+  background:linear-gradient(180deg, rgba(255,200,120,.12), rgba(255,150,80,.04));color:#ffe9c8;
+}
+.kgr-bst span{font-size:17px;line-height:1.1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.4))}
+.kgr-bst b{font-size:10px;font-weight:400;color:#fff1d8}
+.kgr-bst em{font-style:normal;font-family:"Galmuri","Galmuri11",monospace;font-size:8px;color:#e0b98f;text-align:center;line-height:1.25}
+.kgr-bst.off{opacity:.5}
+.kgr-bst:active{transform:scale(.97)}
+.kgr-row{
+  display:flex;gap:9px;padding:10px;border-radius:13px;
+  background:rgba(255,235,210,.04);border:1px solid rgba(255,215,170,.10);
+}
+.kgr-row.done{border-color:rgba(120,220,160,.22);background:rgba(90,200,140,.06)}
+.kgr-row.on{
+  border-color:rgba(255,200,120,.55);
+  background:linear-gradient(135deg, rgba(255,200,120,.16), rgba(255,150,80,.05));
+  box-shadow:0 0 0 1px rgba(255,190,90,.18), 0 6px 16px rgba(255,150,60,.12);
+}
+.kgr-row.next{border-style:dashed;border-color:rgba(255,200,120,.3)}
+.kgr-ric{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:15px;background:rgba(255,225,180,.09);border:1px solid rgba(255,220,180,.12)}
+.kgr-row.on .kgr-ric{background:rgba(255,200,120,.2)}
+.kgr-rbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.kgr-rtop{display:flex;align-items:center;gap:6px}
+.kgr-rtop b{font-size:12.5px;color:#fff2dc;font-weight:400}
+.kgr-rtop u{font-style:normal;margin-left:auto;font-family:"Galmuri","Galmuri11",monospace;font-size:8.5px;padding:1px 6px;border-radius:99px;text-decoration:none}
+.kgr-now{background:rgba(255,200,120,.2);color:#ffd479;border:1px solid rgba(255,200,120,.35)}
+.kgr-ok{background:rgba(110,220,160,.14);color:#8ff0c0;border:1px solid rgba(110,220,160,.28)}
+.kgr-lock{background:rgba(255,255,255,.05);color:#c6b3a2;border:1px solid rgba(255,255,255,.08)}
+.kgr-rbody em{font-style:normal;font-size:10px;color:#c9b3a0}
+.kgr-rbar{display:block;height:4px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:2px}
+.kgr-rbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb347,#ffe6a8)}
+.kgr-rrew{font-size:9.5px;color:#ffd08a;font-family:"Galmuri","Galmuri11",monospace}
+.kgr-sfoot{
+  display:flex;align-items:center;gap:10px;margin-top:12px;
+  position:sticky;bottom:-18px;padding:10px 0 4px;
+  background:linear-gradient(180deg, rgba(26,19,16,0), #1a1310 38%);
+  z-index:2;
+}
+.kgr-fnote{flex:1;font-size:10.5px;color:#e2c8ad;line-height:1.4}
+.kgr-fnote b{color:#fff2dc;font-weight:400}
+.kgr-cta{
+  flex:none;padding:9px 14px;border-radius:12px;border:1px solid rgba(255,200,120,.45);
+  background:linear-gradient(180deg,#ffe0a8,#ffb45c);color:#3a1f08;font-weight:700;font-size:11.5px;
+  box-shadow:0 6px 14px rgba(255,150,60,.28), inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+/* ─────────────── 승급 연출 ─────────────── */
+.kgr-cerb{
+  position:fixed;inset:0;z-index:9800;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 45%, rgba(90,50,16,.55), rgba(6,4,10,.82) 62%);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  opacity:0;transition:opacity .3s ease;padding:20px;
+}
+.kgr-cerb.on{opacity:1}
+.kgr-rings{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.kgr-rings i{
+  position:absolute;width:240px;height:240px;border-radius:50%;
+  border:1px solid rgba(255,210,140,.35);
+  animation:kgrRing 2.6s ease-out infinite;
+}
+.kgr-rings i:nth-child(2){animation-delay:.5s;border-color:rgba(255,230,170,.22)}
+.kgr-rings i:nth-child(3){animation-delay:1s;border-color:rgba(255,190,110,.16)}
+@keyframes kgrRing{0%{transform:scale(.45);opacity:0}18%{opacity:.9}100%{transform:scale(2.1);opacity:0}}
+.kgr-ccard{
+  position:relative;width:min(340px,90vw);padding:22px 18px 18px;border-radius:22px;text-align:center;
+  background:linear-gradient(180deg, rgba(52,32,20,.96), rgba(26,17,12,.98));
+  border:1px solid rgba(255,210,140,.4);
+  box-shadow:0 30px 70px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.16), 0 0 0 1px rgba(255,190,90,.12);
+  transform:translateY(10px) scale(.97);transition:transform .34s cubic-bezier(.2,.9,.2,1);
+}
+.kgr-cerb.on .kgr-ccard{transform:translateY(0) scale(1)}
+.kgr-ctiny{font-family:"Galmuri","Galmuri11",monospace;font-size:9px;letter-spacing:.22em;color:#ffc27a}
+.kgr-cbadge{
+  position:relative;width:84px;height:84px;margin:10px auto 6px;border-radius:26px;display:grid;place-items:center;
+  background:radial-gradient(120% 120% at 30% 15%, #fff8e2, #ffd27f 46%, #e08a3c);
+  box-shadow:0 14px 30px rgba(255,150,50,.36), inset 0 2px 0 rgba(255,255,255,.9), inset 0 -3px 6px rgba(140,70,10,.3);
+  border:1px solid rgba(120,60,10,.35);
+}
+.kgr-cbadge i{font-size:40px;font-style:normal;line-height:1}
+.kgr-cbadge em{
+  position:absolute;right:-8px;bottom:-8px;font-style:normal;font-family:"Galmuri","Galmuri11",monospace;
+  font-size:11px;padding:2px 7px;border-radius:99px;color:#3a1f08;background:linear-gradient(180deg,#ffeaa8,#ffc75a);
+  border:1px solid rgba(120,60,10,.3);box-shadow:0 3px 8px rgba(0,0,0,.35);
+}
+.kgr-ccard h2{margin:4px 0 2px;font-size:20px;color:#fff4e0;font-weight:400;text-shadow:0 2px 14px rgba(255,180,90,.35)}
+.kgr-ccard p{margin:0;font-size:11px;color:#e3c8aa}
+.kgr-crew{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:10px 0 12px}
+.kgr-crew span{
+  font-size:10px;padding:4px 9px;border-radius:99px;color:#ffe9c4;
+  background:rgba(255,200,120,.12);border:1px solid rgba(255,200,120,.28);
+}
+.kgr-cok{
+  width:100%;padding:11px;border-radius:14px;border:1px solid rgba(255,210,140,.5);
+  background:linear-gradient(180deg,#ffe3ad,#ffb45c);color:#3a1f08;font-weight:700;font-size:13px;
+  box-shadow:0 8px 18px rgba(255,140,50,.3), inset 0 1px 0 rgba(255,255,255,.75);
+}
+
+/* ─────────────── 커서 스킨 ─────────────── */
+.kgcur-modal[hidden]{display:none}
+.kgcur-modal[hidden]{display:none}
+.kgcur-modal{
+  position:fixed;inset:0;z-index:9750;display:grid;place-items:center;padding:20px;
+  background:rgba(8,5,12,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;transition:opacity .22s;padding:20px;
+}
+.kgcur-modal.on{opacity:1}
+.kgcur-card{
+  width:min(360px,92vw);padding:16px;border-radius:20px;
+  background:linear-gradient(180deg,#241a15,#1a1310);
+  border:1px solid rgba(255,215,170,.2);
+  box-shadow:0 24px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1);
+  transform:translateY(8px) scale(.98);transition:transform .24s cubic-bezier(.2,.9,.2,1);
+}
+.kgcur-modal.on .kgcur-card{transform:translateY(0) scale(1)}
+.kgcur-head{display:flex;align-items:center;justify-content:space-between}
+.kgcur-head b{font-size:15px;color:#fff2dc;font-weight:400}
+.kgcur-x{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,220,180,.18);background:rgba(255,220,180,.07);color:#ffd9a8;font-size:12px}
+.kgcur-sub{margin:6px 0 12px;font-size:10.5px;color:#cfb49b;line-height:1.5}
+.kgcur-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kgcur-item{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px 9px;
+  border-radius:14px;border:1px solid rgba(255,220,180,.12);background:rgba(255,235,210,.04);
+  color:#f0dcc6;font-size:10px;transition:transform .15s, border-color .2s, background .2s;
+}
+.kgcur-item:active{transform:scale(.96)}
+.kgcur-em{font-size:22px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.kgcur-item b{font-weight:400;font-size:10px;color:#e9d5c0}
+.kgcur-item i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#3d2d24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.kgcur-item.on{border-color:rgba(255,200,120,.6);background:linear-gradient(135deg, rgba(255,200,120,.18), rgba(255,150,80,.06));box-shadow:0 0 0 1px rgba(255,190,90,.16), 0 8px 18px rgba(255,150,60,.14)}
+.kgcur-item.on i{background:#ffcf7a;box-shadow:0 0 8px rgba(255,200,110,.9)}
+.kgcur-foot{margin-top:11px;text-align:center;font-size:9.5px;color:#a8927f;font-family:"Galmuri","Galmuri11",monospace}
+
+/* 손끝 파문 · 스프라이트 */
+.kgrip{position:fixed;z-index:8750;pointer-events:none;transform:translate(-50%,-50%);width:0;height:0}
+.kgrip i{
+  position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;
+  border:1.5px solid rgba(255,225,170,.85);transform:translate(-50%,-50%) scale(.4);
+  animation:kgRip .62s cubic-bezier(.2,.8,.2,1) forwards;
+}
+.kgrip i:nth-child(2){border-color:rgba(255,255,255,.45);animation-delay:.06s}
+.kgrip u{
+  position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle,#fff9e2,#ffcf7a);transform:translate(-50%,-50%);
+  box-shadow:0 0 12px rgba(255,210,130,.9);
+  animation:kgDot .5s ease-out forwards;
+}
+.kgrip.touch i{border-width:2px;width:18px;height:18px}
+.kgtcur{
+  position:fixed;left:0;top:0;z-index:8740;pointer-events:none;font-size:20px;line-height:1;
+  opacity:0;transition:opacity .18s;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45));
+  will-change:transform;
+}
+.kgtcur.on{opacity:.95}
+@keyframes kgRip{0%{transform:translate(-50%,-50%) scale(.3);opacity:.9}100%{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
+@keyframes kgDot{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+
+/* 마스코트 캔버스 */
+.kgm-cv{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;border-radius:inherit;
+}
+
+/* ─────────────── 유리 · 금속 폴리시 ─────────────── */
+.kgl-bg .kgl-cloud{animation:kglDrift 46s linear infinite}
+.kgl-bg .kgl-cloud.c2{animation-duration:62s;animation-delay:-14s}
+.kgl-bg .kgl-cloud.c3{animation-duration:78s;animation-delay:-30s}
+@keyframes kglDrift{0%{transform:translateX(-8%)}50%{transform:translateX(8%)}100%{transform:translateX(-8%)}}
+.kgl-bg .kgl-sun{animation:kglSun 7s ease-in-out infinite}
+@keyframes kglSun{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+.kgl-bg::after{
+  content:"";position:absolute;inset:-10% -10% auto;height:80%;pointer-events:none;
+  background:linear-gradient(102deg, transparent 34%, rgba(255,240,200,.13) 42%, rgba(255,225,170,.05) 48%, transparent 56%);
+  transform:rotate(-4deg);mix-blend-mode:screen;opacity:.7;
+  animation:kglRay 11s ease-in-out infinite;
+}
+@keyframes kglRay{0%,100%{opacity:.45;transform:rotate(-4deg) translateY(-6px)}50%{opacity:.85;transform:rotate(-4deg) translateY(6px)}}
+.kgl-start{position:relative;overflow:hidden}
+.kgl-start::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg, transparent 32%, rgba(255,255,255,.55) 46%, transparent 60%);
+  transform:translateX(-130%);animation:kglSweep 4.6s ease-in-out infinite;
+}
+@keyframes kglSweep{0%,68%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.kgl-chip,.kgl-rail,.kgl-mode,.kgl-start,.kgl-sml{backface-visibility:hidden;transform:translateZ(0)}
+.kgl-art{animation:kglFloat 6.5s ease-in-out infinite}
+@keyframes kglFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.kgl-av{box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 4px 10px rgba(0,0,0,.35)}
+
+/* 스카이 사무실 카드 광택 */
+.card,.nextcard,.boost,.wc{position:relative}
+.card::after,.nextcard::after,.wc::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(160deg, rgba(255,255,255,.09), transparent 42%);
+}
+@media (prefers-reduced-motion: reduce){
+  .kgr::after,.kgr-prog u,.kgl-bg::after,.kgl-start::after,.kgl-art,.kgl-bg .kgl-cloud,.kgl-bg .kgl-sun{animation:none}
+}
+
+</style>
+<!-- 스카이 오피스 타이쿤 v1.4.0 (2026-12-08) · 살아 움직이는 마스코트 + 커서 스킨 + 등급 성장 로드맵 -->
 
 <!-- ONE store H5 Game SDK v1.2.0 (lifecycle only). 일반 브라우저에서는 조용히 무시된다. -->
 <script type="module">
@@ -4162,7 +4553,7 @@ window.World = (function () {
   'use strict';
 
   var SAVE_KEY = 'skyoffice.save.v1';
-  var VERSION = '1.0.0';
+  var VERSION = '1.4.0';
 
   var ROUTES = [
     { id: 'jeju',    city: '제주',  label: '서울 → 제주',    pay: 320,   time: 6.0,  cost: 0,        plane: 'prop',     pname: '경비행기',   color: '#6ee7c8' },
@@ -4328,6 +4719,7 @@ window.World = (function () {
     if (state.boostUntil > t) m *= 2;
     if (state.goldUntil > t) m *= 3;
     if (state.skillMoraleUntil && state.skillMoraleUntil > t) m *= 2.5;
+    if (window.Rank) { try { m *= Rank.mul(); } catch (e) {} }
     return m;
   }
   function incomeMult(t) {
@@ -4757,6 +5149,8 @@ window.World = (function () {
       '<button class="toggle ' + (state.haptic ? 'on' : '') + '" id="tgHaptic"></button></div>' +
       '<div class="setrow"><div class="lab"><b>하단 배너</b><span>광고 지면 표시</span></div>' +
       '<button class="toggle ' + (!state.bannerHidden ? 'on' : '') + '" id="tgBanner"></button></div>' +
+      '<div class="setrow"><div class="lab"><b>커서 스킨</b><span>뾱뾱 소리·손끝 이펙트</span></div>' +
+      '<button class="btn-sub" id="btnCursorSky">바꾸기</button></div>' +
       '<div class="row"><button class="btn-sub" data-close>닫기</button>' +
       '<button class="btn-main" id="btnReset">저장 초기화</button></div>' +
       '<p class="tiny">현금·현물 환전 요소는 없습니다. 모든 재화는 게임 안에서만 쓰입니다.<br>문의: wodyddldl664@gmail.com</p>' +
@@ -4783,6 +5177,10 @@ window.World = (function () {
       save();
     });
     var rb = host.querySelector('#btnReset');
+    var cb = host.querySelector('#btnCursorSky');
+    if (cb) cb.addEventListener('click', function () {
+      if (window.Mascots) { Mascots.openPicker(); sfx('ui'); }
+    });
     rb.addEventListener('click', function () {
       if (resetArmed && nowMs() - resetArmed < 3200) {
         try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
@@ -5212,7 +5610,10 @@ window.World = (function () {
     _save: save,
     _sfx: sfx,
     _haptic: haptic,
-    _perSecond: perSecond
+    _perSecond: perSecond,
+    _startAd: startAd,
+    _nextRoute: nextRoute,
+    _unlocked: unlockedCount
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -5458,6 +5859,7 @@ window.Lobby = (function () {
           '<div class="kgl-topr">' +
             '<button class="kgl-icobtn" id="kglFriend" aria-label="친구">👥<i class="kgl-dot" hidden></i></button>' +
             '<button class="kgl-icobtn" id="kglMail" aria-label="우편함">✉️<i class="kgl-dot" id="kglMailDot" hidden></i></button>' +
+            '<button class="kgl-icobtn cur" id="kglCursor" aria-label="커서 스킨">🖱️</button>' +
             '<button class="kgl-icobtn" id="kglMenu" aria-label="메뉴">☰</button>' +
           '</div>' +
         '</div>' +
@@ -5466,6 +5868,12 @@ window.Lobby = (function () {
           '<button class="kgl-chip" id="kglGoldC"><span>🪙</span><b id="kglGold">0</b><i>+</i></button>' +
           '<button class="kgl-chip" id="kglGemC"><span>💠</span><b id="kglGem">0</b><i>+</i></button>' +
         '</div>' +
+        '<button class="kgl-rank" id="kglRank">' +
+          '<span class="kgl-rkic" id="kglRankIc">🔨</span>' +
+          '<span class="kgl-rkt"><b id="kglRankNm">초보 대장장이</b><em id="kglRankNext">성장 로드맵</em></span>' +
+          '<span class="kgl-rkbar"><u id="kglRankFill"></u></span>' +
+          '<span class="kgl-rkpct" id="kglRankPct">0/0</span>' +
+        '</button>' +
       '</header>' +
       '<div class="kgl-main">' +
         '<div class="kgl-left" id="kglLeft"></div>' +
@@ -5534,6 +5942,10 @@ window.Lobby = (function () {
     $('kglFriend2').addEventListener('click', function () { call('friend'); sfx('ui'); });
     $('kglFriend').addEventListener('click', function () { call('friend'); sfx('ui'); });
     $('kglMail').addEventListener('click', function () { call('mail'); sfx('ui'); });
+    $('kglCursor').addEventListener('click', function () {
+      sfx('ui');
+      if (window.Mascots) { try { Mascots.openPicker(); } catch (e) {} }
+    });
     $('kglMenu').addEventListener('click', function () { call('menu'); sfx('ui'); });
     $('kglProf').addEventListener('click', function () { call('profile'); sfx('ui'); });
     E.en.addEventListener('click', function () {
@@ -5543,6 +5955,11 @@ window.Lobby = (function () {
     });
     $('kglGoldC').addEventListener('click', function () { sfx('ui'); call('shop'); });
     $('kglGemC').addEventListener('click', function () { sfx('ui'); call('shop'); });
+    $('kglRank').addEventListener('click', function () {
+      sfx('ui');
+      if (window.Rank) { try { Rank.open(); return; } catch (e) {} }
+      toast('성장 로드맵을 준비 중이에요', true);
+    });
     $('kglPBack').addEventListener('click', function () { closePanel(); });
     $('kglModeL').addEventListener('click', function () { var m = C.modes && C.modes.left; if (m) { sfx('ui'); call('mode', m); } });
     $('kglModeR').addEventListener('click', function () { var m = C.modes && C.modes.right; if (m) { sfx('ui'); call('mode', m); } });
@@ -5652,6 +6069,20 @@ window.Lobby = (function () {
     var gm = call('gem');
     var gf = (C && C.fmtGem) ? C.fmtGem : function (n) { return fmt(n, true); };
     try { E.gem.textContent = gf(gm); } catch (e) { E.gem.textContent = gm; }
+    renderRankChip();
+  }
+  function renderRankChip() {
+    var ic = $('kglRankIc'); if (!ic || !window.Rank) return;
+    var r = Rank.cur() || {}, nx = Rank.next();
+    ic.textContent = r.icon || '⭐';
+    $('kglRankNm').textContent = r.name || '성장';
+    $('kglRankNext').textContent = nx ? (nx.short || nx.name) + '까지' : '최고 등급';
+    var n = Rank.progress(), base = r.need || 0, goal = nx ? (nx.need || 0) : base;
+    var p = goal > base ? Math.max(0, Math.min(1, (n - base) / (goal - base))) : 1;
+    $('kglRankFill').style.width = (p * 100).toFixed(0) + '%';
+    $('kglRankPct').textContent = nx ? n + '/' + goal : 'MAX';
+    var host = $('kglRank');
+    if (host) host.classList.toggle('hot', !!nx && goal - n <= 1);
   }
   function renderProfile() {
     var pr = call('profile') || {};
@@ -6014,6 +6445,1131 @@ window.Lobby = (function () {
     list: list,
     fmt: fmt,
     refreshEnergy: function () { renderCur(); }
+  };
+  return api;
+})();
+
+</script>
+<script>
+/* kit/rank.js */
+/* kit/rank.js — 등급(랭크) · 전투력 · 다음 목표 로드맵 바
+   상단에 항상 보이는 [현재 등급] [전투력·자산] [다음 승급까지 진행도] + 승급 연출/로드맵 시트.
+   게임별 설정은 game-lobby.js 에서 Rank.init({...}) 로 넘긴다. */
+window.Rank = (function () {
+  'use strict';
+
+  var C = null, host = null, el = null, modal = null, ceremony = null;
+  var idx = 0, seen = 0, rafTimer = 0, lastPromo = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function fmt(n) { try { return C.fmt ? C.fmt(n) : String(Math.floor(n || 0)); } catch (e) { return String(Math.floor(n || 0)); } }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function storeKey() { return 'kg_rank_' + (C.game || 'game'); }
+  function ranks() { return (C && C.ranks) || []; }
+  function prog() {
+    if (!C) return 0;
+    var v = 0;
+    try { v = Number(C.progress ? C.progress() : 0) || 0; } catch (e) { v = 0; }
+    return Math.max(0, v);
+  }
+  function rankAt(n) {
+    var arr = ranks(), k = 0;
+    for (var i = 0; i < arr.length; i++) if (n >= (arr[i].need || 0)) k = i;
+    return k;
+  }
+  function cur() { return ranks()[idx] || { name: '-', icon: '⭐', mul: 1 }; }
+  function next() { return ranks()[idx + 1] || null; }
+  function mul() { var r = cur(); return r && r.mul ? r.mul : 1; }
+  function need() { var n = next(); return n ? (n.need || 0) : 0; }
+
+  /* ───────────── build ───────────── */
+  function build() {
+    host = document.querySelector(C.host || '#goalBar');
+    if (!host) return;
+    host.classList.add('kgr-host');
+    host.innerHTML =
+      '<div class="kgr">' +
+        '<button class="kgr-top" type="button" aria-label="등급 로드맵">' +
+          '<span class="kgr-badge"><i class="kgr-ic"></i><span class="kgr-nm"><b></b><em></em></span></span>' +
+          '<span class="kgr-nums">' +
+            '<span class="kgr-pw"><i>' + esc(C.powerIcon || '⚔️') + '</i><b>0</b></span>' +
+            '<span class="kgr-as"><i>' + esc(C.assetIcon || '🪙') + '</i><b>0</b></span>' +
+          '</span>' +
+          '<span class="kgr-chev">›</span>' +
+        '</button>' +
+        '<div class="kgr-line">' +
+          '<span class="kgr-goal"></span>' +
+          '<span class="kgr-prog"><i><u></u></i><b>0/0</b></span>' +
+        '</div>' +
+      '</div>';
+    el = host.querySelector('.kgr');
+
+    /* 기존 #goalText 가 있으면 그 자리를 그대로 살린다 (다른 모듈이 계속 쓴다) */
+    var g = document.getElementById('goalText');
+    if (!g) {
+      g = document.createElement('span');
+      g.id = 'goalText';
+      g.className = 'kgr-gtxt';
+    }
+    g.classList.add('kgr-gtxt');
+    host.querySelector('.kgr-goal').appendChild(g);
+
+    host.querySelector('.kgr-top').addEventListener('click', function () { open(); if (C.sfx) C.sfx('ui'); });
+
+    if (!modal) buildModal();
+    if (!ceremony) buildCeremony();
+    refresh(true);
+  }
+
+  function buildModal() {
+    modal = document.createElement('div');
+    modal.className = 'kgr-modal';
+    modal.hidden = true;
+    modal.innerHTML =
+      '<div class="kgr-sheet">' +
+        '<div class="kgr-shead">' +
+          '<span class="kgr-seyebrow">성장 로드맵</span>' +
+          '<h3>' + esc(C.title || '등급 로드맵') + '</h3>' +
+          '<button class="kgr-sx" type="button" aria-label="닫기">✕</button>' +
+        '</div>' +
+        '<div class="kgr-curcard"></div>' +
+        '<div class="kgr-boost"></div>' +
+        '<div class="kgr-list"></div>' +
+        '<div class="kgr-sfoot"></div>' +
+      '</div>';
+    document.body.appendChild(modal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+    modal.querySelector('.kgr-sx').addEventListener('click', close);
+  }
+
+  function buildCeremony() {
+    ceremony = document.createElement('div');
+    ceremony.className = 'kgr-cerb';
+    ceremony.hidden = true;
+    ceremony.innerHTML =
+      '<div class="kgr-rings"><i></i><i></i><i></i></div>' +
+      '<div class="kgr-ccard">' +
+        '<span class="kgr-ctiny">등급 승급</span>' +
+        '<div class="kgr-cbadge"><i></i><em></em></div>' +
+        '<h2></h2>' +
+        '<p></p>' +
+        '<div class="kgr-crew"></div>' +
+        '<button class="kgr-cok" type="button">좋아!</button>' +
+      '</div>';
+    document.body.appendChild(ceremony);
+    ceremony.querySelector('.kgr-cok').addEventListener('click', hideCeremony);
+    ceremony.addEventListener('click', function (e) { if (e.target === ceremony) hideCeremony(); });
+  }
+
+  /* ───────────── render ───────────── */
+  function refresh(force) {
+    if (!el || !C) return;
+    var n = prog();
+    var i = rankAt(n);
+    if (!force && i !== idx) {
+      /* 승급 (또는 저장값 복원) */
+      var prev = idx;
+      idx = i;
+      if (i > prev && Date.now() - lastPromo > 900) {
+        lastPromo = Date.now();
+        promote(ranks()[i], ranks()[i - 1]);
+      }
+    } else {
+      idx = i;
+    }
+    var r = cur(), nx = next();
+    var pw = 0, as = 0;
+    try { pw = C.power ? C.power() : 0; } catch (e) {}
+    try { as = C.asset ? C.asset() : 0; } catch (e) {}
+    el.querySelector('.kgr-ic').textContent = r.icon || '⭐';
+    el.querySelector('.kgr-nm b').textContent = r.name || '—';
+    var em = el.querySelector('.kgr-nm em');
+    if (nx) em.textContent = (nx.short || nx.name) + '까지 ' + Math.max(0, (nx.need || 0) - n) + (C.unit || '') +
+      (nx.reward ? ' · ' + nx.reward : '');
+    else em.textContent = '최고 등급 · ' + (C.maxText || '전설의 반열');
+    el.querySelector('.kgr-pw b').textContent = fmt(pw);
+    el.querySelector('.kgr-as b').textContent = fmt(as);
+
+    var fill = el.querySelector('.kgr-prog u');
+    var pct = el.querySelector('.kgr-prog b');
+    if (nx) {
+      var base = r.need || 0, goal = nx.need || 0;
+      var p = goal > base ? Math.max(0, Math.min(1, (n - base) / (goal - base))) : 0;
+      fill.style.width = (p * 100).toFixed(1) + '%';
+      pct.textContent = n + '/' + goal;
+      el.classList.toggle('hot', goal - n <= 1);
+    } else {
+      fill.style.width = '100%';
+      pct.textContent = 'MAX';
+      el.classList.remove('hot');
+    }
+    /* 목표 줄: 게임이 goalText 를 직접 쓰지 않는 경우 여기서 채운다 */
+    if (C.goal) {
+      var g = C.goal();
+      var gt = document.getElementById('goalText');
+      if (g && gt && !C.ownsGoalText) {
+        gt.innerHTML = '<i>' + esc(g.icon || '🎯') + '</i><b>' + esc(g.text || '') + '</b>' +
+          (g.sub ? '<em>' + esc(g.sub) + '</em>' : '');
+      }
+    }
+    if (!modal.hidden) renderModal();
+  }
+
+  function renderModal() {
+    if (!modal) return;
+    var n = prog(), r = cur(), nx = next();
+    var pw = 0, as = 0;
+    try { pw = C.power ? C.power() : 0; } catch (e) {}
+    try { as = C.asset ? C.asset() : 0; } catch (e) {}
+    modal.querySelector('.kgr-curcard').innerHTML =
+      '<div class="kgr-curbadge">' + esc(r.icon || '⭐') + '</div>' +
+      '<div class="kgr-curinfo">' +
+        '<span>현재 등급</span><b>' + esc(r.name) + '</b>' +
+        '<em>' + esc(C.powerLabel || '전투력') + ' ' + fmt(pw) + ' · ' + esc(C.assetLabel || '자산') + ' ' + fmt(as) + '</em>' +
+      '</div>' +
+      '<div class="kgr-curbuff"><span>영구 배율</span><b>×' + (mul() || 1) + '</b></div>';
+    modal.querySelector('.kgr-list').innerHTML = ranks().map(function (rk, i) {
+      var done = i <= idx, on = i === idx;
+      var p = i === 0 ? 1 : Math.max(0, Math.min(1, (n - (ranks()[i - 1].need || 0)) / Math.max(1, (rk.need || 0) - (ranks()[i - 1].need || 0))));
+      return '<div class="kgr-row' + (on ? ' on' : '') + (done ? ' done' : '') + (i === idx + 1 ? ' next' : '') + '">' +
+        '<span class="kgr-ric">' + esc(rk.icon || '⭐') + '</span>' +
+        '<div class="kgr-rbody">' +
+          '<div class="kgr-rtop"><b>' + esc(rk.name) + '</b>' +
+            (on ? '<u class="kgr-now">현재</u>' : done ? '<u class="kgr-ok">달성</u>' : '<u class="kgr-lock">' + rk.need + (C.unit || '') + '</u>') +
+          '</div>' +
+          '<em>' + esc(rk.blurb || '') + '</em>' +
+          '<span class="kgr-rbar"><i style="width:' + (done ? 100 : p * 100).toFixed(0) + '%"></i></span>' +
+          (rk.reward ? '<span class="kgr-rrew">🎁 ' + esc(rk.reward) + '</span>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+    var foot = modal.querySelector('.kgr-sfoot');
+    var boostHost = modal.querySelector('.kgr-boost');
+    if (C.boosts && C.boosts.length) {
+      boostHost.style.display = 'grid';
+      boostHost.innerHTML = C.boosts.map(function (b, bi) {
+        var off = '';
+        try { off = b.disabled ? b.disabled() : ''; } catch (e) { off = ''; }
+        return '<button class="kgr-bst' + (off ? ' off' : '') + '" data-bst="' + bi + '">' +
+          '<span>' + esc(b.icon || '📺') + '</span><b>' + esc(b.label) + '</b><em>' + esc(off || b.sub || '') + '</em></button>';
+      }).join('');
+      boostHost.onclick = function (e) {
+        var b = e.target.closest ? e.target.closest('[data-bst]') : null;
+        if (!b) return;
+        var it = C.boosts[Number(b.getAttribute('data-bst'))];
+        if (!it) return;
+        var off = '';
+        try { off = it.disabled ? it.disabled() : ''; } catch (e2) { off = ''; }
+        if (off) { if (C.toast) C.toast(off, true); return; }
+        close();
+        try { it.onClick(); } catch (e3) {}
+      };
+    } else {
+      boostHost.style.display = 'none';
+      boostHost.innerHTML = '';
+    }
+    if (nx) {
+      foot.innerHTML = '<span class="kgr-fnote">다음 등급 <b>' + esc(nx.name) + '</b> · ' +
+        Math.max(0, (nx.need || 0) - n) + (C.unit || '') + ' 더</span>' +
+        (C.cta ? '<button class="kgr-cta" type="button">' + esc(C.cta.label) + '</button>' : '');
+      var b = foot.querySelector('.kgr-cta');
+      if (b) b.addEventListener('click', function () {
+        close();
+        try { C.cta.onClick(); } catch (e) {}
+      });
+    } else {
+      foot.innerHTML = '<span class="kgr-fnote">최고 등급이에요. 이제 기록 경신만 남았어요!</span>';
+    }
+  }
+
+  function open() {
+    if (!modal) return;
+    modal.hidden = false;
+    renderModal();
+    requestAnimationFrame(function () { modal.classList.add('on'); });
+  }
+  function close() {
+    if (!modal) return;
+    modal.classList.remove('on');
+    setTimeout(function () { if (modal) modal.hidden = true; }, 200);
+  }
+
+  /* ───────────── 승급 연출 ───────────── */
+  function promote(rk, prev) {
+    if (!rk) return;
+    var bonus = '';
+    try { if (C.onPromote) bonus = C.onPromote(rk, prev) || ''; } catch (e) { console.warn('[rank] promote', e); }
+    lsSet(storeKey(), idx);
+    if (window.Juice) { try { Juice.confetti({ count: 120 }); } catch (e) {} }
+    if (window.Mascots) { try { Mascots.wave(); } catch (e) {} }
+    if (C.sfx) { try { C.sfx('jackpot'); } catch (e) {} }
+    if (!ceremony) return;
+    ceremony.querySelector('.kgr-cbadge i').textContent = rk.icon || '⭐';
+    ceremony.querySelector('.kgr-cbadge em').textContent = '×' + (rk.mul || 1);
+    ceremony.querySelector('h2').textContent = rk.name + ' 승급!';
+    ceremony.querySelector('p').textContent = rk.blurb || '더 강해졌어요';
+    var rew = ceremony.querySelector('.kgr-crew');
+    var items = [];
+    if (rk.reward) items.push('🎁 ' + rk.reward);
+    if (bonus) items.push(bonus);
+    rew.innerHTML = items.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
+    ceremony.hidden = false;
+    requestAnimationFrame(function () { ceremony.classList.add('on'); });
+    clearTimeout(promote.t);
+    promote.t = setTimeout(hideCeremony, 4600);
+    if (C.toast) { try { C.toast('🏅 ' + rk.name + ' 승급! ' + (rk.reward || '')); } catch (e) {} }
+  }
+  function hideCeremony() {
+    if (!ceremony) return;
+    ceremony.classList.remove('on');
+    setTimeout(function () { if (ceremony) ceremony.hidden = true; }, 260);
+  }
+
+  /* ───────────── init ───────────── */
+  function init(cfg) {
+    C = cfg || {};
+    if (!C.ranks || !C.ranks.length) C.ranks = [{ name: '초보', icon: '⭐', need: 0, mul: 1 }];
+    seen = lsGet(storeKey(), null);
+    var n = prog();
+    idx = rankAt(n);
+    if (seen === null) { lsSet(storeKey(), idx); seen = idx; }
+    build();
+    if (rafTimer) clearInterval(rafTimer);
+    rafTimer = setInterval(function () {
+      if (document.hidden) return;
+      refresh();
+    }, 700);
+    return api;
+  }
+
+  var api = {
+    init: init,
+    refresh: function () { refresh(true); },
+    mul: mul,
+    cur: cur,
+    next: next,
+    ready: function () { return !!(C && el); },
+    idx: function () { return idx; },
+    open: open,
+    close: close,
+    progress: prog,
+    ranks: ranks
+  };
+  return api;
+})();
+
+</script>
+<script>
+/* kit/mascots.js */
+/* kit/mascots.js — 살아 움직이는 마스코트(토끼·곰돌이·병아리·냥이) + 커서 스킨 + 뾱뾱 사운드
+   · attach(el): 그 영역 바닥을 걷고, 깡총 뛰고, 표정이 바뀌는 마스코트 레이어를 만든다.
+   · 커서 스킨 6종(🐾 🥕 ⭐ ✈️ 🔨 💖) — PC 는 실제 커서, 모바일은 손끝 스프라이트+파문.
+   · 화면을 누를 때마다 sounds/pop1~3.mp3 를 <audio> 로 재생(iOS WKWebView 대응).
+   · 화면 흔들림/줌 없음. 움직임은 캐릭터·파티클로만. */
+window.Mascots = (function () {
+  'use strict';
+
+  var CFG = { theme: 'nyang', prefix: 'kg_cursor', popVol: 0.42 };
+  var layers = [];
+  var bound = false;
+  var lastPop = 0;
+  var touchEl = null, touchTimer = 0;
+  var pickerEl = null;
+  var currentSkin = 'paw';
+
+  /* ───────────────────────── 커서 스킨 ───────────────────────── */
+  function svgUri(svg) {
+    return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+  }
+  var SKINS = [
+    {
+      id: 'paw', name: '냥발바닥', emoji: '🐾', hot: '14 14',
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' +
+        '<g stroke="#3a2418" stroke-width="1.6" stroke-linejoin="round">' +
+        '<ellipse cx="16" cy="21" rx="8.2" ry="6.6" fill="#ffe3c2"/>' +
+        '<ellipse cx="7.6" cy="12.4" rx="3.4" ry="4.1" fill="#fff1dc" transform="rotate(-16 7.6 12.4)"/>' +
+        '<ellipse cx="13.6" cy="8.4" rx="3" ry="3.9" fill="#fff1dc" transform="rotate(-5 13.6 8.4)"/>' +
+        '<ellipse cx="19.6" cy="8.4" rx="3" ry="3.9" fill="#fff1dc" transform="rotate(6 19.6 8.4)"/>' +
+        '<ellipse cx="25" cy="12.6" rx="3.2" ry="4" fill="#fff1dc" transform="rotate(18 25 12.6)"/>' +
+        '</g><ellipse cx="13.6" cy="19" rx="4" ry="2.6" fill="#ffcfa6" opacity=".8"/></svg>'
+    },
+    {
+      id: 'carrot', name: '당근', emoji: '🥕', hot: '14 8',
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' +
+        '<g stroke="#5a2a08" stroke-width="1.6" stroke-linejoin="round">' +
+        '<path d="M14.6 9.4 19.4 9 17.4 26.6 14.2 22.4z" fill="#ff9a3d"/>' +
+        '<path d="M17.6 26.6 19.4 9l-4.8.4 1.6 8.6z" fill="#ffb057" opacity=".75" stroke="none"/>' +
+        '<path d="M15 9.6c-2.2-3.4-1.4-6.6 1-8 1 2.2 1.2 4.4.4 6.6z" fill="#6fce6a"/>' +
+        '<path d="M16.4 9.4c.6-4 3-6.2 6-5.4-1 2.6-2.8 4.6-5 6z" fill="#4fb257"/>' +
+        '</g><path d="M16 20.4l2.6-.3" stroke="#c96a1e" stroke-width="1.2" stroke-linecap="round"/></svg>'
+    },
+    {
+      id: 'star', name: '별봉', emoji: '⭐', hot: '15 8',
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' +
+        '<defs><radialGradient id="sg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff8d0"/>' +
+        '<stop offset=".55" stop-color="#ffd45e"/><stop offset="1" stop-color="#f0a327"/></radialGradient></defs>' +
+        '<path d="M16 2.6l3.2 8.2 8.9.6-6.9 5.7 2.3 8.7-7.5-4.8-7.5 4.8 2.3-8.7L4 11.4l8.9-.6z" ' +
+        'fill="url(#sg)" stroke="#7a4a06" stroke-width="1.5" stroke-linejoin="round"/>' +
+        '<path d="M13.4 9.4L16 5.8l2.2 4.4" fill="none" stroke="#fffdf0" stroke-width="1.4" opacity=".9"/></svg>'
+    },
+    {
+      id: 'plane', name: '미니 비행기', emoji: '✈️', hot: '13 13',
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' +
+        '<g stroke="#0d2740" stroke-width="1.4" stroke-linejoin="round">' +
+        '<path d="M30 15.4c0 1-.8 1.8-1.8 1.8h-8.4l-6.2 8.2h-3l3.2-8.2H8.6l-2 2.6H4l1.5-4.4L4 11h2.6l2 2.6h5.2L10.6 5.4h3l6.2 8.2h8.4c1 0 1.8.8 1.8 1.8z" fill="#f4faff"/>' +
+        '<path d="M9.4 18.6h9.4l-2.6 3.4H7.6z" fill="#ffc75a"/>' +
+        '</g><circle cx="26" cy="15.4" r="1.5" fill="#2f6fa8"/></svg>'
+    },
+    {
+      id: 'hammer', name: '황금 망치', emoji: '🔨', hot: '9 26',
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' +
+        '<g stroke="#4a2f0b" stroke-width="1.5" stroke-linejoin="round">' +
+        '<rect x="12.6" y="12" width="5" height="18" rx="2.2" fill="#c08a4e"/>' +
+        '<rect x="4.4" y="3.4" width="20" height="9.6" rx="2.8" fill="#ffd470"/>' +
+        '<path d="M4.4 8.2h20v2.2h-20z" fill="#e0a83c" stroke="none"/></g>' +
+        '<path d="M7.4 5.8h8" stroke="#fff6d4" stroke-width="1.4" stroke-linecap="round"/></svg>'
+    },
+    {
+      id: 'heart', name: '하트', emoji: '💖', hot: '15 14',
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' +
+        '<defs><radialGradient id="hg" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffd6e6"/>' +
+        '<stop offset=".55" stop-color="#ff7fa8"/><stop offset="1" stop-color="#e84d80"/></radialGradient></defs>' +
+        '<path d="M16 27.4C9.4 22.6 3.6 18.2 3.6 12.4 3.6 8.4 6.6 5.6 10.2 5.6c2.4 0 4.6 1.3 5.8 3.3 1.2-2 3.4-3.3 5.8-3.3 3.6 0 6.6 2.8 6.6 6.8 0 5.8-5.8 10.2-12.4 15z" ' +
+        'fill="url(#hg)" stroke="#8e1f45" stroke-width="1.5" stroke-linejoin="round"/>' +
+        '<ellipse cx="11" cy="10.6" rx="2.6" ry="1.8" fill="#fff" opacity=".7" transform="rotate(-28 11 10.6)"/></svg>'
+    }
+  ];
+
+  function skinById(id) {
+    for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id) return SKINS[i];
+    return SKINS[0];
+  }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function applySkin(id, silent) {
+    var s = skinById(id);
+    currentSkin = s.id;
+    lsSet(CFG.prefix, s.id);
+    var st = document.getElementById('kgCurStyle');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'kgCurStyle';
+      document.head.appendChild(st);
+    }
+    var u = svgUri(s.svg);
+    document.documentElement.classList.add('kgcur');
+    st.textContent =
+      'html.kgcur, html.kgcur body{cursor:' + u + ' ' + s.hot + ',auto}' +
+      'html.kgcur button,html.kgcur a,html.kgcur [role="button"],html.kgcur .tab,html.kgcur .tap-layer,' +
+      'html.kgcur .kgl-tab,html.kgcur .kgl-start,html.kgcur .qb,html.kgcur .era-pill{cursor:' + u + ' ' + s.hot + ',pointer}' +
+      'html.kgcur input,html.kgcur textarea{cursor:text}';
+    if (!silent && window.KITA) { try { KITA.play('sparkle', 0.5); } catch (e) {} }
+    var host = document.querySelectorAll('[data-kgcur]');
+    for (var i = 0; i < host.length; i++) {
+      host[i].classList.toggle('on', host[i].getAttribute('data-kgcur') === s.id);
+    }
+  }
+
+  function openPicker() {
+    if (!pickerEl) {
+      pickerEl = document.createElement('div');
+      pickerEl.className = 'kgcur-modal';
+      pickerEl.innerHTML =
+        '<div class="kgcur-card">' +
+          '<div class="kgcur-head"><b>🖱️ 커서 스킨</b><button class="kgcur-x" aria-label="닫기">✕</button></div>' +
+          '<p class="kgcur-sub">누를 때마다 뾱뾱 소리와 반짝임이 따라와요. 폰에서는 손끝에 붙어 다녀요.</p>' +
+          '<div class="kgcur-grid"></div>' +
+          '<div class="kgcur-foot"><span>선택한 스킨은 다음에도 그대로예요</span></div>' +
+        '</div>';
+      document.body.appendChild(pickerEl);
+      pickerEl.addEventListener('click', function (e) { if (e.target === pickerEl) closePicker(); });
+      pickerEl.querySelector('.kgcur-x').addEventListener('click', closePicker);
+    }
+    var grid = pickerEl.querySelector('.kgcur-grid');
+    grid.innerHTML = SKINS.map(function (s) {
+      return '<button class="kgcur-item' + (s.id === currentSkin ? ' on' : '') + '" data-kgcur="' + s.id + '">' +
+        '<span class="kgcur-em">' + s.emoji + '</span><b>' + s.name + '</b><i></i></button>';
+    }).join('');
+    grid.onclick = function (e) {
+      var b = e.target.closest ? e.target.closest('[data-kgcur]') : null;
+      if (!b) return;
+      applySkin(b.getAttribute('data-kgcur'));
+      var items = grid.querySelectorAll('.kgcur-item');
+      for (var i = 0; i < items.length; i++) items[i].classList.toggle('on', items[i] === b);
+      if (window.KITA) { try { KITA.play('pop2', 0.6); } catch (e2) {} }
+    };
+    pickerEl.hidden = false;
+    requestAnimationFrame(function () { pickerEl.classList.add('on'); });
+    if (window.KITA) { try { KITA.play('ui', 0.7); } catch (e3) {} }
+  }
+  function closePicker() {
+    if (!pickerEl) return;
+    pickerEl.classList.remove('on');
+    setTimeout(function () { if (pickerEl) pickerEl.hidden = true; }, 220);
+  }
+
+  /* ───────────────────────── 사운드 · 손끝 이펙트 ───────────────────────── */
+  var POPS = ['pop1', 'pop2', 'pop3'];
+  function popSound(force) {
+    var t = Date.now();
+    if (!force && t - lastPop < 65) return;
+    lastPop = t;
+    if (window.KITA) {
+      try {
+        if (!KITA.isSfxOn()) return;
+        KITA.play(POPS[(Math.random() * POPS.length) | 0], CFG.popVol);
+      } catch (e) {}
+    }
+  }
+
+  function ripple(x, y, kind) {
+    var d = document.createElement('div');
+    d.className = 'kgrip' + (kind === 'touch' ? ' touch' : '');
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    d.innerHTML = '<i></i><i></i><u></u>';
+    document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 700);
+  }
+  function touchSprite(x, y) {
+    if (!touchEl) {
+      touchEl = document.createElement('div');
+      touchEl.className = 'kgtcur';
+      document.body.appendChild(touchEl);
+    }
+    var s = skinById(currentSkin);
+    touchEl.textContent = s.emoji;
+    touchEl.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(1)';
+    touchEl.classList.add('on');
+    clearTimeout(touchTimer);
+    touchTimer = setTimeout(function () { if (touchEl) touchEl.classList.remove('on'); }, 520);
+  }
+
+  function bind() {
+    if (bound) return;
+    bound = true;
+    document.addEventListener('pointerdown', function (e) {
+      popSound();
+      var x = e.clientX, y = e.clientY;
+      var touch = e.pointerType === 'touch' || e.pointerType === 'pen';
+      ripple(x, y, touch ? 'touch' : 'mouse');
+      if (touch) touchSprite(x, y);
+    }, { capture: true, passive: true });
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+      touchSprite(e.clientX, e.clientY);
+    }, { capture: true, passive: true });
+  }
+
+  /* ───────────────────────── 마스코트 아트 ───────────────────────── */
+  var SPECIES = {
+    bunny: { body: '#fffaf3', body2: '#e6d3c6', belly: '#ffffff', ear: '#ffc4d2', ear2: '#ff9db6', eye: '#4b3540', nose: '#ff9cb2', out: '#5a4038', tail: '#ffffff' },
+    bear: { body: '#d69a66', body2: '#b97944', belly: '#f7dfc4', ear: '#c0824e', ear2: '#f0bfa0', eye: '#3a2417', nose: '#5a3822', out: '#4a2d18', tail: '#d69a66' },
+    chick: { body: '#ffe066', body2: '#f2bb3c', belly: '#fff6c6', ear: '#f2bb3c', ear2: '#ffd25e', eye: '#4a3a12', nose: '#ff9636', out: '#7a5a10', tail: '#ffe066' },
+    cat: { body: '#b7c9dd', body2: '#8fa7bf', belly: '#f2f8ff', ear: '#a4b8cd', ear2: '#ffc2cf', eye: '#2f4256', nose: '#ff9fb2', out: '#2c3d4e', tail: '#b7c9dd' },
+    panda: { body: '#f7f7f4', body2: '#d8d8d2', belly: '#ffffff', ear: '#33323a', ear2: '#4d4c55', eye: '#33323a', nose: '#33323a', out: '#2a2a30', tail: '#f7f7f4' },
+    fox: { body: '#f0a05c', body2: '#d47b3c', belly: '#fff3e2', ear: '#e08a48', ear2: '#ffd9bd', eye: '#4a2c14', nose: '#5a3418', out: '#5a3418', tail: '#f6c08a' }
+  };
+  var KEYS = ['bunny', 'bear', 'chick', 'cat', 'panda', 'fox'];
+
+  function rr(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+
+  function drawEars(c, sp, kind, look) {
+    c.save();
+    c.lineWidth = 2.2;
+    c.strokeStyle = sp.out;
+    if (kind === 'bunny') {
+      [-1, 1].forEach(function (d) {
+        c.save();
+        c.translate(d * 10, -104);
+        c.rotate(d * (0.16 + look * 0.03));
+        c.beginPath();
+        c.ellipse(0, 0, 6.8, 20, 0, 0, 6.2832);
+        c.fillStyle = sp.body; c.fill(); c.stroke();
+        c.beginPath();
+        c.ellipse(0, 1.4, 3.3, 14, 0, 0, 6.2832);
+        c.fillStyle = sp.ear; c.fill();
+        c.restore();
+      });
+    } else if (kind === 'bear' || kind === 'panda') {
+      [-1, 1].forEach(function (d) {
+        c.beginPath(); c.arc(d * 18, -100, 10.5, 0, 6.2832);
+        c.fillStyle = kind === 'panda' ? sp.ear : sp.body; c.fill(); c.stroke();
+        c.beginPath(); c.arc(d * 18, -100, 5.2, 0, 6.2832);
+        c.fillStyle = sp.ear2; c.fill();
+      });
+    } else if (kind === 'cat' || kind === 'fox') {
+      [-1, 1].forEach(function (d) {
+        c.beginPath();
+        c.moveTo(d * 8, -100);
+        c.lineTo(d * 26, -118);
+        c.lineTo(d * 25, -92);
+        c.closePath();
+        c.fillStyle = sp.body; c.fill(); c.stroke();
+        c.beginPath();
+        c.moveTo(d * 12, -100);
+        c.lineTo(d * 23, -111);
+        c.lineTo(d * 22, -96);
+        c.closePath();
+        c.fillStyle = sp.ear2; c.fill();
+      });
+    } else if (kind === 'chick') {
+      [-1, 1].forEach(function (d) {
+        c.beginPath();
+        c.moveTo(d * 2, -112);
+        c.quadraticCurveTo(d * 14, -126, d * 9, -110);
+        c.closePath();
+        c.fillStyle = sp.ear; c.fill(); c.stroke();
+      });
+    }
+    c.restore();
+  }
+
+  function drawFace(c, sp, cr) {
+    var blink = cr.blink < 0.12 ? 0.14 : 1;
+    var ex = 8.6, ey = -84;
+    c.save();
+    /* 볼 */
+    c.globalAlpha = 0.45;
+    c.beginPath(); c.ellipse(-15.5, -77, 5.4, 3.2, 0, 0, 6.2832); c.fillStyle = '#ff8fa8'; c.fill();
+    c.beginPath(); c.ellipse(15.5, -77, 5.4, 3.2, 0, 0, 6.2832); c.fillStyle = '#ff8fa8'; c.fill();
+    c.globalAlpha = 1;
+    /* 눈 */
+    [-1, 1].forEach(function (d) {
+      c.save();
+      c.translate(d * ex, ey);
+      c.scale(1, blink);
+      c.beginPath(); c.ellipse(0, 0, 4.4, 5.2, 0, 0, 6.2832);
+      c.fillStyle = sp.eye; c.fill();
+      c.beginPath(); c.arc(-1.3, -1.8, 1.7, 0, 6.2832); c.fillStyle = '#fff'; c.fill();
+      c.beginPath(); c.arc(1.4, 1.8, 0.9, 0, 6.2832); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill();
+      c.restore();
+    });
+    /* 코 · 입 */
+    c.beginPath();
+    c.moveTo(-2.6, -76.4); c.quadraticCurveTo(0, -74.4, 2.6, -76.4);
+    c.quadraticCurveTo(0, -73.2, -2.6, -76.4);
+    c.fillStyle = sp.nose; c.fill();
+    c.lineWidth = 1.6; c.strokeStyle = sp.out; c.lineCap = 'round';
+    if (cr.expr === 'happy') {
+      c.beginPath(); c.arc(0, -73.4, 4.2, 0.25, Math.PI - 0.25); c.stroke();
+    } else if (cr.expr === 'surprised') {
+      c.beginPath(); c.ellipse(0, -71.6, 2.6, 3.2, 0, 0, 6.2832); c.stroke();
+    } else if (cr.expr === 'sleepy') {
+      c.beginPath(); c.moveTo(-3.4, -72.6); c.quadraticCurveTo(0, -70.4, 3.4, -72.6); c.stroke();
+    } else {
+      c.beginPath(); c.moveTo(-3.2, -73.6); c.quadraticCurveTo(0, -71.2, 3.2, -73.6); c.stroke();
+    }
+    /* 수염 (냥이·여우) */
+    if (cr.sp === 'cat' || cr.sp === 'fox') {
+      c.globalAlpha = 0.55; c.lineWidth = 1;
+      [-1, 1].forEach(function (d) {
+        c.beginPath(); c.moveTo(d * 6, -75); c.lineTo(d * 19, -77.6); c.stroke();
+        c.beginPath(); c.moveTo(d * 6, -73); c.lineTo(d * 19, -72.4); c.stroke();
+      });
+      c.globalAlpha = 1;
+    }
+    c.restore();
+  }
+
+  function drawCritter(c, cr, t) {
+    var sp = SPECIES[cr.sp] || SPECIES.bunny;
+    var s = cr.h / 100;
+    var lift = cr.hop > 0 ? Math.sin(Math.PI * cr.hop) * 30 : 0;
+    var squash = cr.hop > 0 ? 1 + Math.sin(Math.PI * cr.hop) * 0.08 : 1;
+    var bob = Math.sin(cr.walk * 2.1) * (cr.moving ? 1.8 : 0.9);
+    var step = Math.sin(cr.walk);
+
+    c.save();
+    c.translate(cr.x, cr.y);
+    /* 그림자 */
+    c.save();
+    c.globalAlpha = 0.3 * (1 - lift / 60);
+    c.beginPath();
+    c.ellipse(0, 1, 25 - lift * 0.16, 6.6 - lift * 0.04, 0, 0, 6.2832);
+    c.fillStyle = '#000';
+    c.fill();
+    c.restore();
+
+    c.scale(cr.face * s, s * squash);
+    c.translate(0, -lift + bob);
+    c.lineWidth = 2.2;
+    c.strokeStyle = sp.out;
+    c.lineJoin = 'round';
+
+    /* 꼬리 */
+    if (cr.sp === 'bunny') {
+      c.beginPath(); c.arc(-24, -26, 7.4, 0, 6.2832);
+      c.fillStyle = sp.tail; c.fill(); c.stroke();
+    } else if (cr.sp === 'fox') {
+      c.save();
+      c.translate(-22, -24);
+      c.rotate(-0.5 + step * 0.18);
+      c.beginPath();
+      c.moveTo(0, 0); c.quadraticCurveTo(-22, -6, -26, 8);
+      c.quadraticCurveTo(-12, 4, 0, 8);
+      c.closePath();
+      c.fillStyle = sp.tail; c.fill(); c.stroke();
+      c.beginPath(); c.arc(-25, 6.6, 4.4, 0, 6.2832); c.fillStyle = '#fffaf0'; c.fill();
+      c.restore();
+    } else if (cr.sp === 'cat') {
+      c.save();
+      c.translate(-20, -26);
+      c.rotate(-0.4 + Math.sin(t * 2 + cr.seed) * 0.16);
+      c.beginPath(); c.moveTo(0, 2); c.quadraticCurveTo(-20, -2, -18, -14);
+      c.lineWidth = 6.4; c.strokeStyle = sp.body2; c.lineCap = 'round'; c.stroke();
+      c.lineWidth = 2.2; c.strokeStyle = sp.out;
+      c.restore();
+    }
+
+    /* 다리 */
+    [-1, 1].forEach(function (d) {
+      var sw = cr.moving ? step * d * 3.4 : 0;
+      c.beginPath();
+      c.ellipse(d * 10 + sw, -6, 7.2, 5.6, 0, 0, 6.2832);
+      c.fillStyle = sp.body2; c.fill(); c.stroke();
+    });
+
+    /* 몸통 */
+    var g = c.createLinearGradient(-20, -64, 20, -6);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.28, sp.body);
+    g.addColorStop(1, sp.body2);
+    c.beginPath();
+    c.moveTo(-21, -12);
+    c.bezierCurveTo(-28, -34, -24, -60, 0, -63);
+    c.bezierCurveTo(24, -60, 28, -34, 21, -12);
+    c.quadraticCurveTo(0, -3, -21, -12);
+    c.closePath();
+    c.fillStyle = g; c.fill(); c.stroke();
+
+    /* 배 */
+    c.beginPath(); c.ellipse(0, -30, 13, 17, 0, 0, 6.2832);
+    c.fillStyle = sp.belly; c.globalAlpha = 0.92; c.fill(); c.globalAlpha = 1;
+
+    /* 목도리 (테마 장식) */
+    if (cr.scarf) {
+      c.beginPath();
+      c.moveTo(-17, -62); c.quadraticCurveTo(0, -55, 17, -62);
+      c.quadraticCurveTo(0, -50, -17, -62);
+      c.fillStyle = cr.scarf; c.fill();
+      c.beginPath();
+      c.moveTo(12, -57); c.quadraticCurveTo(20, -44, 16, -36);
+      c.lineTo(10, -40); c.quadraticCurveTo(14, -48, 8, -56);
+      c.closePath(); c.fillStyle = cr.scarf; c.fill();
+    }
+    /* 조끼 (곰돌이 대장장이) */
+    if (cr.sp === 'bear' && cr.theme === 'nyang') {
+      c.beginPath();
+      c.moveTo(-19, -58); c.quadraticCurveTo(-22, -30, -14, -18);
+      c.lineTo(-4, -20); c.quadraticCurveTo(-10, -36, -9, -56);
+      c.closePath();
+      c.fillStyle = '#6d4b30'; c.fill();
+      c.beginPath();
+      c.moveTo(19, -58); c.quadraticCurveTo(22, -30, 14, -18);
+      c.lineTo(4, -20); c.quadraticCurveTo(10, -36, 9, -56);
+      c.closePath();
+      c.fillStyle = '#6d4b30'; c.fill();
+    }
+
+    /* 팔 */
+    [-1, 1].forEach(function (d) {
+      var ang = cr.moving ? Math.sin(cr.walk + (d > 0 ? 0 : Math.PI)) * 0.4 : Math.sin(t * 1.6 + d) * 0.1;
+      c.save();
+      c.translate(d * 20, -40);
+      c.rotate(d * (0.5 + ang));
+      c.beginPath(); c.ellipse(0, 8, 5.4, 10, 0, 0, 6.2832);
+      c.fillStyle = sp.body; c.fill(); c.stroke();
+      c.restore();
+    });
+
+    /* 머리 */
+    drawEars(c, sp, cr.sp, cr.look || 0);
+    var hg = c.createRadialGradient(-8, -94, 4, 0, -82, 34);
+    hg.addColorStop(0, '#ffffff');
+    hg.addColorStop(0.42, sp.body);
+    hg.addColorStop(1, sp.body2);
+    c.beginPath(); c.arc(0, -82, 26, 0, 6.2832);
+    c.fillStyle = hg; c.fill(); c.stroke();
+
+    if (cr.sp === 'panda') {
+      c.save(); c.globalAlpha = 0.95;
+      [-1, 1].forEach(function (d) {
+        c.beginPath(); c.ellipse(d * 10, -84, 7.4, 8.4, d * 0.3, 0, 6.2832);
+        c.fillStyle = '#3a3a44'; c.fill();
+      });
+      c.restore();
+    }
+    drawFace(c, sp, cr);
+
+    /* 코끝 하이라이트 */
+    c.beginPath(); c.arc(-1.4, -78.6, 1.2, 0, 6.2832); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill();
+
+    /* 파일럿 고글 (스카이) */
+    if (cr.theme === 'air' && cr.sp !== 'chick') {
+      c.save();
+      c.globalAlpha = 0.9;
+      rr(c, -21, -110, 42, 9, 4);
+      c.fillStyle = '#3b2a1e'; c.fill();
+      c.lineWidth = 1.6; c.strokeStyle = '#1e150f'; c.stroke();
+      [-1, 1].forEach(function (d) {
+        c.beginPath(); c.arc(d * 10, -105.5, 6, 0, 6.2832);
+        c.fillStyle = '#8fd7ff'; c.fill();
+        c.stroke();
+        c.beginPath(); c.arc(d * 10 - 1.8, -107.6, 2, 0, 6.2832);
+        c.fillStyle = 'rgba(255,255,255,.85)'; c.fill();
+      });
+      c.restore();
+    }
+    /* 윤슬 */
+    c.save(); c.globalAlpha = 0.5;
+    c.beginPath(); c.ellipse(-9, -96, 12, 6, -0.35, 0, 6.2832);
+    c.fillStyle = '#ffffff'; c.fill();
+    c.restore();
+
+    c.restore();   /* scale 복원 */
+
+    /* 말풍선 */
+    if (cr.bubble && cr.bubble.until > t) drawBubble(c, cr);
+  }
+
+  function drawBubble(c, cr) {
+    var txt = cr.bubble.text;
+    var s = Math.max(10, Math.round(cr.h * 0.34));
+    c.save();
+    c.font = '600 ' + s + 'px Jua, "Apple SD Gothic Neo", sans-serif';
+    var w = c.measureText(txt).width + 16;
+    var h = s + 13;
+    var bx = cr.x - w / 2, by = cr.y - cr.h - h - 12;
+    c.globalAlpha = Math.min(1, (cr.bubble.until - (performance.now() / 1000)) * 2);
+    rr(c, bx, by, w, h, h / 2);
+    c.fillStyle = 'rgba(255,252,246,.96)';
+    c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 8; c.shadowOffsetY = 2;
+    c.fill();
+    c.shadowColor = 'transparent';
+    c.beginPath();
+    c.moveTo(cr.x - 4, by + h - 1);
+    c.lineTo(cr.x, by + h + 7);
+    c.lineTo(cr.x + 5, by + h - 1);
+    c.closePath(); c.fill();
+    c.fillStyle = '#3a2a20';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(txt, cr.x, by + h / 2 + 0.5);
+    c.restore();
+  }
+
+  /* ───────────────────────── 레이어 ───────────────────────── */
+  var PHRASES = {
+    nyang: ['냥!', '같이 놀자', '두근두근', '츄르 어디?', '힘내요!', '부엉?', '따라와~'],
+    air: ['안녕하세요!', '탑승하시나요?', '출발합니다', '구름 좋아!', '만세!', '이륙!']
+  };
+
+  function makeCritter(idx, opt, W, H) {
+    var hMin = opt.size[0], hMax = opt.size[1];
+    var sp = opt.species && opt.species.length ? opt.species[idx % opt.species.length] : KEYS[idx % KEYS.length];
+    var depth = 0.72 + Math.random() * 0.28;
+    return {
+      sp: sp,
+      theme: opt.theme || CFG.theme,
+      h: lerp(hMin, hMax, Math.random()) * depth,
+      x: W * (opt.count > 1 ? (idx + 0.5) / opt.count + (Math.random() - 0.5) * 0.10 : 0.5),
+      homeY: H * (opt.floor || 0.9) - (1 - depth) * 6,
+      y: 0,
+      face: Math.random() < 0.5 ? 1 : -1,
+      dir: idx % 2 ? -1 : 1,
+      speed: lerp(14, 30, Math.random()),
+      moving: true,
+      walk: Math.random() * 6.28,
+      hop: 0,
+      hopWait: 1 + Math.random() * 4,
+      blink: 1 + Math.random() * 3,
+      expr: 'happy',
+      exprT: 0,
+      look: 0,
+      lookT: 2 + Math.random() * 3,
+      bubble: null,
+      seed: Math.random() * 10,
+      scarf: opt.theme === 'air' ? '#ffcf5a' : (idx % 2 ? '#ff8f5c' : '#7fc8b0'),
+      pause: 0
+    };
+  }
+
+  function spawnParticles(L, x, y, kind) {
+    var n = kind === 'heart' ? 7 : 5;
+    for (var i = 0; i < n; i++) {
+      L.parts.push({
+        x: x + (Math.random() - 0.5) * 26,
+        y: y - 6 - Math.random() * 10,
+        vx: (Math.random() - 0.5) * 26,
+        vy: -22 - Math.random() * 26,
+        life: 0.9 + Math.random() * 0.5,
+        t: 0,
+        kind: kind,
+        s: 0.7 + Math.random() * 0.6,
+        rot: (Math.random() - 0.5) * 1.2
+      });
+    }
+  }
+
+  function drawParticles(c, L) {
+    for (var i = L.parts.length - 1; i >= 0; i--) {
+      var p = L.parts[i];
+      c.save();
+      c.globalAlpha = Math.max(0, Math.min(1, p.life - p.t) / 0.7);
+      c.translate(p.x, p.y);
+      c.rotate(p.rot + p.t * 0.6);
+      c.scale(p.s, p.s);
+      if (p.kind === 'heart') {
+        c.beginPath();
+        c.moveTo(0, 6);
+        c.bezierCurveTo(-9, -1, -6, -9, 0, -4);
+        c.bezierCurveTo(6, -9, 9, -1, 0, 6);
+        c.fillStyle = '#ff7ba3'; c.fill();
+        c.lineWidth = 1.6; c.strokeStyle = '#c93c66'; c.stroke();
+      } else {
+        c.beginPath();
+        c.moveTo(0, -7); c.lineTo(2, -2); c.lineTo(7, 0); c.lineTo(2, 2);
+        c.lineTo(0, 7); c.lineTo(-2, 2); c.lineTo(-7, 0); c.lineTo(-2, -2);
+        c.closePath();
+        c.fillStyle = p.kind === 'pop' ? '#ffe08a' : '#bff0ff'; c.fill();
+      }
+      c.restore();
+    }
+  }
+
+  function floorY(L) {
+    var f = L.opt.floor;
+    var v = typeof f === 'function' ? (function () { try { return f(L); } catch (e) { return 0.9; } })() : f;
+    v = Number(v) || 0.9;
+    if (v < 0.3) v = 0.3;
+    if (v > 1.02) v = 1.02;
+    return L.h * v;
+  }
+
+  function resize(L) {
+    var r = L.el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) { L.ok = false; return; }
+    L.ok = true;
+    var dpr = Math.min(2.2, window.devicePixelRatio || 1);
+    L.w = r.width; L.h = r.height;
+    L.cv.width = Math.round(r.width * dpr);
+    L.cv.height = Math.round(r.height * dpr);
+    L.cv.style.width = r.width + 'px';
+    L.cv.style.height = r.height + 'px';
+    L.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var fy = floorY(L);
+    L.critters.forEach(function (cr) {
+      cr.homeY = fy - (1 - (cr.h / L.opt.size[1])) * 6;
+      if (cr.x > L.w) cr.x = L.w * 0.6;
+    });
+  }
+
+  function attach(el, opt) {
+    if (!el) return null;
+    for (var i = 0; i < layers.length; i++) if (layers[i].el === el) return layers[i];
+    opt = opt || {};
+    opt.theme = opt.theme || CFG.theme;
+    opt.count = opt.count || 4;
+    opt.size = opt.size || [26, 40];
+    opt.floor = opt.floor || 0.9;
+    var cv = document.createElement('canvas');
+    cv.className = 'kgm-cv';
+    cv.setAttribute('aria-hidden', 'true');
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    el.appendChild(cv);
+    var L = {
+      el: el, cv: cv, ctx: cv.getContext('2d'), opt: opt,
+      w: 0, h: 0, critters: [], parts: [], t: 0, last: 0, ok: true, raf: 0,
+      motes: []
+    };
+    var W = el.clientWidth || 300, H = el.clientHeight || 300;
+    for (var k = 0; k < opt.count; k++) L.critters.push(makeCritter(k, opt, W, H));
+    for (var m = 0; m < 14; m++) {
+      L.motes.push({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.6, v: 0.004 + Math.random() * 0.01, a: 0.12 + Math.random() * 0.3, ph: Math.random() * 6.28 });
+    }
+    L.critters.forEach(function (cr) { cr.y = cr.homeY; });
+    resize(L);
+    layers.push(L);
+    /* 누르면 가까운 마스코트가 반응 */
+    el.addEventListener('pointerdown', function (e) {
+      var r = el.getBoundingClientRect();
+      var x = e.clientX - r.left, y = e.clientY - r.top;
+      var best = null, bd = 1e9;
+      L.critters.forEach(function (cr) {
+        var d = Math.hypot(cr.x - x, (cr.y - cr.h * 0.5) - y);
+        if (d < bd) { bd = d; best = cr; }
+      });
+      if (best && bd < Math.max(70, best.h * 1.6)) {
+        react(L, best, x, y);
+        spawnParticles(L, x, y, 'pop');
+      }
+    }, { passive: true });
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () { resize(L); });
+      ro.observe(el);
+      L.ro = ro;
+    }
+    if (!L.raf) loop(L);
+    return L;
+  }
+
+  function react(L, cr, x, y) {
+    cr.hop = 0.001;
+    cr.pause = 0.5;
+    cr.expr = 'happy';
+    cr.exprT = 1.8;
+    var list = PHRASES[cr.theme] || PHRASES.nyang;
+    cr.bubble = { text: list[(Math.random() * list.length) | 0], until: performance.now() / 1000 + 1.4 };
+    spawnParticles(L, cr.x, cr.y - cr.h * 0.6, 'heart');
+    if (window.KITA) { try { KITA.play('boing', 0.42); } catch (e) {} }
+  }
+
+  function step(L, dt, now) {
+    var W = L.w, H = L.h;
+    var fy = floorY(L);
+    L.critters.forEach(function (cr, i) {
+      cr.homeY = fy;
+      if (cr.pause > 0) cr.pause -= dt;
+      cr.y = cr.homeY;
+      if (cr.hop > 0) {
+        cr.hop += dt * 1.9;
+        if (cr.hop >= 1) {
+          cr.hop = 0;
+          cr.hopWait = 2.5 + Math.random() * 5;
+          spawnParticles(L, cr.x, cr.y, 'pop');
+        }
+      } else {
+        cr.hopWait -= dt;
+        if (cr.hopWait <= 0) { cr.hop = 0.001; cr.pause = 0.2; if (Math.random() < 0.4) cr.expr = 'surprised'; }
+      }
+      if (cr.moving && cr.pause <= 0) {
+        cr.x += cr.dir * cr.speed * dt;
+        cr.walk += dt * (cr.speed / 9);
+        if (cr.x < 16) { cr.x = 16; cr.dir = 1; }
+        if (cr.x > W - 16) { cr.x = W - 16; cr.dir = -1; }
+        if (Math.random() < dt * 0.14) { cr.moving = false; cr.pause = 1 + Math.random() * 2.4; }
+      } else {
+        cr.walk += dt * 0.6;
+        if (cr.pause <= 0) { cr.moving = true; cr.dir = Math.random() < 0.5 ? -1 : 1; }
+      }
+      cr.face = cr.dir;
+      cr.blink -= dt;
+      if (cr.blink < -0.1) cr.blink = 2.4 + Math.random() * 3.4;
+      cr.exprT -= dt;
+      if (cr.exprT <= 0) {
+        var r = Math.random();
+        cr.expr = r < 0.62 ? 'happy' : r < 0.86 ? 'normal' : r < 0.96 ? 'surprised' : 'sleepy';
+        cr.exprT = 2 + Math.random() * 4;
+      }
+      cr.lookT -= dt;
+      if (cr.lookT <= 0) { cr.look = (Math.random() - 0.5) * 2; cr.lookT = 2 + Math.random() * 4; }
+    });
+    for (var i = L.parts.length - 1; i >= 0; i--) {
+      var p = L.parts[i];
+      p.t += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 16 * dt;
+      if (p.t > p.life) L.parts.splice(i, 1);
+    }
+  }
+
+  function render(L, now) {
+    var c = L.ctx;
+    c.clearRect(0, 0, L.w, L.h);
+    /* 공기 중 먼지·반짝임 */
+    c.save();
+    L.motes.forEach(function (m) {
+      m.y -= m.v * 0.06;
+      if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
+      var x = m.x * L.w + Math.sin(now * 0.6 + m.ph) * 6;
+      var y = m.y * L.h;
+      c.globalAlpha = m.a * (0.5 + 0.5 * Math.sin(now * 1.6 + m.ph));
+      c.beginPath(); c.arc(x, y, m.r, 0, 6.2832);
+      c.fillStyle = '#fff3d2'; c.fill();
+    });
+    c.restore();
+
+    L.critters.slice().sort(function (a, b) { return a.h - b.h; }).forEach(function (cr) {
+      /* 시야 밖이면 건너뛰기 */
+      if (cr.x < -60 || cr.x > L.w + 60) return;
+      drawCritter(c, cr, now);
+    });
+    drawParticles(c, L);
+  }
+
+  function frame(L) {
+    return function (ts) {
+      if (!L.el.isConnected) { L.raf = 0; return; }
+      var dt = Math.min(0.05, (ts - (L.last || ts)) / 1000);
+      L.last = ts;
+      var r = L.el.getBoundingClientRect();
+      var vis = r.width > 8 && r.height > 8;
+      if (vis && !document.hidden) {
+        if (!L.w) resize(L);
+        L.t += dt;
+        step(L, dt, ts / 1000);
+        render(L, ts / 1000);
+      }
+      L.raf = requestAnimationFrame(frame(L));
+    };
+  }
+  function loop(L) {
+    L.raf = requestAnimationFrame(frame(L));
+  }
+
+  function attachAll(list) {
+    (list || []).forEach(function (it) { try { attach(it.el, it.opt); } catch (e) { console.warn('[mascots]', e); } });
+  }
+
+  function init(cfg) {
+    if (cfg) for (var k in cfg) CFG[k] = cfg[k];
+    CFG.theme = cfg && cfg.theme ? cfg.theme : CFG.theme;
+    currentSkin = lsGet(CFGPrefix(), 'paw');
+    applySkin(currentSkin, true);
+    bind();
+    if (!CFG.theme) CFG.theme = 'nyang';
+    return api;
+  }
+  function CFGPrefix() { return CFG.prefix || 'kg_cursor'; }
+
+  var api = {
+    init: init,
+    attach: attach,
+    attachAll: attachAll,
+    skins: SKINS,
+    openPicker: openPicker,
+    closePicker: closePicker,
+    setSkin: function (id) { applySkin(id); },
+    getSkin: function () { return currentSkin; },
+    pop: popSound,
+    reactAll: function () {
+      layers.forEach(function (L) {
+        var cr = L.critters[(Math.random() * L.critters.length) | 0];
+        if (cr) react(L, cr, cr.x, cr.y);
+      });
+    },
+    wave: function () {
+      /* 승급·보상 연출: 모든 마스코트가 한 번씩 깡총 */
+      layers.forEach(function (L) {
+        L.critters.forEach(function (cr, i) {
+          setTimeout(function () { cr.hop = 0.001; cr.expr = 'happy'; }, i * 90);
+        });
+      });
+    }
   };
   return api;
 })();
@@ -6524,10 +8080,105 @@ window.Lobby = (function () {
 
   function goPane(name) { Lobby.hide(true); try { Game.showPane(name); } catch (e) {} }
 
+  /* ───────── 살아있는 마스코트 · 등급 로드맵 · 커서 스킨 ───────── */
+  function cdText(until) {
+    var left = Math.max(0, (until || 0) - now());
+    if (left <= 0) return '';
+    var s = Math.ceil(left / 1000);
+    return s + '초 후';
+  }
+  function initLiving() {
+    if (window.Mascots) {
+      try { Mascots.init({ theme: 'air', prefix: 'kg_cursor_air' }); } catch (e) {}
+      setTimeout(function () {
+        try {
+          Mascots.attach(document.getElementById('sceneWrap'), {
+            theme: 'air', count: 4, size: [24, 38], floor: 0.9,
+            species: ['bunny', 'bear', 'chick', 'cat']
+          });
+        } catch (e) {}
+        try {
+          Mascots.attach(document.querySelector('.kgl-stage'), {
+            theme: 'air', count: 4, size: [22, 34],
+            species: ['bunny', 'bear', 'fox'],
+            floor: function (L) {
+              try {
+                var st = document.querySelector('.kgl-stage').getBoundingClientRect();
+                var deck = document.querySelector('.kgl-deck');
+                if (!deck) return 0.98;
+                var d = deck.getBoundingClientRect();
+                return Math.max(0.5, Math.min(1, (d.top - st.top - 4) / Math.max(1, st.height)));
+              } catch (e) { return 0.98; }
+            }
+          });
+        } catch (e) {}
+      }, 650);
+    }
+    if (!window.Rank) return;
+    Rank.init({
+      game: 'air-office', theme: 'air', host: '#goalbar',
+      title: '항공사 등급 로드맵',
+      powerLabel: '초당 수익', assetLabel: '보유 자금', powerIcon: '💰', assetIcon: '🏦',
+      unit: '개 노선', maxText: '월드 클래스',
+      fmt: function (n) { try { return Game.fmtWon(n); } catch (e) { return String(Math.floor(n || 0)); } },
+      toast: toast, sfx: function (k) { try { Game._sfx(k); } catch (e) {} },
+      progress: unlocked,
+      power: function () { try { return Game._perSecond(); } catch (e) { return 0; } },
+      asset: function () { return S().money || 0; },
+      goal: function () {
+        var st = S(), RTS = window.ROUTES || [], nx = null;
+        for (var i = 0; i < RTS.length; i++) {
+          var rs = st.routes && st.routes[RTS[i].id];
+          if (rs && !rs.unlocked) { nx = RTS[i]; break; }
+        }
+        if (!nx) return { icon: '🏆', text: '7개 노선 전부 취항', sub: '수익 극대화' };
+        var have = st.money || 0;
+        var pct = Math.min(100, Math.round((have / nx.cost) * 100));
+        if (have >= nx.cost) return { icon: '🗺️', text: '다음 노선 · ' + nx.city, sub: '지금 개척 가능!' };
+        return { icon: '🗺️', text: '다음 노선 · ' + nx.city, sub: fmt(nx.cost - have) + ' 남음 · ' + pct + '%' };
+      },
+      ranks: [
+        { name: '지역 공항', icon: '🛫', need: 0, mul: 1, blurb: '제주 노선 한 대로 출발', reward: '' },
+        { name: '국제 공항', icon: '🌏', need: 2, mul: 1.3, blurb: '도쿄·방콕 취항', reward: '티켓 수익 ×1.3' },
+        { name: '아시아 허브', icon: '🏢', need: 4, mul: 1.6, blurb: '두바이까지 뚫었어요', reward: '티켓 수익 ×1.6' },
+        { name: '글로벌 허브', icon: '✈️', need: 6, mul: 2, blurb: '파리·뉴욕 직항 개척', reward: '티켓 수익 ×2' },
+        { name: '대륙 허브', icon: '🌍', need: 7, mul: 3, blurb: '시드니까지 7개 노선', reward: '티켓 수익 ×3' }
+      ],
+      onPromote: function (rk, prev) {
+        var s = S();
+        var gem = 3 + Math.max(0, Rank.idx()) * 2;
+        var money = Math.max(20000, Math.round((s.money || 0) * 0.25));
+        s.gems = (s.gems || 0) + gem;
+        s.money = (s.money || 0) + money; s.total = (s.total || 0) + money;
+        save();
+        if (window.Juice) { try { Juice.cutin({ icon: rk.icon, title: rk.name + ' 승급!', sub: rk.reward }); } catch (e) {} }
+        return '보석 +' + gem + ' · ' + fmt(money);
+      },
+      boosts: [
+        { icon: '⏩', label: '2배속 5분', sub: '광고',
+          disabled: function () { return cdText((S().adsAt || {}).speed); },
+          onClick: function () { Game._startAd('speed'); } },
+        { icon: '👑', label: '황금 전세기', sub: '수익 3배',
+          disabled: function () { return cdText((S().adsAt || {}).gold); },
+          onClick: function () { Game._startAd('gold'); } },
+        { icon: '🔋', label: '연료 충전', sub: '3D 비행',
+          disabled: function () { return cdText((S().adsAt || {}).energy); },
+          onClick: function () { Game._startAd('energy'); } }
+      ],
+      cta: {
+        label: '노선 개척하러 가기',
+        onClick: function () { goPane('routes'); toast('자금을 모아 다음 도시를 개척하면 등급이 올라가요'); }
+      }
+    });
+    var bc = document.getElementById('btnCursorSky');
+    if (bc) bc.addEventListener('click', function () { if (window.Mascots) Mascots.openPicker(); });
+  }
+
   /* ───────── 부트 ───────── */
   function boot() {
     if (!window.Game || !Game.state) { setTimeout(boot, 160); return; }
     Lobby.init(cfg);
+    initLiving();
     var bl = document.getElementById('btnLobby');
     if (bl) bl.addEventListener('click', function (e) { e.preventDefault(); Lobby.open(); });
     setInterval(function () { if (R.active) paintHud(); }, 500);
