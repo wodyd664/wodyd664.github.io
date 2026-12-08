@@ -3760,22 +3760,32 @@ window.Account = (function () {
   }
 
   function kakaoProfile(onProfile, onFail) {
-    Kakao.API.request({
-      url: '/v2/user/me',
-      success: function (r) {
-        var acct = (r && r.kakao_account) || {};
-        var pr = acct.profile || {};
-        try { Kakao.Auth.logout(function () {}); } catch (e) {}
-        onProfile({
-          provider: 'kakao',
-          providerId: String((r && r.id) || ''),
-          name: pr.nickname || '냥이',
-          email: acct.email || '',
-          picture: pr.profile_image_url || pr.thumbnail_image_url || ''
-        });
-      },
-      fail: function () { onFail('kakao'); }
-    });
+    var done = false;
+    var fail = function () { if (!done) { done = true; onFail('kakao'); } };
+    var ok = function (r) {
+      if (done) return;
+      done = true;
+      var acct = (r && r.kakao_account) || {};
+      var pr = acct.profile || {};
+      var props = (r && r.properties) || {};
+      try {
+        var out = Kakao.Auth.logout();
+        if (out && typeof out.catch === 'function') out.catch(function () {});
+      } catch (e) {}
+      onProfile({
+        provider: 'kakao',
+        providerId: String((r && r.id) || ''),
+        name: pr.nickname || props.nickname || '냥이',
+        email: acct.email || '',
+        picture: pr.profile_image_url || pr.thumbnail_image_url || props.profile_image || ''
+      });
+    };
+    /* SDK 2.7.x: Kakao.API.request는 콜백이 아니라 Promise를 쓴다. */
+    try {
+      var req = Kakao.API.request({ url: '/v2/user/me' });
+      if (req && typeof req.then === 'function') req.then(ok, fail);
+      else fail();
+    } catch (e) { fail(); }
   }
 
   /* 인가 코드로 돌아온 경우 처리. 처리했으면 true */
@@ -3803,7 +3813,6 @@ window.Account = (function () {
         return kakaoToken(q.code);
       })
       .then(function (t) {
-        window.__kgDbg = t;
         if (!t || !t.access_token) { onFail('kakao'); return; }
         Kakao.Auth.setAccessToken(t.access_token);
         kakaoProfile(onProfile, onFail);
