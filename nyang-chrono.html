@@ -10175,7 +10175,17 @@ function bossDmg(){
   return Math.max(1, d);
 }
 function bossInfo(stage){ return BOSSES[(stage - 1) % BOSSES.length]; }
-function tapsFor(stage){ return 10 + Math.min(40, (stage - 1) * 2); }
+/* 필요한 타격 수 — 장비·영웅·하우징을 올릴수록 줄어든다(최대 60% 감소).
+   "강화하면 왕이 빨리 넘어간다"를 실제 수치로 체감시키는 장치. */
+function gearEase(){
+  const v = st();
+  const gear = (v.weapon || 0) + (v.shield || 0) + (v.heroes || []).length * 3 + ((v.home || 0) + ((v.estate || {}).lv || 0)) * 2;
+  return Math.min(0.6, gear * 0.012);
+}
+function tapsFor(stage){
+  const base = 10 + Math.min(40, (stage - 1) * 2);
+  return Math.max(6, Math.round(base * (1 - gearEase())));
+}
 function startStage(stage){
   const v = st();
   v.stage = Math.max(1, stage | 0);
@@ -10619,7 +10629,8 @@ function renderBoss(){
       const need = Math.max(1, Math.ceil(v.bossHp / Math.max(1, bossDmg())));
       sub.textContent = '👑 관문 왕 · 탭 ' + need + '회 · 강화하면 빨라져요';
     } else {
-      sub.textContent = '👆 탭 피해 ' + fmt(bossDmg()) + ' · 자동 ' + fmt(dpsR() * 0.55) + '/초';
+      const need = Math.max(1, Math.ceil(v.bossHp / Math.max(1, bossDmg())));
+      sub.textContent = '👆 탭 ' + need + '회 · 피해 ' + fmt(bossDmg()) + ' · 자동 ' + fmt(dpsR() * 0.55) + '/초';
     }
   }
   const hud = $('bossHud'); if (hud) { hud.classList.toggle('low', pct < 0.25); hud.classList.toggle('gate', v.stage % 5 === 0); }
