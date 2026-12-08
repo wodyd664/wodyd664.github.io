@@ -1940,7 +1940,25 @@ body.kgl-open #app{overflow:hidden}
   .kgl-right{max-height:calc(100% - 168px)}
 }
 
+/* ── 초대 코드 모달 ── */
+.kgl-codcard{
+  width:100%;max-width:300px;border-radius:18px;padding:18px 16px 14px;text-align:center;
+  background:linear-gradient(180deg,#31200f,#231409);border:2px solid rgba(255,215,150,.4);
+  box-shadow:0 26px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+  animation:kglPop .24s cubic-bezier(.2,1.4,.5,1);
+}
+.kgl.t-air .kgl-codcard{background:linear-gradient(180deg,#12305a,#0c2143);border-color:rgba(160,200,255,.36)}
+.kgl-codcard h3{font-size:15px;font-weight:900;margin:2px 0 10px;color:#fff4e2;letter-spacing:-.02em}
+.kgl-code{
+  font-family:'Galmuri11','JetBrains Mono',monospace;font-size:22px;font-weight:800;letter-spacing:.1em;
+  margin:0 0 8px;padding:12px 8px;border-radius:12px;color:#ffe6a8;
+  background:rgba(0,0,0,.38);border:1px dashed rgba(255,220,160,.35);
+  -webkit-user-select:text;user-select:text;cursor:text;
+}
+.kgl.t-air .kgl-code{color:#bfe6ff;border-color:rgba(160,210,255,.35)}
+
 </style>
+<!-- 냥이 키우기 v2.3 · 로비 허브 + 난이도 선택 -->
 
 <!-- ONE store H5 Game SDK v1.2.0 (lifecycle only). 일반 브라우저에서는 조용히 무시된다. -->
 <script type="module">
@@ -9759,7 +9777,13 @@ window.Lobby = (function () {
           '<p class="kgl-dnote">난이도가 높을수록 적이 강해지고 보상 배수가 커져요. 보상은 실제 플레이에 바로 적용됩니다.</p>' +
         '</div>' +
       '</div>' +
-      '<div class="kgl-modal" id="kglResult" hidden><div class="kgl-rescard" id="kglResCard"></div></div>';
+      '<div class="kgl-modal" id="kglResult" hidden><div class="kgl-rescard" id="kglResCard"></div></div>' +
+      '<div class="kgl-modal" id="kglCode" hidden><div class="kgl-codcard">' +
+        '<h3 id="kglCodeT">친구 초대</h3>' +
+        '<p class="kgl-code" id="kglCodeV"></p>' +
+        '<p class="kgl-rsub" id="kglCodeN"></p>' +
+        '<button class="kgl-rbtn" id="kglCodeOk">확인</button>' +
+      '</div></div>';
     document.body.appendChild(root);
 
     E.prof = $('kglProf'); E.name = $('kglName'); E.av = $('kglAv'); E.lvBadge = $('kglLvBadge'); E.exp = $('kglExp');
@@ -9796,6 +9820,11 @@ window.Lobby = (function () {
     $('kglModeR').addEventListener('click', function () { var m = C.modes && C.modes.right; if (m) { sfx('ui'); call('mode', m); } });
 
     resEl.addEventListener('click', function (e) { if (e.target === resEl) resEl.hidden = true; });
+    var codeEl = $('kglCode');
+    if (codeEl) {
+      codeEl.addEventListener('click', function (e) { if (e.target === codeEl) codeEl.hidden = true; });
+      $('kglCodeOk').addEventListener('click', function () { codeEl.hidden = true; });
+    }
 
     document.addEventListener('keydown', function (e) {
       if (!openFlag) return;
@@ -10154,6 +10183,16 @@ window.Lobby = (function () {
     }
     if (!silent) call('onClose');
   }
+  function code(title, text, note) {
+    var el = $('kglCode');
+    if (!el) { toast(title + ' · ' + text); return; }
+    $('kglCodeT').textContent = title || '초대 코드';
+    $('kglCodeV').textContent = text || '';
+    $('kglCodeN').textContent = note || '길게 눌러 선택·복사할 수 있어요';
+    el.hidden = false;
+    sfx('ui');
+  }
+
   function isOpen() { return openFlag; }
   function onceEnterPlay(fn) {
     if (enterFired || (C && C.allowTutorialNow && C.allowTutorialNow())) { try { fn(); } catch (e) {} return; }
@@ -10225,6 +10264,7 @@ window.Lobby = (function () {
     openPanel: openPanel,
     closePanel: closePanel,
     result: result,
+    code: code,
     toast: toast,
     energy: { get: energyNow, max: energyMax, add: addEnergy, spend: spendEnergy, nextText: energyNextText },
     diff: diff,
@@ -10504,7 +10544,8 @@ window.Lobby = (function () {
     },
     friend: function () {
       var code = 'NYAN' + String(Math.abs(hash(lv() * 7919 + Math.floor((S().total || 0)) % 9999)) % 9000 + 1000);
-      copy(code, '초대 코드 ' + code + ' 복사! 친구에게 보내보세요');
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { try { navigator.clipboard.writeText(code).catch(function(){}); } catch (e) {} } } catch (e) {}
+      if (Lobby.code) Lobby.code('친구 초대 코드', code, '친구에게 이 코드를 보내면 VIP 쿠폰함에서 보상을 받아요');
     },
     mail: function () { Lobby.hide(true); try { if (window.Mailbox) Mailbox.open(); } catch (e) {} },
     menu: function () { Lobby.hide(true); var b = document.getElementById('btnSettings'); if (b) b.click(); },
