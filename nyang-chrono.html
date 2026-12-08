@@ -1520,6 +1520,12 @@ html[data-era="2"] #app.phone{
 .bw-float{top:calc(var(--hud-h, 150px) + 94px)}
 .rush-banner{top:calc(var(--hud-h, 150px) + 94px)}
 
+/* 왕 HP 바 컴팩트 */
+.boss-hud{padding:4px 10px 5px;border-radius:11px;background:linear-gradient(180deg, rgba(32,12,18,.72), rgba(22,10,14,.60))}
+.bh-name{font-size:11.5px}
+.bh-bar{height:5px;margin-top:3px}
+.bh-sub{font-size:8px;margin-top:2px;opacity:.85}
+
 </style>
 <style>
 /* kit.css — 우편함 · 튜토리얼 코치 · 대형 연출 공용 스타일 */
@@ -2855,14 +2861,15 @@ body.kgl-open #app{overflow:hidden}
         <!-- 강화 -->
         <div class="pane on" id="pane-up">
           <div class="pane-head">
-            <h2>공방 강화</h2>
+            <h2>무기 · 강화</h2>
             <span class="pane-stat" id="upStat"></span>
           </div>
+          <div class="bt-sec">무기 · 방패 강화 <small>+1 ~ +20 오라</small></div>
+          <div id="v21Gear" class="list"></div>
+          <div class="bt-sec">공방 강화 <small>두드리면 더 많이</small></div>
           <div id="upList" class="list"></div>
           <div class="bt-sec">공방 시설 <small>짓고 키우기</small></div>
           <div id="bldList" class="list"></div>
-          <div class="bt-sec">무기 · 방패 강화 <small>+1 ~ +20 오라</small></div>
-          <div id="v21Gear" class="list"></div>
           <div class="bt-sec">마이홈 <small>하우징 버프</small></div>
           <div id="v21Home" class="list"></div>
         </div>
