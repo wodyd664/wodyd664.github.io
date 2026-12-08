@@ -5013,6 +5013,7 @@ PP.Game = (function () {
     const fr = st.friends[npc.def.id];
     PP.Chars.setPlate(player.root, false);
     PP.Chars.act(player.root, 'serve', 0.7);
+    setTimeout(function () { PP.Chars.act(player.root, 'dance', 1.8); }, 700);
     PP.Chars.act(npc.root, 'clap', 1.6);
     PP.Chars.bounce(npc.root);
     S().play('gift');
