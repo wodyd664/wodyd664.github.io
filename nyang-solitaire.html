@@ -1989,6 +1989,17 @@ window.Account = (function () {
     });
   }
 
+  var sdkPromise = {};
+  function ensure(src, timeoutMs) {
+    if (!sdkPromise[src]) {
+      sdkPromise[src] = loadScript(src, timeoutMs).catch(function (e) {
+        delete sdkPromise[src];
+        throw e;
+      });
+    }
+    return sdkPromise[src];
+  }
+
   /* 앱 안(미니앱) 샌드박스처럼 외부 네트워크가 막힌 곳인지 */
   function sandboxed() {
     try {
@@ -2043,7 +2054,8 @@ window.Account = (function () {
       } catch (e) { onFail('google'); }
     };
     if (window.google && google.accounts && google.accounts.oauth2) { run(); return; }
-    loadScript('https://accounts.google.com/gsi/client', 6000).then(run).catch(function () { onFail('blocked'); });
+    ensure('https://accounts.google.com/gsi/client', 6000)
+      .then(function () { run(); }, function () { onFail('blocked'); });
   }
 
   /* ── Kakao JavaScript SDK ─────────────────────────────────────── */
@@ -2057,8 +2069,10 @@ window.Account = (function () {
   }
 
   function kakaoInit() {
-    if (!window.Kakao || !Kakao.Auth) throw new Error('sdk');
+    if (!window.Kakao || typeof Kakao.init !== 'function') throw new Error('sdk');
+    /* Kakao.Auth 같은 모듈은 init() 시점에 등록된다. 그래서 init 전에는 Auth로 검사하지 않는다. */
     if (!Kakao.isInitialized()) Kakao.init(cfg.kakaoJsKey);
+    if (!Kakao.Auth || typeof Kakao.Auth.authorize !== 'function') throw new Error('sdk');
   }
 
   function kakaoAuthorize() {
@@ -2086,22 +2100,32 @@ window.Account = (function () {
   }
 
   function kakaoProfile(onProfile, onFail) {
-    Kakao.API.request({
-      url: '/v2/user/me',
-      success: function (r) {
-        var acct = (r && r.kakao_account) || {};
-        var pr = acct.profile || {};
-        try { Kakao.Auth.logout(function () {}); } catch (e) {}
-        onProfile({
-          provider: 'kakao',
-          providerId: String((r && r.id) || ''),
-          name: pr.nickname || '냥이',
-          email: acct.email || '',
-          picture: pr.profile_image_url || pr.thumbnail_image_url || ''
-        });
-      },
-      fail: function () { onFail('kakao'); }
-    });
+    var done = false;
+    var fail = function () { if (!done) { done = true; onFail('kakao'); } };
+    var ok = function (r) {
+      if (done) return;
+      done = true;
+      var acct = (r && r.kakao_account) || {};
+      var pr = acct.profile || {};
+      var props = (r && r.properties) || {};
+      try {
+        var out = Kakao.Auth.logout();
+        if (out && typeof out.catch === 'function') out.catch(function () {});
+      } catch (e) {}
+      onProfile({
+        provider: 'kakao',
+        providerId: String((r && r.id) || ''),
+        name: pr.nickname || props.nickname || '냥이',
+        email: acct.email || '',
+        picture: (pr.profile_image_url || pr.thumbnail_image_url || props.profile_image || '').replace(/^http:/, 'https:')
+      });
+    };
+    /* SDK 2.7.x: Kakao.API.request는 콜백이 아니라 Promise를 쓴다. */
+    try {
+      var req = Kakao.API.request({ url: '/v2/user/me' });
+      if (req && typeof req.then === 'function') req.then(ok, fail);
+      else fail();
+    } catch (e) { fail(); }
   }
 
   /* 인가 코드로 돌아온 경우 처리. 처리했으면 true */
@@ -2137,16 +2161,17 @@ window.Account = (function () {
     return true;
   }
 
+  var KAKAO_SRC = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js';
+
   function kakaoLogin(onProfile, onFail) {
-    try {
-      kakaoInit();
-      kakaoAuthorize();
-    } catch (e) {
-      if (window.Kakao) { onFail('kakao'); return; }
-      loadScript('https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js', 6000)
-        .then(function () { kakaoInit(); kakaoAuthorize(); })
-        .catch(function () { onFail('blocked'); });
-    }
+    var go = function () {
+      try {
+        kakaoInit();
+        kakaoAuthorize();
+      } catch (e) { onFail('kakao'); }
+    };
+    if (window.Kakao && Kakao.isInitialized && Kakao.isInitialized()) { go(); return; }
+    ensure(KAKAO_SRC, 6000).then(function () { go(); }, function () { onFail('blocked'); });
   }
 
   var PROVIDERS = [
@@ -2309,12 +2334,16 @@ window.Account = (function () {
 
     /* 앱 안 샌드박스: 외부 로그인 창 자체가 막히므로 바로 브라우저 열기 안내 */
     if (sandboxed()) {
-      say(MESSAGE.blocked);
-      openBox.hidden = false;
-      openBox.innerHTML =
-        '<a class="kg-btn primary kg-open-link" href="' + target + '" target="_blank" rel="noopener">' +
-        '브라우저에서 열어 로그인</a>' +
-        '<small>' + target.replace('https://', '') + '</small>';
+      showOpen('blocked');
+    } else {
+      /* 미리 SDK를 받아 둔다: 첫 클릭이 바로 로그인 창을 열 수 있고,
+         네트워크가 막힌 곳이면 누르기 전에 브라우저 열기 안내를 보여 준다. */
+      ensure('https://accounts.google.com/gsi/client', 6000).catch(function () {});
+      ensure(KAKAO_SRC, 6000).then(function () {
+        try { kakaoInit(); } catch (e) {}
+      }).catch(function () {
+        if (!wrap._done && !busy) showOpen('blocked');
+      });
     }
   }
 

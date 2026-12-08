@@ -3777,7 +3777,7 @@ window.Account = (function () {
         providerId: String((r && r.id) || ''),
         name: pr.nickname || props.nickname || '냥이',
         email: acct.email || '',
-        picture: pr.profile_image_url || pr.thumbnail_image_url || props.profile_image || ''
+        picture: (pr.profile_image_url || pr.thumbnail_image_url || props.profile_image || '').replace(/^http:/, 'https:')
       });
     };
     /* SDK 2.7.x: Kakao.API.request는 콜백이 아니라 Promise를 쓴다. */
