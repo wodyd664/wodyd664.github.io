@@ -2188,7 +2188,7 @@ PP.Sound = (function () {
   function poolFor(name) {
     if (!pools[name]) {
       const uri = elURI(name);
-      pools[name] = [mkAudio(uri, false, 0.95), mkAudio(uri, false, 0.95), mkAudio(uri, false, 0.95), mkAudio(uri, false, 0.95)];
+      pools[name] = [mkAudio(uri, false, 0.95), mkAudio(uri, false, 0.95), mkAudio(uri, false, 0.95)];
     }
     return pools[name];
   }
@@ -2253,7 +2253,7 @@ PP.Sound = (function () {
     if (!a) return;
     try {
       // 다음에 바로 쓸 효과음들도 이 제스처 안에서 미리 만들어 둔다
-      ['click', 'pop', 'coin', 'step', 'chop', 'chime', 'gift', 'level'].forEach(function (n) { try { poolFor(n); } catch (e) {} });
+      ['click', 'pop', 'coin', 'step'].forEach(function (n) { try { poolFor(n); } catch (e) {} });
       a.currentTime = 0;
       a.volume = 0.5;
       const pr = a.play();
@@ -2272,7 +2272,7 @@ PP.Sound = (function () {
   /* 프라임 성공 직후: 남은 효과음·BGM 까지 깨워 둔다 */
   function afterUnlock() {
     if (muted) return;
-    ['water', 'pick', 'net', 'place', 'craft', 'catch', 'error', 'bite', 'horn', 'slurp', 'phase', 'pop2'].forEach(function (n) { try { poolFor(n); } catch (e) {} });
+    ['chop', 'chime', 'gift', 'level', 'catch', 'error'].forEach(function (n) { try { poolFor(n); } catch (e) {} });
     const c = ensure();
     if (c && c.state === 'running' && !isIOS) { startAmbient(); if (!musicTimer) startMusic(); }
     /* 아이폰: Web Audio 가 조용할 수 있으니 <audio> 루프 BGM 을 확실히 튼다 */
