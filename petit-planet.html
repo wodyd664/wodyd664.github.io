@@ -344,7 +344,8 @@ button{ transition:transform .16s cubic-bezier(.2,.9,.3,1.5), background .18s, b
 #btnPlanet.sel{background:linear-gradient(150deg,#dfe8ff,#c9d4ff); color:#3d4a80;}
 #btnMini{padding:7px 11px;border-radius:999px;font-size:11.5px;font-weight:800;color:#6d5a4b;
   background:rgba(255,251,245,.76); border:1px solid rgba(255,255,255,.85); box-shadow:var(--shadow);}
-body.planet #resbar, body.planet #hud, body.planet #joystick, body.planet #touchActs, body.planet #prompt{opacity:.15; pointer-events:none; transition:opacity .4s;}
+body.planet #resbar, body.planet #hud, body.planet #joystick, body.planet #touchActs{opacity:.15; pointer-events:none; transition:opacity .4s;}
+body.planet #prompt, body.planet #focusTag, body.planet #holdChip{display:none;}
 
 #resbar{max-width:62vw;}
 .res.coin{background:linear-gradient(150deg,#fff0c8,#ffe0a0); border-color:#fff6e0;}
@@ -8966,9 +8967,11 @@ PP.Game = (function () {
       btnVehicle: function () { toggleVehicle(); },
       btnTravel: function () { openSheet('travel'); },
       btnPlanet: function () { togglePlanetView(); },
+      btnStat: function () { openSheet('stat'); },
       btnTime: function () { changeTime(); },
       btnSound: function () { st.muted = S().toggleMute(); updateSoundBtn(); saveSoon(); },
       btnSettings: function () { openSheet('settings'); },
+      btnMini: function () { openSheet('settings'); },
       btnStat: function () { openSheet('stat'); }
     };
     Object.keys(act).forEach(function (id) {
