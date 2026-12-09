@@ -80,7 +80,7 @@ button:focus-visible{outline:2px solid rgba(242,166,90,.55); outline-offset:2px;
   #topRight .glass{padding:7px 9px; font-size:13px;}
   #btnPlanet i{margin:0;}
   #phaseChip{font-size:10px; padding:2px 6px;}
-  .swatch{width:76px; height:46px; font-size:9.5px;}
+  .wallSw{width:76px; height:46px; font-size:9.5px;}
   .furnGrid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));}
 }
 .toast{transform:translateX(16px); opacity:0; transition:transform .32s cubic-bezier(.2,.9,.25,1), opacity .32s;
@@ -362,8 +362,8 @@ body.indoor #btnHouse{display:flex;}
 .chipRow{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0;}
 .chipRow .chip{padding:6px 11px; border-radius:999px; font-size:11.5px; font-weight:800; background:rgba(255,255,255,.65); border:1px solid rgba(255,255,255,.85);}
 .chip.sel{background:linear-gradient(150deg,#ffe0bb,#ffcf9e);}
-.swatch{flex:0 0 auto; width:92px; height:52px; border-radius:12px; border:2px solid rgba(120,90,60,.15); display:flex; align-items:flex-end; justify-content:center; font-size:10.5px; font-weight:800; color:#5a4a38; padding:0 4px 5px; text-align:center; line-height:1.15;}
-.swatch.sel{outline:3px solid #f2a65a;}
+.wallSw{flex:0 0 auto; width:92px; height:52px; border-radius:12px; border:2px solid rgba(120,90,60,.15); display:flex; align-items:flex-end; justify-content:center; font-size:10.5px; font-weight:800; color:#5a4a38; padding:0 4px 5px; text-align:center; line-height:1.15;}
+.wallSw.sel{outline:3px solid #f2a65a;}
 .furnGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:7px;}
 .furnCard{display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px; border-radius:14px; background:rgba(255,255,255,.62); border:1px solid rgba(255,255,255,.9); font-size:11px; font-weight:700;}
 .furnCard b{font-size:11px;} .furnCard small{font-size:9.5px; color:var(--muted);}
@@ -14354,10 +14354,10 @@ PP.Game = (function () {
     const hs = PP.Market.interiorScore();
     const h = st.house || {};
     return '<div class="sec"><h4>벽지</h4><div class="chipRow">' + Object.keys(W).map(function (k) {
-      return '<button class="swatch ' + (h.wallpaper === k ? 'sel' : '') + '" data-wall="' + k + '" style="background:' + W[k].color + '">' + W[k].name + '</button>';
+      return '<button class="wallSw ' + (h.wallpaper === k ? 'sel' : '') + '" data-wall="' + k + '" style="background:' + W[k].color + '">' + W[k].name + '</button>';
     }).join('') + '</div></div>' +
       '<div class="sec"><h4>바닥</h4><div class="chipRow">' + Object.keys(F).map(function (k) {
-        return '<button class="swatch ' + (h.floor === k ? 'sel' : '') + '" data-floor="' + k + '" style="background:' + F[k].color + '">' + F[k].name + '</button>';
+        return '<button class="wallSw ' + (h.floor === k ? 'sel' : '') + '" data-floor="' + k + '" style="background:' + F[k].color + '">' + F[k].name + '</button>';
       }).join('') + '</div></div>' +
       '<div class="sec"><h4>집 점수</h4><div class="rowitem"><span class="ic">🏡</span><span class="nm">' + hs.total + '점 (' + PP.Market.houseGrade(hs.total) + ')</span></div>' +
       '<p class="dim">가구 ' + hs.base + ' · 같은 스타일 3개 +' + hs.style + ' · 같은 색 3개 +' + hs.color + '</p></div>' +
