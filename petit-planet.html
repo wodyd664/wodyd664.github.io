@@ -438,7 +438,8 @@ body.creating #prompt{display:none;}
 .salonStats{display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;}
 .statChip{font-size:10px; font-weight:800; color:#8a6a58; background:rgba(255,255,255,.75); border-radius:999px; padding:3px 7px;}
 .codeBox{padding:12px; border-radius:14px; background:#fffdf6; border:1px dashed #e8d2b0; font-family:monospace;
-  font-size:10.5px; color:#8a6b46; word-break:break-all; margin-bottom:8px;}
+  font-size:10.5px; color:#8a6b46; word-break:break-all; margin-bottom:8px;
+  -webkit-user-select:text; user-select:text; cursor:text;}
 .neighborList{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px;}
 .neighborCard{display:flex; flex-direction:column; gap:2px; padding:12px; border-radius:18px; text-align:left;
   background:linear-gradient(155deg,#fff7ec,#ffeedd); border:1px solid #fff; box-shadow:0 6px 14px rgba(150,110,70,.12);}
@@ -8539,7 +8540,7 @@ PP.Game = (function () {
     return (visiting ? '<button class="bigBtn ghost" data-gohome="1">🏠 내 마을로 돌아가기</button>' : '') +
       '<div class="sec"><h4>내 행성 초대 코드</h4>' +
       '<p class="dim">친구에게 코드를 보내면 친구가 비행기로 우리 마을에 놀러 와요.</p>' +
-      '<div class="codeBox" id="myCode">' + (st.nick ? '코드 만들기' : '닉네임을 먼저 정해 주세요') + '</div>' +
+      '<div class="codeBox" id="myCode">' + (st.nick ? PP.Share.codeOfMyPlanet(st, st.nick) : '닉네임을 먼저 정해 주세요') + '</div>' +
       '<button class="bigBtn" data-copycode="1">🔗 코드 복사 + 공유 링크</button>' +
       (st.visit ? '<p class="dim">지금 ' + st.visit.name + '의 행성에 있어요 · 방명록을 남겨 보세요</p>' : '') + '</div>' +
       '<div class="sec"><h4>다른 유저 행성 방문</h4>' +
