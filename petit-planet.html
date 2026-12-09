@@ -882,6 +882,33 @@ body.touch #btnExit{ bottom:calc(200px + var(--safe-b)); }
 .stepTip{ font-size:10.5px; color:#5b6b80; margin:9px 2px 0; line-height:1.5; }
 #stepGo{ margin-top:12px; }
 #goalBar{cursor:pointer;}
+/* ── 실시간 길안내 나침반 ── */
+#compass{position:absolute; left:50%; top:calc(212px + var(--safe-t)); transform:translateX(-50%); z-index:22;
+  display:flex; align-items:center; gap:8px; padding:6px 13px 6px 6px; border-radius:999px;
+  background:rgba(255,251,245,.86); border:1px solid rgba(255,255,255,.92); box-shadow:var(--shadow);
+  transition:opacity .22s ease, transform .22s ease;}
+#compass.off{opacity:0; transform:translateX(-50%) translateY(-6px); pointer-events:none;}
+#compassArrow{display:block; width:28px; height:28px; border-radius:50%; text-align:center; line-height:28px;
+  font-size:14px; font-weight:900; color:#7a3d13; background:linear-gradient(150deg,#ffe0b3,#ffb96b);
+  box-shadow:0 2px 6px rgba(200,140,60,.35); transition:transform .12s ease-out; will-change:transform;}
+#compass.arrive #compassArrow{background:linear-gradient(150deg,#d3f8cb,#8fe08a); color:#1f5b2b;}
+#compass .cTx{display:flex; flex-direction:column; line-height:1.12; min-width:0;}
+#compass .cTx b{font-size:11.5px; color:#4c3b2b; white-space:nowrap;}
+#stepModal{pointer-events:none; background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none;}
+#stepModal .modalCard{pointer-events:auto;}
+#compass .cTx small{font-size:10px; color:var(--muted); white-space:nowrap;}
+#compass.arrive .cTx small{color:#2e7d52; font-weight:800;}
+#savePill{display:none; font-size:10.5px; font-weight:800; padding:4px 10px; border-radius:999px;
+  background:rgba(255,255,255,.86); color:#3f7a49; border:1px solid #fff; box-shadow:var(--shadow);}
+#savePill.on{display:block; animation:savePop .28s ease;}
+#savePill.bad{color:#c0392b; background:#fff0ee;}
+#savePill.warn{color:#a4690f; background:#fff6e0;}
+@keyframes savePop{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+.volRange{flex:1; min-width:96px; height:22px; accent-color:#f2a65a;}
+.volVal{width:26px; text-align:right; font-size:11px; color:#6d5a4b;}
+@media (min-width:900px){ #compass{top:calc(158px + var(--safe-t));} }
+body.indoor #compass, body.planet #compass, body.catching #compass, body.studio #compass{opacity:0; pointer-events:none;}
+
 #goalHelp{ flex:0 0 auto; font-size:10.5px; font-weight:800; color:#7a3d13; padding:4px 9px; border-radius:999px;
   background:linear-gradient(150deg,#ffe6c4,#ffd2a4); border:1px solid #fff; margin-left:2px; }
 @keyframes pinPulse{ 0%{transform:scale(.7); opacity:1;} 70%{transform:scale(1.5); opacity:0;} 100%{opacity:0;} }
@@ -911,6 +938,7 @@ body.touch #btnExit{ bottom:calc(200px + var(--safe-b)); }
   </header>
 
   <div id="topRight">
+    <div id="savePill" aria-live="polite"></div>
     <button id="btnPlanet" class="glass">🪐 <span>행성 보기</span></button>
     <button id="btnMission" class="glass">📋 <span>미션</span><i id="missionDot"></i></button>
     <button id="btnVillage" class="glass">🏘 <span>마을</span></button>
@@ -924,6 +952,12 @@ body.touch #btnExit{ bottom:calc(200px + var(--safe-b)); }
     <div class="goalTx"><b id="goalTitle">1단계 · 밭에서 작물 수확하기</b><small id="goalSub">지도 화살표를 따라 왼쪽 농장으로 가요</small></div>
     <button id="goalHelp" aria-label="이 단계 자세히 보기">? 자세히</button>
     <div class="goalDots" id="goalDots"><i class="on"></i><i></i><i></i></div>
+  </div>
+
+  <!-- 실시간 목적지 나침반: 이동·카메라 회전에 맞춰 즉시 도는 화살표 + 남은 거리 -->
+  <div id="compass" class="glass off" aria-label="목적지 방향 나침반">
+    <span id="compassArrow">▲</span>
+    <div class="cTx"><b id="compassName">🌾 농장</b><small id="compassDist">0 m</small></div>
   </div>
 
   <div id="petChip" class="glass"></div>
@@ -1594,6 +1628,231 @@ PP.DATA = (function () {
       if (m >= 9 && m <= 11) return 'autumn';
       return 'winter';
     }
+  };
+})();
+
+</script>
+<script>/* core.js */
+/* core.js — 제로버그 코어 (2026-12-10)
+   PART 1: 중앙 상태 머신 · 입력 잠금 · 단일 트랜잭션(검증) · 디버그 격리
+   ─────────────────────────────────────────────────────────────────
+   PP.State : TITLE | EXPLORE | DIALOGUE | INTERIOR_EDIT | ISLAND_TRAVEL | MODAL_UI | PAUSED
+              · 모드가 EXPLORE가 아니면 도구/채집/NPC 말걸기/야생 오브젝트 충돌을 막는다
+              · 모드가 바뀔 때마다 'pp:inputreset' 이벤트로 keysDown·조이스틱·드래그·액션 타이머를 초기화
+   PP.Txn   : applyInventoryDelta / applyCurrencyDelta 단일 검증 함수 + 연타 가드(guard)
+   PP.Debug : 명시적 디버그 모드(?debug=1 또는 localStorage pp_debug=1)에서만 명령 허용
+   ─────────────────────────────────────────────────────────────────
+   이 파일은 게임 로직을 직접 건드리지 않는다. events.js 가 상태를 알려 주고(hold/release),
+   입력·상호작용 지점에서 canMove()/canAct() 를 물어보는 방식으로만 결합한다. */
+window.PP = window.PP || {};
+PP.CORE = { version: '2026-12-10.1', maxDt: 0.05 };
+
+/* ══════════════════ 디버그 격리 ══════════════════ */
+PP.Debug = (function () {
+  'use strict';
+  let on = false;
+  try {
+    on = /[?&]debug=1\b/.test(location.search) || localStorage.getItem('pp_debug') === '1';
+  } catch (e) {}
+  function set(v) {
+    on = !!v;
+    try { localStorage.setItem('pp_debug', on ? '1' : '0'); } catch (e) {}
+    return on;
+  }
+  function toggle() { return set(!on); }
+  /* 일반 세이브를 건드리는 명령은 디버그 모드에서만 */
+  function allowed(kind) {
+    if (on) return true;
+    if (kind === 'read') return true;          // /시스템검사·/게임상태 같은 읽기 전용
+    return false;
+  }
+  return { get on() { return on; }, set, toggle, allowed };
+})();
+
+/* ══════════════════ 상태 머신 ══════════════════ */
+PP.State = (function () {
+  'use strict';
+  const MODES = ['TITLE', 'EXPLORE', 'DIALOGUE', 'INTERIOR_EDIT', 'ISLAND_TRAVEL', 'MODAL_UI', 'PAUSED'];
+  let base = 'TITLE';
+  let current = 'TITLE';
+  let previous = 'TITLE';
+  const holds = [];                 // { token, mode, why, at }
+  const changes = [];
+  const listeners = [];
+
+  function valid(m) { return MODES.indexOf(m) >= 0; }
+  function topMode() { return holds.length ? holds[holds.length - 1].mode : base; }
+
+  function fireInputReset(why) {
+    try {
+      window.dispatchEvent(new CustomEvent('pp:inputreset', { detail: { mode: current, prev: previous, why: why || '' } }));
+    } catch (e) { /* CustomEvent 없는 아주 오래된 브라우저 */ }
+  }
+
+  function recompute(why) {
+    const next = topMode();
+    if (next === current) return current;
+    previous = current;
+    current = next;
+    changes.push({ from: previous, to: current, why: why || '', at: Date.now() });
+    if (changes.length > 80) changes.shift();
+    /* 씬·모달 전환: 입력 상태 강제 초기화 + 구독자 통지 */
+    fireInputReset(why);
+    for (let i = 0; i < listeners.length; i++) {
+      try { listeners[i](current, previous, why || ''); } catch (e) {}
+    }
+    return current;
+  }
+
+  function setBase(m, why) {
+    if (!valid(m)) return current;
+    base = m;
+    return recompute(why || 'base');
+  }
+  function hold(token, m, why) {
+    if (!valid(m)) return current;
+    const t = String(token || m);
+    for (let i = holds.length - 1; i >= 0; i--) if (holds[i].token === t) holds.splice(i, 1);
+    holds.push({ token: t, mode: m, why: why || '', at: Date.now() });
+    return recompute(why || ('hold:' + t));
+  }
+  function release(token, why) {
+    const t = String(token || '');
+    let found = false;
+    for (let i = holds.length - 1; i >= 0; i--) {
+      if (holds[i].token === t) { holds.splice(i, 1); found = true; break; }
+    }
+    if (!found) return current;
+    return recompute(why || ('release:' + t));
+  }
+  /* 모드 변경 없이 입력만 초기화 (집 안↔밖, 순간이동, 카메라 컷) */
+  function resetInput(why) { fireInputReset(why || 'manual'); }
+  function onChange(fn) { if (typeof fn === 'function') listeners.push(fn); }
+
+  function is(m) { return current === m; }
+  /* 이동: EXPLORE(마을·집 안), DIALOGUE(대화 중 걸어 나가기 허용), INTERIOR_EDIT(가구 놓을 자리 이동) */
+  function canMove() { return current === 'EXPLORE' || current === 'DIALOGUE' || current === 'INTERIOR_EDIT'; }
+  /* 도구·채집·낚시·NPC 말걸기·야생 오브젝트 충돌: EXPLORE 에서만 */
+  function canAct() { return current === 'EXPLORE'; }
+  /* UI 조작(시트 버튼 등): 정지(PAUSED)가 아닐 때 */
+  function canUseUI() { return current !== 'PAUSED'; }
+
+  return {
+    MODES, setBase, hold, release, resetInput, onChange,
+    is, canMove, canAct, canUseUI,
+    get mode() { return current; },
+    get previous() { return previous; },
+    get base() { return base; },
+    get holds() { return holds.slice(); },
+    get log() { return changes.slice(); },
+    get explain() {
+      return { mode: current, base: base, holds: holds.map(function (h) { return h.token + '→' + h.mode; }) };
+    }
+  };
+})();
+
+/* ══════════════════ 단일 트랜잭션 ══════════════════ */
+PP.Txn = (function () {
+  'use strict';
+  const last = {};
+  const stats = { guarded: 0, blocked: 0, committed: 0, rejected: 0, spend: 0, earn: 0 };
+
+  function isInt(n) { return typeof n === 'number' && isFinite(n) && Math.floor(n) === n; }
+
+  /* 연타·재진입 차단: 같은 키가 ms 안에 다시 들어오면 실행하지 않는다 */
+  function guard(key, fn, ms) {
+    const k = String(key);
+    const now = Date.now();
+    const gap = ms == null ? 420 : ms;
+    if (last[k] && now - last[k] < gap) {
+      stats.blocked++;
+      return { ok: false, err: 'busy', key: k };
+    }
+    last[k] = now;
+    stats.guarded++;
+    try {
+      const r = fn();
+      if (r && r.ok === false && r.err) stats.rejected++;
+      else stats.committed++;
+      return r;
+    } catch (e) {
+      stats.rejected++;
+      try { console.warn('[txn] ' + k, e); } catch (e2) {}
+      return { ok: false, err: 'exception', key: k, message: String(e && e.message || e) };
+    }
+  }
+  function cooling(key, ms) {
+    const now = Date.now();
+    return !!(last[String(key)] && now - last[String(key)] < (ms == null ? 420 : ms));
+  }
+
+  /* 인벤토리 증감: 음수 수량·0 수량·소지 초과·최대 스택 초과·슬롯 초과를 사전 차단하고
+     모든 키를 검증한 뒤에만 한꺼번에 적용한다(부분 적용 없음). */
+  function applyInventoryDelta(inv, deltas, opt) {
+    opt = opt || {};
+    if (!inv || typeof inv !== 'object') return { ok: false, err: 'no-inventory' };
+    if (!deltas || typeof deltas !== 'object') return { ok: false, err: 'no-delta' };
+    const keys = Object.keys(deltas);
+    if (!keys.length) return { ok: false, err: 'empty' };
+    const maxStack = opt.maxStack == null ? 999 : opt.maxStack;
+    const maxSlots = opt.maxSlots == null ? 60 : opt.maxSlots;
+    let newSlots = 0;
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i], d = deltas[k];
+      if (!isInt(d)) return { ok: false, err: 'bad-number', key: k, value: d };
+      if (d === 0) return { ok: false, err: 'zero', key: k };
+      const cur = inv[k] == null ? 0 : inv[k];
+      if (!isInt(cur) || cur < 0) return { ok: false, err: 'bad-state', key: k, value: cur };
+      const next = cur + d;
+      if (next < 0) return { ok: false, err: 'insufficient', key: k, need: -d, have: cur };
+      if (next > maxStack) return { ok: false, err: 'stack-limit', key: k, cap: maxStack, current: cur };
+      if (cur <= 0 && next > 0) newSlots++;
+    }
+    if (newSlots) {
+      let used = 0;
+      Object.keys(inv).forEach(function (k) { if (inv[k] > 0) used++; });
+      const added = keys.filter(function (k) { return (inv[k] || 0) <= 0 && deltas[k] > 0; }).length;
+      if (used + added > maxSlots) return { ok: false, err: 'slot-limit', cap: maxSlots, used: used };
+    }
+    for (let i = 0; i < keys.length; i++) inv[keys[i]] = (inv[keys[i]] || 0) + deltas[keys[i]];
+    stats.committed++;
+    return { ok: true, applied: Object.assign({}, deltas) };
+  }
+  function addItem(inv, k, n, opt) {
+    const d = {}; d[k] = n;
+    return applyInventoryDelta(inv, d, opt);
+  }
+  /* 화폐 증감: 소지금 부족·음수·상한 초과 차단 */
+  function applyCurrencyDelta(state, delta, opt) {
+    opt = opt || {};
+    if (!state || typeof state !== 'object') return { ok: false, err: 'no-state' };
+    if (!isInt(delta)) return { ok: false, err: 'bad-number', value: delta };
+    if (delta === 0) return { ok: false, err: 'zero' };
+    const cur = state.coins || 0;
+    if (!isInt(cur) || cur < 0) return { ok: false, err: 'bad-state', value: cur };
+    const next = cur + delta;
+    const cap = opt.cap == null ? 9999999 : opt.cap;
+    if (next < 0) return { ok: false, err: 'insufficient', need: -delta, have: cur };
+    if (next > cap) return { ok: false, err: 'cap', cap: cap };
+    state.coins = next;
+    if (delta > 0) stats.earn++; else stats.spend++;
+    stats.committed++;
+    return { ok: true, coins: next, delta: delta };
+  }
+  function spend(state, amount, opt) {
+    const a = Math.abs(amount || 0);
+    if (!isInt(a) || a <= 0) return { ok: false, err: 'bad-amount', value: amount };
+    return applyCurrencyDelta(state, -a, opt);
+  }
+  function earn(state, amount, opt) {
+    const a = Math.abs(amount || 0);
+    if (!isInt(a) || a <= 0) return { ok: false, err: 'bad-amount', value: amount };
+    return applyCurrencyDelta(state, a, opt);
+  }
+  return {
+    guard, cooling, applyInventoryDelta, addItem, applyCurrencyDelta, spend, earn,
+    stats, last,
+    reset: function () { Object.keys(last).forEach(function (k) { delete last[k]; }); }
   };
 })();
 
@@ -2315,6 +2574,7 @@ PP.Sound = (function () {
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   let muted = false;
+  let bgmVol = 0.85, sfxVol = 0.95;          /* 개별 볼륨(0~1), localStorage 저장 */
   let unlocked = false, primeTries = 0, unlockPromise = false;
   let bgmEl = null, bgmStarting = false, bgmStarted = false, bgmFade = null;
   const BGM_VOL = isIOS ? 1.0 : 0.85;      // 파일 자체가 0.6 게인으로 구워져 있다
@@ -2360,7 +2620,7 @@ PP.Sound = (function () {
     }
     if (!best) return false;
     try {
-      if (!isIOS) best.volume = Math.max(0, Math.min(1, (vol == null ? 1 : vol) * SFX_VOL));
+      if (!isIOS) best.volume = Math.max(0, Math.min(1, (vol == null ? 1 : vol) * SFX_VOL * sfxVol));
       try { best.currentTime = 0; } catch (e) {}
       const pr = best.play();
       if (pr && pr.catch) pr.catch(function () {});
@@ -2393,11 +2653,11 @@ PP.Sound = (function () {
       if (pr && pr.then) {
         pr.then(function () {
           bgmStarting = false; bgmStarted = true; unlocked = true;
-          fadeBgmTo(BGM_VOL);
+          fadeBgmTo(BGM_VOL * bgmVol);
         }).catch(function () { bgmStarting = false; });
       } else {
         bgmStarting = false; bgmStarted = true; unlocked = true;
-        fadeBgmTo(BGM_VOL);
+        fadeBgmTo(BGM_VOL * bgmVol);
       }
     } catch (e) { bgmStarting = false; }
   }
@@ -2594,6 +2854,22 @@ PP.Sound = (function () {
   }
   function toggleMute() { return setMuted(!muted); }
   function isMuted() { return muted; }
+  /* BGM·효과음 개별 볼륨: <audio>.volume 을 직접 제어(Web Audio 보조).
+     아이폰은 <audio>.volume 이 무시되므로 음소거 토글이 확실한 제어 수단이다. */
+  function setBgmVolume(v) {
+    bgmVol = Math.max(0, Math.min(1, Number(v) || 0));
+    try { localStorage.setItem('pp_sound_bgm', String(bgmVol)); } catch (e) {}
+    if (bgmEl && !bgmEl.paused) fadeBgmTo(BGM_VOL * bgmVol);
+    else if (bgmEl && !isIOS) { try { bgmEl.volume = BGM_VOL * bgmVol; } catch (e) {} }
+    return bgmVol;
+  }
+  function setSfxVolume(v) {
+    sfxVol = Math.max(0, Math.min(1, Number(v) || 0));
+    try { localStorage.setItem('pp_sound_sfx', String(sfxVol)); } catch (e) {}
+    if (sfxVol > 0.02) elPlay('pop');
+    return sfxVol;
+  }
+  function volumes() { return { bgm: bgmVol, sfx: sfxVol, muted: muted, isIOS: isIOS }; }
   function state() {
     if (unlocked) return 'element';
     if (ctx && ctx.state === 'running') return 'running';
@@ -2602,7 +2878,7 @@ PP.Sound = (function () {
   function info() {
     return {
       engine: 'mp3', ctx: ctx ? ctx.state : 'none', unlocked: unlocked, primeTries: primeTries,
-      bgm: !!(bgmEl && !bgmEl.paused), muted: muted,
+      bgm: !!(bgmEl && !bgmEl.paused), muted: muted, bgmVol: bgmVol, sfxVol: sfxVol,
       elements: Object.keys(pools).length, bgmBytes: (META.bgm && META.bgm.bytes) || 0, isIOS: isIOS
     };
   }
@@ -2630,11 +2906,17 @@ PP.Sound = (function () {
 
   /* 저장해 둔 소리 설정 복원 */
   try { if (localStorage.getItem('pp_sound_muted') === '1') muted = true; } catch (e) {}
+  try {
+    const b = parseFloat(localStorage.getItem('pp_sound_bgm'));
+    if (isFinite(b) && b >= 0 && b <= 1) bgmVol = b;
+    const f = parseFloat(localStorage.getItem('pp_sound_sfx'));
+    if (isFinite(f) && f >= 0 && f <= 1) sfxVol = f;
+  } catch (e) {}
 
   install();
 
   return {
-    unlock, play, setMuted, toggleMute, isMuted, state, info,
+    unlock, play, setMuted, toggleMute, isMuted, state, info, setBgmVolume, setSfxVolume, volumes,
     startMusic: startBgm, startBgm, startAmbient, ensure, startBoil, stopBoil, prime, setWeatherSound
   };
 })();
@@ -2849,28 +3131,52 @@ PP.Props = (function () {
     opts = opts || {};
     const g = new THREE.Group();
     const k = ((seed || 1) % 9) / 9;
-    const th = 1.15 + k * 0.55;
-    const trunk = cyl(0.13, 0.19, th, '#b98d68', 0, th / 2, 0, 14);
-    g.add(trunk);
-    // 뿌리 둥글게
-    g.add(sph(0.19, '#b98d68', 0, 0.09, 0));
+    const th = 1.25 + k * 0.5;
+    /* 아래로 갈수록 넓어지는 따뜻한 갈색 기둥 + 밑동 */
+    g.add(cyl(0.30, 0.40, 0.16, '#7d4f3d', 0, 0.08, 0, 18));
+    g.add(cyl(0.13, 0.31, th, '#96634c', 0, th / 2 + 0.08, 0, 18));
+    g.add(sph(0.31, '#8b5a45', 0, 0.10, 0));
+    /* 세로 나무결 하이라이트 */
+    const bark = cyl(0.045, 0.075, th * 0.78, '#a97457', 0.10, th * 0.52, 0.03, 8);
+    bark.rotation.z = -0.05;
+    g.add(bark);
+    const R = 1.02 + k * 0.28;
+    /* 위로 갈라지는 가지 두 개 */
+    for (const bx of [-1, 1]) {
+      const br = cyl(0.035, 0.09, R * 0.62, '#8a5744', bx * R * 0.22, th + R * 0.12, bx * 0.05, 8);
+      br.rotation.z = -bx * 0.62;
+      br.rotation.x = bx * 0.10;
+      g.add(br);
+    }
     const crown = new THREE.Group();
-    crown.position.y = th + 0.32;
-    const R = 0.92 + k * 0.22;
-    const cols = opts.color || ['#8ed08a', '#7fc47f', '#9bd996', '#86cb84'];
+    crown.position.y = th + 0.34;
+    const cols = opts.color || ['#9ed684', '#79b96c', '#c0e8a2', '#86c877', '#6fae64', '#aadf92'];
+    /* 겹겹이 층을 이룬 둥글둥글한 수관 (아래 어두운 층 → 위 밝은 층) */
     const blobs = [
-      [0, 0.1, 0, R * 0.82],
-      [-R * 0.55, -0.1, 0.08, R * 0.6],
-      [R * 0.56, -0.08, -0.05, R * 0.62],
-      [0.04, 0.16, -R * 0.48, R * 0.58],
-      [-0.02, 0.14, R * 0.5, R * 0.54],
-      [0.02, R * 0.55, 0.02, R * 0.5]
+      [0, -0.10, 0, R * 0.98],
+      [-R * 0.62, -0.18, 0.10, R * 0.74],
+      [R * 0.64, -0.14, -0.06, R * 0.76],
+      [0.02, -0.02, -R * 0.62, R * 0.70],
+      [-0.04, 0.00, R * 0.62, R * 0.68],
+      [-R * 0.42, 0.30, -R * 0.10, R * 0.62],
+      [R * 0.44, 0.26, 0.06, R * 0.60],
+      [0.02, 0.34, -R * 0.30, R * 0.56],
+      [0.00, 0.30, R * 0.34, R * 0.54],
+      [0.01, 0.62, 0.01, R * 0.46]
     ];
-    blobs.forEach(function (b, i) {
-      const s = sph(b[3], cols[i % cols.length], b[0], b[1], b[2]);
-      s.scale.set(1, 0.94, 1);
-      crown.add(s);
+    blobs.forEach(function (bl, i) {
+      const sh = sph(bl[3], cols[i % cols.length], bl[0], bl[1], bl[2]);
+      sh.scale.set(1.04, 0.90, 1.02);
+      crown.add(sh);
     });
+    /* 잎 결(살짝 튀어나온 작은 잎 뭉치) */
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.05 + k * 2;
+      const leaf = sph(R * (0.16 + (i % 3) * 0.03), cols[(i + 2) % cols.length],
+        Math.cos(a) * R * 0.86, -0.02 + Math.sin(a * 1.7) * 0.30, Math.sin(a) * R * 0.86);
+      leaf.scale.set(1.2, 0.55, 1.0);
+      crown.add(leaf);
+    }
     const crownWrap = mergeGroup(crown);
     crownWrap.userData.skipMerge = true;
     crownWrap.traverse(function (o) { o.userData.skipMerge = true; });
@@ -2881,7 +3187,14 @@ PP.Props = (function () {
       const fc = opts.fruit;
       for (let i = 0; i < 5; i++) {
         const a = i * 1.27 + k * 3;
-        g.add(sph(0.14, fc, Math.cos(a) * R * 0.72, th + 0.28 + Math.sin(a * 1.7) * 0.4, Math.sin(a) * R * 0.72));
+        const fx = Math.cos(a) * R * 0.74, fz = Math.sin(a) * R * 0.74;
+        const fy = th + 0.30 + Math.sin(a * 1.7) * 0.42;
+        const fr = sph(0.155, fc, fx, fy, fz, 14);
+        fr.scale.set(1, 1.06, 1);
+        g.add(fr);
+        const leaf2 = sph(0.075, '#6fae62', fx + 0.06, fy + 0.16, fz, 10);
+        leaf2.scale.set(1.5, 0.36, 0.9);
+        g.add(leaf2);
       }
     }
     if (opts.hive) {
@@ -2897,9 +3210,9 @@ PP.Props = (function () {
     if (opts.blossom) {
       for (let i = 0; i < 9; i++) {
         const a = i * 2.4 + k;
-        const s = sph(0.09, '#ffc2d8', Math.cos(a) * R * 0.8, th + 0.3 + Math.sin(a * 2.1) * 0.55, Math.sin(a) * R * 0.8);
-        s.material.emissive = new THREE.Color('#ff9fc0'); s.material.emissiveIntensity = 0.12;
-        g.add(s);
+        const s2 = sph(0.09, '#ffc2d8', Math.cos(a) * R * 0.86, th + 0.32 + Math.sin(a * 2.1) * 0.58, Math.sin(a) * R * 0.86);
+        s2.material.emissive = new THREE.Color('#ff9fc0'); s2.material.emissiveIntensity = 0.12;
+        g.add(s2);
       }
     }
     return g;
@@ -2952,8 +3265,8 @@ PP.Props = (function () {
   }
   function makeFlowerPatch(seed) {
     const g = new THREE.Group();
-    const cols = ['#ffb3c8', '#ffd98a', '#c9b6ff', '#ffb08a', '#fff0f4'];
-    const n = 4 + (seed % 3);
+    const cols = ['#8fb4ff', '#a9c4ff', '#c9b6ff', '#ffb3c8', '#fff0f4', '#ffd98a'];
+    const n = 5 + (seed % 4);
     for (let i = 0; i < n; i++) {
       const a = i * 2.2 + seed;
       const f = makeFlower(cols[(i + seed) % cols.length], 0.28 + ((seed + i) % 3) * 0.09);
@@ -2962,6 +3275,11 @@ PP.Props = (function () {
       g.add(f);
     }
     g.add(tuft('#7fbf7a', 0.55));
+    g.add(tuft('#9ad08c', 0.42));
+    for (let i = 0; i < 4; i++) {
+      const a = i * 1.6 + seed * 0.7;
+      g.add(sph(0.045, '#eef4ff', Math.cos(a) * 0.34, 0.10 + (i % 2) * 0.05, Math.sin(a) * 0.30, 8));
+    }
     return g;
   }
 
@@ -2997,17 +3315,42 @@ PP.Props = (function () {
   }
   function makeLamp() {
     const g = new THREE.Group();
-    g.add(cyl(0.05, 0.075, 2.0, '#9a8f84', 0, 1.0, 0, 12));
-    g.add(sph(0.12, '#8a8076', 0, 0.08, 0));
-    const lampMat = mat('#fff4cc', { emissive: '#ffcf7a', emissiveIntensity: 1.0, roughness: 0.3 });
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 14), lampMat);
-    bulb.position.y = 2.08;
-    g.add(bulb);
-    const capTop = sph(0.2, '#8f8070', 0, 2.24, 0);
-    capTop.scale.set(1, 0.55, 1); g.add(capTop);
-    const gl = glow('#ffd89a', 1.6, 0.55); gl.position.y = 2.08; g.add(gl);
+    const green = '#4c7a58', greenD = '#3b5f45', greenL = '#5d8f68';
+    /* 클래식 초록 가로등: 넓은 밑동 → 홈이 진 기둥 → 유리 등롱 → 지붕 → 꼭지 */
+    g.add(cyl(0.20, 0.26, 0.10, greenD, 0, 0.05, 0, 20));
+    g.add(cyl(0.10, 0.17, 0.18, green, 0, 0.19, 0, 18));
+    g.add(cyl(0.085, 0.105, 0.10, greenL, 0, 0.32, 0, 16));
+    g.add(cyl(0.045, 0.062, 1.48, green, 0, 1.10, 0, 14));
+    for (const y of [0.55, 0.95]) {
+      const ring = tor(0.062, 0.016, greenD, 0, y, 0, 16);
+      ring.rotation.x = Math.PI / 2;
+      g.add(ring);
+    }
+    /* 등롱 */
+    const lantern = new THREE.Group();
+    lantern.position.y = 2.02;
+    const glassMat = mat('#fff6d5', { emissive: '#ffc46b', emissiveIntensity: 0.95, roughness: 0.28 });
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 0.40, 4, 1, true), glassMat);
+    glass.rotation.y = Math.PI / 4;
+    lantern.add(glass);
+    for (let i = 0; i < 4; i++) {
+      const a = Math.PI / 4 + i * Math.PI / 2;
+      const bar = cyl(0.014, 0.014, 0.42, greenD, Math.cos(a) * 0.20, 0, Math.sin(a) * 0.20, 6);
+      lantern.add(bar);
+    }
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.26, 0.06, 4), mat(green));
+    base.rotation.y = Math.PI / 4;
+    base.position.y = -0.22;
+    lantern.add(base);
+    const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.30, 0.20, 4), mat(green));
+    roof.rotation.y = Math.PI / 4;
+    roof.position.y = 0.30;
+    lantern.add(roof);
+    lantern.add(sph(0.055, greenL, 0, 0.44, 0, 10));
+    g.add(lantern);
+    const gl = glow('#ffd89a', 1.6, 0.55); gl.position.y = 2.02; g.add(gl);
     g.userData.glow = gl;
-    g.userData.bulb = bulb;
+    g.userData.bulb = glass;
     return g;
   }
   function makeFlowerBed() {
@@ -4262,7 +4605,8 @@ PP.Chars = (function () {
     { id: 'pink', name: '핑크', c: '#f0a2b8' },
     { id: 'lav', name: '라벤더', c: '#b6a2dc' },
     { id: 'mint', name: '민트', c: '#8fd2bd' },
-    { id: 'silver', name: '은발', c: '#d9d8e2' }
+    { id: 'silver', name: '은발', c: '#d9d8e2' },
+    { id: 'cloud', name: '크림화이트', c: '#efe7dc' }
   ];
   const EYES = [
     { id: 'round', name: '동글눈', price: 0, ad: false },
@@ -4294,7 +4638,10 @@ PP.Chars = (function () {
     { id: 'black', name: '블랙', c: '#3a2f2c' },
     { id: 'blue', name: '블루', c: '#4f86b8' },
     { id: 'green', name: '그린', c: '#5f9a6a' },
-    { id: 'violet', name: '바이올렛', c: '#8a6fc0' }
+    { id: 'violet', name: '바이올렛', c: '#8a6fc0' },
+    { id: 'sky', name: '하늘', c: '#8fc0ec' },
+    { id: 'aqua', name: '아쿠아', c: '#7fd6d0' },
+    { id: 'rose', name: '로즈', c: '#e08fa8' }
   ];
 
   const GENDER_DEFAULT = {
@@ -4538,7 +4885,30 @@ PP.Chars = (function () {
         const tip = sphere(hr * 0.19, color, sx * hr * 1.14, -hr * 0.94, -hr * 0.16, 16);
         tip.scale.set(1, 0.82, 1);
         g.add(tip);
+        /* 컬 컬링(참고 이미지의 말린 트윈테일) */
+        for (let ci = 0; ci < 2; ci++) {
+          const curl = new THREE.Mesh(new THREE.TorusGeometry(hr * (0.15 - ci * 0.02), hr * 0.062, 8, 18, Math.PI * 1.55), smat(color));
+          curl.position.set(sx * hr * (1.10 + ci * 0.04), -hr * (1.02 + ci * 0.22), -hr * 0.12);
+          curl.rotation.y = Math.PI / 2;
+          curl.rotation.z = sx * (0.5 + ci * 0.6);
+          g.add(curl);
+        }
+        /* 파스텔 리본 */
+        const rib = new THREE.Group();
+        for (const bx of [-1, 1]) {
+          const wing = sphere(hr * 0.095, '#9fd2ff', bx * hr * 0.10, 0, 0, 12);
+          wing.scale.set(1.25, 0.78, 0.48);
+          rib.add(wing);
+        }
+        rib.add(sphere(hr * 0.045, '#e6f4ff', 0, 0, 0.03, 10));
+        rib.position.set(sx * hr * 0.94, hr * 0.30, -hr * 0.08);
+        g.add(rib);
       }
+      /* 머리띠 */
+      const band = new THREE.Mesh(new THREE.TorusGeometry(hr * 0.99, hr * 0.052, 8, 30, Math.PI), smat('#9fd2ff'));
+      band.position.set(0, hr * 0.08, hr * 0.02);
+      band.rotation.x = -0.18;
+      g.add(band);
     } else if (st === 'pony') {
       g.add(hairShell(hr, color));
       fringe(g, hr, color, { n: 6, span: 0.36, wid: 0.29, y: 0.33, z: 0.86 });
@@ -4616,8 +4986,8 @@ PP.Chars = (function () {
 
     for (const sx of [-1, 1]) {
       const e = new THREE.Group();
-      const white = sphere(hr * 0.255 * k, '#fffdf8', 0, 0, 0, 22);
-      white.scale.set(0.84, 1.10, 0.5);
+      const white = sphere(hr * 0.268 * k, '#fffdf8', 0, 0, 0, 22);
+      white.scale.set(0.86, 1.12, 0.5);
       e.add(white);
       const closed = (eyeDef.id === 'smile') || (eyeDef.id === 'wink' && sx === 1);
       if (closed) {
@@ -4627,23 +4997,36 @@ PP.Chars = (function () {
         e.add(arc);
         white.visible = false;
       } else {
-        const iris = sphere(hr * 0.20 * k, eyeCol, 0, -hr * 0.01, hr * 0.10, 20);
-        iris.scale.set(0.94, 1.06, 0.55);
+        /* 큰 파스텔 눈: 바깥 홍채 → 아래쪽 밝은 층 → 동공 → 다중 하이라이트 */
+        const iris = sphere(hr * 0.218 * k, eyeCol, 0, -hr * 0.01, hr * 0.10, 22);
+        iris.scale.set(0.95, 1.08, 0.55);
         e.add(iris);
-        const pupil = sphere(hr * 0.105, '#241a18', 0, -hr * 0.01, hr * 0.17, 16);
+        const lowCol = new THREE.Color(eyeCol).lerp(new THREE.Color('#ffffff'), 0.42);
+        const irisLow = sphere(hr * 0.155, lowCol, 0, -hr * 0.085, hr * 0.145, 18);
+        irisLow.scale.set(0.94, 0.72, 0.42);
+        e.add(irisLow);
+        const pupil = sphere(hr * 0.105, '#241a18', 0, -hr * 0.005, hr * 0.175, 16);
         pupil.scale.set(1, 1.05, 0.5);
         e.add(pupil);
-        const hl = sphere(hr * 0.078, '#ffffff', -hr * 0.075, hr * 0.09, hr * 0.2, 14);
+        const hl = sphere(hr * 0.086, '#ffffff', -hr * 0.072, hr * 0.095, hr * 0.205, 14);
         hl.material.emissive = new THREE.Color('#ffffff');
-        hl.material.emissiveIntensity = 0.85;
+        hl.material.emissiveIntensity = 0.9;
         hl.scale.set(1, 1, 0.6);
         e.add(hl);
+        const hl2 = sphere(hr * 0.045, '#ffffff', hr * 0.078, -hr * 0.075, hr * 0.205, 12);
+        hl2.material.emissive = new THREE.Color('#fff0c0');
+        hl2.material.emissiveIntensity = 0.9;
+        hl2.scale.set(1, 1, 0.55);
+        e.add(hl2);
+        const hl3 = sphere(hr * 0.027, '#fff8dc', hr * 0.012, hr * 0.145, hr * 0.198, 10);
+        hl3.material.emissive = new THREE.Color('#fff6c8');
+        hl3.material.emissiveIntensity = 0.8;
+        e.add(hl3);
         if (eyeDef.id === 'sparkle') {
-          const hl2 = sphere(hr * 0.05, '#ffffff', hr * 0.07, -hr * 0.08, hr * 0.2, 12);
-          hl2.material.emissive = new THREE.Color('#fff0c0');
-          hl2.material.emissiveIntensity = 0.9;
-          e.add(hl2);
-          e.add(sphere(hr * 0.035, '#fff6d8', hr * 0.02, hr * 0.15, hr * 0.19, 10));
+          const hl4 = sphere(hr * 0.03, '#ffffff', -hr * 0.10, -hr * 0.10, hr * 0.19, 10);
+          hl4.material.emissive = new THREE.Color('#ffffff');
+          hl4.material.emissiveIntensity = 0.9;
+          e.add(hl4);
         }
         /* 위 속눈썹 (여자는 조금 더 진하게) */
         const lash = new THREE.Mesh(new THREE.TorusGeometry(hr * 0.20 * k, hr * (male ? 0.02 : 0.028), 6, 18, Math.PI * 0.9),
@@ -4781,7 +5164,7 @@ PP.Chars = (function () {
     jersey:   { top: '#f4f2ea', trim: '#5f86c0', pants: '#3f5a8a', shoe: '#ffffff' },
     overalls: { top: '#ffffff', trim: '#7fa8d8', pants: '#7fa8d8', shoe: '#c98f68' },
     hoodie:   { top: '#ffd0b0', trim: '#f0a06a', pants: '#8fb9d8', shoe: '#ffffff' },
-    dress:    { top: '#fdf4e6', trim: '#8fd0bd', pants: null, shoe: '#b98f68' },
+    dress:    { top: '#f2fbff', trim: '#a9d8f2', pants: null, shoe: '#b98f68' },
     skirt:    { top: '#fff6ea', trim: '#f0a8c0', pants: null, shoe: '#b98f68' },
     sailor:   { top: '#ffffff', trim: '#5f86c0', pants: null, shoe: '#b98f68' },
     apron:    { top: '#bfe0c8', trim: '#fffaf0', pants: null, shoe: '#b98f68' }
@@ -4907,6 +5290,14 @@ PP.Chars = (function () {
       bow.add(sphere(0.035, '#ffd0dc', 0, 0, 0.03));
       bow.position.set(0, 0.68, 0.23);
       g.add(bow);
+      /* 구름 장식 단(참고 이미지의 클라우드 원피스) */
+      for (let i = 0; i < 10; i++) {
+        const a = i / 10 * Math.PI * 2;
+        const puff = sphere(0.072 + (i % 2) * 0.016, '#ffffff', Math.cos(a) * 0.40, 0.205, Math.sin(a) * 0.40, 12);
+        puff.scale.set(1.05, 0.82, 1.05);
+        g.add(puff);
+      }
+      g.add(sphere(0.05, '#ffe9a8', 0, 0.70, 0.235));
     } else if (id === 'skirt') {
       sleeves(C0.top, 0.04);
       skirt(C0.trim, 0.21, 0.36, 0.24, 0.40);
@@ -6321,8 +6712,11 @@ PP.World = (function () {
     return w * w * (3 - 2 * w);
   }
   function currentLook(t) {
-    const i = Math.floor(t) % 4, frac = t - Math.floor(t);
-    return { a: LOOK[PHASES[i]], b: LOOK[PHASES[(i + 1) % 4]], frac: frac, w: transitionW(frac) };
+    if (!isFinite(t)) t = 0;                       /* NaN/Infinity 세이브 방어 */
+    const i = ((Math.floor(t) % 4) + 4) % 4, frac = t - Math.floor(t);
+    const a = LOOK[PHASES[i]] || LOOK.day;
+    const b = LOOK[PHASES[(i + 1) % 4]] || LOOK.day;
+    return { a: a, b: b, frac: frac, w: transitionW(frac) };
   }
 
   /* ── 초기화 ─────────────────────────────────────────── */
@@ -7398,6 +7792,7 @@ PP.World = (function () {
 
   /* ── 시간 ───────────────────────────────────────────── */
   function applyTime(dt) {
+    if (!isFinite(phaseT)) phaseT = 0;              /* 손상 세이브로 NaN 이 되어도 하늘 연출이 죽지 않게 */
     if (dt) phaseT += cycleSpeed * dt;
     if (phaseT > 4000) phaseT -= 4000;
     if (phaseTarget > phaseT) phaseT = Math.min(phaseTarget, phaseT + dt * 1.6);
@@ -7512,6 +7907,85 @@ PP.World = (function () {
   function togglePlanet() {
     planetOn = !planetOn;
     return planetOn;
+  }
+
+  /* 장면에서 오브젝트를 제거하며 geometry/material/texture 를 함께 해제(누수 방지) */
+  function disposeTree(obj) {
+    if (!obj) return;
+    if (obj.parent) obj.parent.remove(obj);
+    obj.traverse(function (o) {
+      if (o.geometry) { try { o.geometry.dispose(); } catch (e) {} }
+      const list = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      list.forEach(function (m) {
+        if (!m) return;
+        ['map', 'normalMap', 'roughnessMap', 'emissiveMap', 'alphaMap'].forEach(function (k) {
+          if (m[k]) { try { m[k].dispose(); } catch (e) {} }
+        });
+        try { m.dispose(); } catch (e) {}
+      });
+    });
+  }
+
+  /* ══════ 3D 길안내 화살표 (캐릭터 머리 위 + 발밑 링) ══════
+     이동/카메라 방향과 무관하게 '목표 지점'을 월드 좌표로 가리킨다.
+     events.js updateCompass() 가 EXPLORE 일 때만 켠다. */
+  let navArrow = null, navRing = null, navYawCur = 0, navT0 = 0;
+  function ensureNav() {
+    if (navArrow || !scene) return;
+    navArrow = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffa23d, transparent: true, opacity: 0.96, depthWrite: false, fog: false });
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.05, 0.5), mat);
+    shaft.position.z = 0.0;
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.46, 5), mat);
+    head.rotation.x = Math.PI / 2;
+    head.position.z = 0.46;
+    navArrow.add(shaft, head);
+    navArrow.renderOrder = 8;
+    navArrow.visible = false;
+    scene.add(navArrow);
+    navRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.5, 0.62, 30),
+      new THREE.MeshBasicMaterial({ color: 0xffc169, transparent: true, opacity: 0.52, side: THREE.DoubleSide, depthWrite: false, fog: false })
+    );
+    navRing.rotation.x = -Math.PI / 2;
+    navRing.renderOrder = 7;
+    navRing.visible = false;
+    scene.add(navRing);
+  }
+  function setNavArrow(px, pz, tx, tz, on) {
+    ensureNav();
+    if (!navArrow) return;
+    if (!on) { navArrow.visible = false; if (navRing) navRing.visible = false; return; }
+    navArrow.visible = true;
+    const yaw = Math.atan2(tx - px, tz - pz);
+    let d = yaw - navYawCur;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    navYawCur += d * 0.28;                       /* 부드럽게 회전 */
+    const now = performance.now() / 1000;
+    if (!navT0) navT0 = now;
+    const bob = Math.sin((now - navT0) * 2.4) * 0.055;
+    const gy = groundH(px, pz);
+    navArrow.position.set(px, gy + 2.26 + bob, pz);
+    navArrow.rotation.y = navYawCur;
+    /* 멀리서는 또렷하게, 가까이서는 화면을 가리지 않게 거리 보정 */
+    if (camera) {
+      const dd = camera.position.distanceTo(navArrow.position);
+      const sc = Math.max(0.5, Math.min(1.0, dd / 10));
+      navArrow.scale.setScalar(sc);
+    }
+    if (navRing) {
+      navRing.visible = true;
+      navRing.position.set(px, gy + 0.06, pz);
+      const sc = 1 + Math.sin((now - navT0) * 2.0) * 0.05;
+      navRing.scale.set(sc, sc, 1);
+    }
+  }
+  /* 포토 카드: 같은 프레임에서 렌더 직후 캔버스를 넘긴다(WebGL 버퍼 보존) */
+  function grabFrame() {
+    if (!renderer || !scene || !camera) return null;
+    try { renderer.render(scene, camera); } catch (e) { return null; }
+    return renderer.domElement;
   }
 
   function update(dt, target) {
@@ -7822,7 +8296,7 @@ PP.World = (function () {
 
   /* ── 계절 색 · 날씨 분위기 ─────────────────────── */
   const SEASON_GROUND = { spring: '#a9d98b', summer: '#8ccf72', autumn: '#dccf96', winter: '#eef4f7' };
-  const SEASON_LEAF = { spring: '#9fd98c', summer: '#6fbf62', autumn: '#e0a55f', winter: '#dfeef2' };
+  const SEASON_LEAF = { spring: '#9fd98c', summer: '#6fbf62', autumn: '#e0a55f', winter: '#cfe3d3' };
   function setSeasonLook(s) {
     seasonKind = s || 'spring';
     try {
@@ -7831,7 +8305,7 @@ PP.World = (function () {
         if (!geo.userData.baseCol) geo.userData.baseCol = attr.array.slice();
         const base = geo.userData.baseCol, arr = attr.array;
         const tint = new THREE.Color(SEASON_GROUND[seasonKind]);
-        const strong = seasonKind === 'winter' ? 0.55 : 0.34;
+        const strong = seasonKind === 'winter' ? 0.40 : 0.34;
         for (let i = 0; i < arr.length; i += 3) {
           const r = base[i], g = base[i + 1], b = base[i + 2];
           if (g > r * 1.04 && g > b * 1.02) {
@@ -7874,7 +8348,9 @@ PP.World = (function () {
   }
 
   return {
-    init, resize, update,
+    init, resize, update, setNavArrow, grabFrame, disposeTree,
+    get navArrowVisible() { return !!(navArrow && navArrow.visible); },
+    get navArrowPos() { return navArrow ? { x: navArrow.position.x, y: navArrow.position.y, z: navArrow.position.z, yaw: navArrow.rotation.y } : null; },
     get scene() { return scene; },
     get camera() { return camera; },
     get renderer() { return renderer; },
@@ -8113,10 +8589,157 @@ PP.Share = (function () {
     } catch (e) {}
   }
 
+  /* ── 포토 카드 캡처 ──────────────────────────────────────
+     현재 마을 화면 + 닉네임/레벨/도감 달성률/박물관 기증률을 담은 1080×1350 카드.
+     다운로드가 막히는 환경(미니앱·iOS 일부)에서는 새 창에 띄워 길게 눌러 저장하게 한다. */
+  let lastCard = null;
+  function dexPct(st) {
+    try {
+      if (!PP.Museum || !PP.Museum.dexSummary) return 0;
+      const d = PP.Museum.dexSummary();
+      let f = 0, t = 0;
+      Object.keys(d).forEach(function (k) { f += d[k].found || 0; t += d[k].total || 0; });
+      return t ? Math.round(f / t * 100) : 0;
+    } catch (e) { return 0; }
+  }
+  function museumPct() {
+    try { return PP.Museum && PP.Museum.donationRate ? PP.Museum.donationRate().pct : 0; } catch (e) { return 0; }
+  }
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+  function photoCard(opt) {
+    opt = opt || {};
+    const st = opt.state || (PP.Game && PP.Game.state) || {};
+    const w = 1080, h = 1350;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d');
+    if (!g) return { ok: false, err: 'no-2d' };
+    /* 배경 */
+    const bg = g.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#fff7e9');
+    bg.addColorStop(0.55, '#ffe9c9');
+    bg.addColorStop(1, '#ffd6a8');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+    /* 3D 화면 (상단 56%) */
+    const dh = Math.round(h * 0.56);
+    let drew = false;
+    try {
+      const src = PP.World && PP.World.grabFrame ? PP.World.grabFrame() : null;
+      if (src && src.width) {
+        const scale = Math.max(w / src.width, dh / src.height);
+        const cw = src.width * scale, chh = src.height * scale;
+        g.drawImage(src, (w - cw) / 2, (dh - chh) / 2, cw, chh);
+        drew = true;
+      }
+    } catch (e) {}
+    if (!drew) {
+      const sky = g.createLinearGradient(0, 0, 0, dh);
+      sky.addColorStop(0, '#a9d9ff'); sky.addColorStop(1, '#e6f6c9');
+      g.fillStyle = sky; g.fillRect(0, 0, w, dh);
+      g.font = '700 150px "Apple SD Gothic Neo", sans-serif';
+      g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.75)';
+      g.fillText('🪐', w / 2, dh * 0.6);
+    }
+    /* 아래로 갈수록 어두워지는 그라데이션 */
+    const fade = g.createLinearGradient(0, dh * 0.55, 0, dh + 60);
+    fade.addColorStop(0, 'rgba(60,36,18,0)');
+    fade.addColorStop(1, 'rgba(60,36,18,.42)');
+    g.fillStyle = fade; g.fillRect(0, dh * 0.55, w, dh * 0.45 + 60);
+    /* 카드 패널 */
+    const px = 54, py = dh - 52, pw = w - px * 2, ph = h - py - 54;
+    g.save();
+    g.shadowColor = 'rgba(110,70,30,.28)';
+    g.shadowBlur = 34; g.shadowOffsetY = 12;
+    g.fillStyle = '#fffdf8';
+    roundRect(g, px, py, pw, ph, 46); g.fill();
+    g.restore();
+    /* 헤더 */
+    const nick = st.nick || '여행자';
+    g.textAlign = 'left';
+    g.fillStyle = '#7a4a1f';
+    g.font = '800 34px "Apple SD Gothic Neo", sans-serif';
+    g.fillText('🌿 태초마을 · 힐링 노가다', px + 44, py + 66);
+    g.fillStyle = '#3a2a1c';
+    g.font = '900 66px "Apple SD Gothic Neo", sans-serif';
+    g.fillText(nick + '의 마을', px + 44, py + 148);
+    g.fillStyle = '#9a7c5c';
+    g.font = '700 30px "Apple SD Gothic Neo", sans-serif';
+    const today = new Date();
+    const ds = today.getFullYear() + '.' + String(today.getMonth() + 1).padStart(2, '0') + '.' + String(today.getDate()).padStart(2, '0');
+    g.fillText('Lv.' + (st.level || 1) + ' · ' + ds, px + 44, py + 194);
+    /* 스탯 4칸 */
+    const pct = dexPct(st), mpct = museumPct();
+    const cells = [
+      ['도감 달성', pct + '%'],
+      ['박물관', mpct + '%'],
+      ['이웃 주민', ((PP.Game && PP.Game.npcs ? PP.Game.npcs.filter(function (n) { return n.root && n.root.visible; }).length : 0)) + '명'],
+      ['별코인', String(st.coins || 0)]
+    ];
+    const cw2 = (pw - 88 - 3 * 16) / 4, cy = py + 232;
+    cells.forEach(function (c, i) {
+      const cx = px + 44 + i * (cw2 + 16);
+      g.fillStyle = i === 0 ? '#fff1d6' : '#f7f2e8';
+      roundRect(g, cx, cy, cw2, 132, 26); g.fill();
+      g.textAlign = 'center';
+      g.fillStyle = '#a0855f'; g.font = '700 24px "Apple SD Gothic Neo", sans-serif';
+      g.fillText(c[0], cx + cw2 / 2, cy + 46);
+      g.fillStyle = '#4a3320'; g.font = '900 40px "Apple SD Gothic Neo", sans-serif';
+      g.fillText(c[1], cx + cw2 / 2, cy + 100);
+    });
+    /* 하단 문구·하트 */
+    g.textAlign = 'left';
+    g.fillStyle = '#7a6047'; g.font = '700 28px "Apple SD Gothic Neo", sans-serif';
+    const msg = (st.greeting || '우리 마을에 놀러와요!').slice(0, 30);
+    g.fillText(msg, px + 44, py + ph - 96);
+    g.fillStyle = '#b0896a'; g.font = '700 24px "Apple SD Gothic Neo", sans-serif';
+    g.fillText('🪐 쁘띠 플래닛 · ' + (st.hearts || 0) + ' ❤ · 초대 코드로 이웃 마을 방문', px + 44, py + ph - 48);
+    /* 테두리 장식 */
+    g.strokeStyle = 'rgba(220,170,110,.55)';
+    g.lineWidth = 6;
+    roundRect(g, 20, 20, w - 40, h - 40, 52); g.stroke();
+    const dataUrl = (function () { try { return cv.toDataURL('image/png'); } catch (e) { return ''; } })();
+    lastCard = { ok: !!dataUrl, w: w, h: h, bytes: dataUrl ? Math.round(dataUrl.length * 0.75) : 0, dataUrl: dataUrl, drew3d: drew, pct: pct, museum: mpct };
+    return lastCard;
+  }
+  function savePhotoCard(opt) {
+    const card = photoCard(opt);
+    if (!card.ok) return card;
+    const fname = '태초마을_' + ((opt && opt.state && opt.state.nick) || '여행자') + '_' + Date.now() + '.png';
+    try {
+      const a = document.createElement('a');
+      a.href = card.dataUrl;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { a.remove(); } catch (e) {} }, 400);
+      card.downloaded = true;
+    } catch (e) { card.downloaded = false; }
+    /* 다운로드가 막히면 새 창에 띄워 길게 눌러 저장 */
+    if (!card.downloaded) {
+      try {
+        const w2 = window.open('', '_blank');
+        if (w2) {
+          w2.document.write('<title>태초마을 포토 카드</title><body style="margin:0;background:#f6ead9;display:flex;justify-content:center"><img src="' + card.dataUrl + '" style="max-width:100%;height:auto"><p style="position:fixed;bottom:8px;font:14px sans-serif;background:#fff;padding:8px 12px;border-radius:20px">이미지를 길게 눌러 저장하세요</p></body>');
+        }
+      } catch (e) {}
+    }
+    return card;
+  }
+
   return {
     pack, unpack, codeOfMyPlanet, urlFor, visitFromUrl,
     neighborList, read, write, readMine, writeMine,
-    validateNick, registerNick, takenNames, RESERVED, NPC_NAMES, hash
+    validateNick, registerNick, takenNames, RESERVED, NPC_NAMES, hash,
+    photoCard, savePhotoCard, get lastCard() { return lastCard; }
   };
 })();
 
@@ -9483,24 +10106,69 @@ PP.Sim = (function () {
 
 </script>
 <script>/* save.js */
-/* save.js — 세이브 슬롯 3개 · 자동 저장(30초) · schemaVersion 마이그레이션
-   · 실패 시 메모리 백업 유지 + 재시도 토스트
-   · 구버전 키(petit.v3 / v2 / v1) 자동 이관 */
+/* save.js — 세이브 슬롯 3개 · 스키마 마이그레이션 · 백업 복구 · 자동 저장 · Export/Import
+   2026-12-10 제로버그 개편
+   · SAVE_SCHEMA_VERSION(=5) + deepMerge(DEFAULT_SAVE_STATE, parsedData)
+     → 구버전 세이브에 새 필드가 없어도 undefined 크래시가 나지 않는다.
+   · localStorage 읽기/쓰기 전부 try-catch. 손상 JSON·용량 초과·시크릿 모드에서도
+     백업 슬롯(taecho.backup.N) → 안전한 기본값 순으로 복구하고 게임을 멈추지 않는다.
+   · 거래·기증·인테리어·섬 출발/귀환·설정 변경 직후 500ms 디바운스 자동 저장(events.js saveSoon)
+     + 우측 상단 미니 저장 인디케이터(onSave 콜백).
+   · 설정에서 세이브 JSON 내보내기(Export)·불러오기(Import, 유효성 검증)·초기화(2단계 확인). */
 window.PP = window.PP || {};
 PP.Save = (function () {
   'use strict';
-  const VERSION = 4;
+  const SAVE_SCHEMA_VERSION = 5;
   const SLOT = function (n) { return 'taecho.slot' + n; };
+  const BACKUP = function (n) { return 'taecho.backup' + n; };
   const LEGACY = ['petit.v3', 'petit.v2', 'petit.v1'];
   const ACTIVE = 'taecho.activeSlot';
   let active = 1;
-  let snap = null, restoreFn = null, toastFn = null, migrateFn = null;
-  let memBackup = null, timer = 0, lastWrite = 0, failCount = 0, writes = 0;
-  const META = 'taecho.slotMeta';
+  let snap = null, restoreFn = null, toastFn = null, migrateFn = null, onSaveFn = null;
+  let memBackup = null, timer = 0, lastWrite = 0, failCount = 0, writes = 0, lastResult = null;
+  let dirty = false, pending = false, locked = false;
+
+  /* 신규 필드 기본값. deepMerge 는 이 모양을 기준으로 빠진 키를 채운다. */
+  const DEFAULT_SAVE_STATE = {
+    inv: {}, seeds: {}, dishes: {}, seen: {}, friends: {}, crafted: {},
+    placed: [], placedIndoor: [], quests: {}, visited: {}, dex: {},
+    coins: 150, xp: 0, level: 1,
+    stats: { gather: 1, fish: 1, speed: 1, cook: 1, luck: 1 },
+    tools: { axe: 0, pick: 0, net: 0, rod: 0 },
+    vehicles: { kick: true, bike: false, scooter: false, car: false },
+    look: {}, unlocks: {}, seeds_: {},
+    house: { stage: 0, rooms: 1, wallpaper: 'cream', floor: 'wood' },
+    loan: { principal: 0, remaining: 0, stage: 0 },
+    market: { week: '', mult: {}, prev: {}, soldToday: {}, soldDay: '', quality: 3, marketOpen: false },
+    npcLife: {}, museum: { shards: {}, fossils: {}, minerals: {}, seafood: {}, flowers: {}, donated: {} },
+    sim: {}, mail: [], flowers: {}, farm: [], hearts: 0, dust: 0,
+    tut: { harvest: 0, bug: 0, sold: 0, food: 0 }, missions: null
+  };
+
+  function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+
+  /* 깊은 병합: 기본값을 채우되 사용자 값은 그대로 둔다. 배열은 사용자 것을 쓴다. */
+  function deepMerge(base, patch) {
+    if (Array.isArray(base)) return Array.isArray(patch) ? patch.slice() : base.slice();
+    if (!isObj(base)) return patch === undefined ? base : patch;
+    const out = {};
+    Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+    if (isObj(patch)) {
+      Object.keys(patch).forEach(function (k) {
+        const b = base[k], p = patch[k];
+        if (isObj(b) && isObj(p)) out[k] = deepMerge(b, p);
+        else if (p !== undefined) out[k] = p;
+      });
+    }
+    return out;
+  }
 
   function init(opt) {
-    snap = opt.snapshot; restoreFn = opt.restore; toastFn = opt.toast || function () {};
+    opt = opt || {};
+    snap = opt.snapshot; restoreFn = opt.restore;
+    toastFn = opt.toast || function () {};
     migrateFn = opt.migrate || null;
+    onSaveFn = opt.onSave || null;
     try { active = Number(localStorage.getItem(ACTIVE) || 1) || 1; } catch (e) {}
     if (active < 1 || active > 3) active = 1;
     /* 첫 실행: 구버전 세이브가 있으면 슬롯1로 이관 */
@@ -9510,20 +10178,27 @@ PP.Save = (function () {
         for (let i = 0; i < LEGACY.length; i++) {
           const raw = localStorage.getItem(LEGACY[i]);
           if (raw) {
-            const d = JSON.parse(raw);
-            const out = wrap(d, '이전 세이브');
-            localStorage.setItem(SLOT(1), JSON.stringify(out));
+            const d = safeParse(raw);
+            if (d) {
+              const out = wrap(d.game || d, '이전 세이브');
+              localStorage.setItem(SLOT(1), JSON.stringify(out));
+            }
             break;
           }
         }
       }
     } catch (e) {}
+    report('ready');
+  }
+
+  function safeParse(raw) {
+    try { return JSON.parse(raw); } catch (e) { return null; }
   }
 
   function wrap(game, name) {
     const g = game || {};
     return {
-      schemaVersion: VERSION,
+      schemaVersion: SAVE_SCHEMA_VERSION,
       savedAt: new Date().toISOString(),
       name: name || (g.nick ? g.nick + '의 마을' : '내 마을'),
       game: g
@@ -9533,65 +10208,95 @@ PP.Save = (function () {
   /* 구버전 데이터를 최신 스키마로 */
   function migrate(data) {
     let d = data;
-    if (!d || typeof d !== 'object') d = {};
+    if (!isObj(d)) d = {};
     let v = d.schemaVersion || (d.v === 3 ? 3 : 1);
-    let g = d.game || d;
-    if (migrateFn) { try { g = migrateFn(g, v); } catch (e) {} }
-    /* 공통 기본값 보정 */
-    g.dust = g.dust || 0;
-    g.mail = g.mail || [];
-    g.dex = g.dex || {};
-    g.house = g.house || { stage: 0, rooms: 1, wallpaper: 'cream', floor: 'wood' };
-    g.loan = g.loan || { principal: 0, remaining: 0, stage: 0 };
-    g.market = g.market || {};
-    g.npcLife = g.npcLife || {};
-    g.museum = g.museum || { shards: {}, fossils: {}, minerals: {}, seafood: {}, flowers: {}, donated: {} };
-    g.sim = g.sim || {};
-    return { schemaVersion: VERSION, savedAt: d.savedAt || new Date().toISOString(), name: d.name || '', game: g, _from: v };
+    let g = isObj(d.game) ? d.game : d;
+    if (migrateFn) { try { g = migrateFn(g, v) || g; } catch (e) {} }
+    g = deepMerge(DEFAULT_SAVE_STATE, g);
+    /* 공통 보정 */
+    if (!Array.isArray(g.mail)) g.mail = [];
+    if (!isObj(g.dex)) g.dex = {};
+    if (!isObj(g.npcLife)) g.npcLife = {};
+    if (!isObj(g.museum)) g.museum = { shards: {}, fossils: {}, minerals: {}, seafood: {}, flowers: {}, donated: {} };
+    if (!isObj(g.sim)) g.sim = {};
+    if (!isObj(g.house)) g.house = { stage: 0, rooms: 1, wallpaper: 'cream', floor: 'wood' };
+    if (!isObj(g.loan)) g.loan = { principal: 0, remaining: 0, stage: 0 };
+    if (typeof g.coins !== 'number' || !isFinite(g.coins) || g.coins < 0) g.coins = 0;
+    if (typeof g.dust !== 'number' || g.dust < 0) g.dust = 0;
+    return { schemaVersion: SAVE_SCHEMA_VERSION, savedAt: d.savedAt || new Date().toISOString(), name: d.name || '', game: g, _from: v };
+  }
+
+  function report(status, detail) {
+    lastResult = { status: status, at: Date.now(), detail: detail || null };
+    if (onSaveFn) { try { onSaveFn(lastResult); } catch (e) {} }
   }
 
   function write(slot) {
     const n = slot || active;
+    if (locked) return { ok: false, err: 'locked' };
     if (!snap) return { ok: false, err: 'not-ready' };
     try {
       const game = snap();
+      /* 직전 정상 세이브를 백업 슬롯에 남겨 둔다 */
+      try {
+        const prev = localStorage.getItem(SLOT(n));
+        if (prev && safeParse(prev)) localStorage.setItem(BACKUP(n), prev);
+      } catch (e) {}
       const body = wrap(game, game.nick ? game.nick + '의 마을' : '내 마을');
       localStorage.setItem(SLOT(n), JSON.stringify(body));
       memBackup = body;
       active = n;
       try { localStorage.setItem(ACTIVE, String(n)); } catch (e) {}
-      lastWrite = Date.now(); failCount = 0; writes++;
+      lastWrite = Date.now(); failCount = 0; writes++; dirty = false; pending = false;
+      report('saved', { slot: n, at: body.savedAt, bytes: JSON.stringify(body).length });
       return { ok: true, slot: n, at: body.savedAt };
     } catch (e) {
       memBackup = memBackup || wrap(snap(), '메모리 백업');
-      failCount++;
+      failCount++; pending = true;
       toastFn('저장에 실패했어요. 잠시 뒤 다시 시도할게요 (' + (e && e.message ? e.message.slice(0, 24) : '용량 부족') + ')', 'warn');
+      report('failed', { err: String(e && e.message || e), backup: !!memBackup });
       return { ok: false, err: String(e && e.message || e), backup: !!memBackup };
     }
   }
   function read(slot) {
-    try {
-      const raw = localStorage.getItem(SLOT(slot));
-      if (!raw) {
-        if (slot === active && memBackup) return memBackup;
-        return null;
-      }
-      const d = JSON.parse(raw);
-      return migrate(d);
-    } catch (e) { return memBackup; }
+    const n = slot || active;
+    let raw = null;
+    try { raw = localStorage.getItem(SLOT(n)); } catch (e) { raw = null; }
+    if (!raw) {
+      if (n === active && memBackup) return migrate(memBackup);
+      report('empty', { slot: n });
+      return null;
+    }
+    let d = safeParse(raw);
+    if (!d) {
+      /* 손상 JSON → 백업 슬롯 */
+      try {
+        const b = localStorage.getItem(BACKUP(n));
+        if (b) { d = safeParse(b); if (d) report('recovered-backup', { slot: n }); }
+      } catch (e) {}
+      if (!d) { report('corrupt', { slot: n }); return null; }
+    }
+    return migrate(d);
   }
   function load(slot) {
-    const d = read(slot || active);
-    if (!d) return { ok: false, err: 'empty' };
+    const n = slot || active;
+    const d = read(n);
+    if (!d) {
+      if (n === active && memBackup) {
+        try { if (restoreFn) restoreFn(memBackup.game); return { ok: true, slot: n, from: 'memory' }; } catch (e) {}
+      }
+      return { ok: false, err: 'empty' };
+    }
     try {
-      active = slot || active;
+      active = n;
       try { localStorage.setItem(ACTIVE, String(active)); } catch (e) {}
       if (restoreFn) restoreFn(d.game);
-      return { ok: true, slot: active, from: d._from };
+      report('loaded', { slot: active, from: d._from, version: d.schemaVersion });
+      return { ok: true, slot: active, from: d._from, version: d.schemaVersion };
     } catch (e) { return { ok: false, err: String(e) }; }
   }
   function del(slot) {
-    try { localStorage.removeItem(SLOT(slot)); } catch (e) {}
+    try { localStorage.removeItem(SLOT(slot)); localStorage.removeItem(BACKUP(slot)); } catch (e) {}
     return true;
   }
   function slots() {
@@ -9601,38 +10306,100 @@ PP.Save = (function () {
       try {
         const raw = localStorage.getItem(SLOT(n));
         if (raw) {
-          const d = JSON.parse(raw);
-          const g = d.game || {};
-          info = {
-            slot: n, name: d.name || (g.nick || '이름 없음'), at: d.savedAt,
-            coins: g.coins || 0, dust: g.dust || 0, level: g.level || 1,
-            season: (g.sim && g.sim.weatherDay) || '', version: d.schemaVersion || 1
-          };
+          const d = safeParse(raw);
+          if (d) {
+            const g = d.game || {};
+            info = {
+              slot: n, name: d.name || (g.nick || '이름 없음'), at: d.savedAt,
+              coins: g.coins || 0, dust: g.dust || 0, level: g.level || 1,
+              season: (g.sim && g.sim.weatherDay) || '', version: d.schemaVersion || 1
+            };
+          }
         }
       } catch (e) {}
       out.push(info);
     }
     return out;
   }
+  /* 500ms 디바운스 자동 저장 (거래·기증·인테리어·섬 출발/귀환·설정 변경 직후) */
+  function schedule(ms) {
+    dirty = true;
+    clearTimeout(timer);
+    timer = setTimeout(function () { timer = 0; if (snap) write(active); }, ms == null ? 500 : ms);
+  }
   function tick(dt) {
-    timer += dt;
-    if (timer >= 30) {
-      timer = 0;
-      if (snap) write(active);
+    /* 30초 주기 안전 저장(변경이 없어도 한 번 기록해 두어 자동 저장을 보장) */
+    if (!snap) return;
+    if (!tick.t) tick.t = 0;
+    tick.t += dt;
+    if (tick.t >= 30) {
+      tick.t = 0;
+      write(active);
     }
   }
   function retry() {
     if (!memBackup) return { ok: false };
-    try { localStorage.setItem(SLOT(active), JSON.stringify(memBackup)); return { ok: true }; }
-    catch (e) { return { ok: false, err: String(e) }; }
+    try { localStorage.setItem(SLOT(active), JSON.stringify(memBackup)); report('retried'); return { ok: true }; }
+    catch (e) { report('failed', { err: String(e) }); return { ok: false, err: String(e) }; }
   }
+
+  /* ── Export / Import / Reset ─────────────────────────── */
+  function exportJSON() {
+    try {
+      const game = snap ? snap() : (memBackup && memBackup.game) || {};
+      return JSON.stringify(wrap(game, game.nick ? game.nick + '의 마을' : '내 마을'), null, 1);
+    } catch (e) { return ''; }
+  }
+  function validateImport(text) {
+    let d = null;
+    try { d = JSON.parse(String(text || '')); } catch (e) { return { ok: false, err: 'JSON 형식이 아니에요' }; }
+    if (!isObj(d)) return { ok: false, err: '최상위가 객체가 아니에요' };
+    const g = isObj(d.game) ? d.game : (d.inv || d.coins || d.nick ? d : null);
+    if (!isObj(g)) return { ok: false, err: 'game 데이터를 찾을 수 없어요' };
+    if (g.inv !== undefined && !isObj(g.inv)) return { ok: false, err: 'inventory 형식이 잘못됐어요' };
+    if (g.coins !== undefined && (typeof g.coins !== 'number' || !isFinite(g.coins) || g.coins < 0)) return { ok: false, err: '소지금 값이 잘못됐어요' };
+    if (JSON.stringify(d).length > 3.5 * 1024 * 1024) return { ok: false, err: '파일이 너무 커요(3.5MB 초과)' };
+    return { ok: true, data: d, game: g, version: d.schemaVersion || 0 };
+  }
+  function importJSON(text) {
+    const v = validateImport(text);
+    if (!v.ok) return v;
+    try {
+      const m = migrate(v.data);
+      const body = wrap(m.game, m.game.nick ? m.game.nick + '의 마을' : '가져온 마을');
+      localStorage.setItem(SLOT(active), JSON.stringify(body));
+      memBackup = body;
+      lastWrite = Date.now();
+      report('imported', { slot: active, from: v.version });
+      return { ok: true, slot: active, from: v.version };
+    } catch (e) {
+      report('failed', { err: String(e) });
+      return { ok: false, err: String(e && e.message || e) };
+    }
+  }
+  function resetAll() {
+    try {
+      for (let n = 1; n <= 3; n++) { localStorage.removeItem(SLOT(n)); localStorage.removeItem(BACKUP(n)); }
+      localStorage.removeItem(ACTIVE);
+      LEGACY.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+    memBackup = null; lastWrite = 0; writes = 0; failCount = 0; dirty = false;
+    report('reset');
+    return { ok: true };
+  }
+
   return {
-    VERSION, init, write, read, load, del, slots, tick, migrate, retry,
+    VERSION: SAVE_SCHEMA_VERSION, SAVE_SCHEMA_VERSION, DEFAULT_SAVE_STATE, deepMerge,
+    init, write, read, load, del, slots, tick, migrate, retry, schedule, saveNow: function () { return write(active); },
+    exportJSON, importJSON, validateImport, resetAll, safeParse,
+    lock: function () { locked = true; }, unlock: function () { locked = false; }, get locked() { return locked; },
     get active() { return active; },
     set active(n) { active = Math.max(1, Math.min(3, n || 1)); try { localStorage.setItem(ACTIVE, String(active)); } catch (e) {} },
     get lastWrite() { return lastWrite; },
     get writes() { return writes; },
     get failed() { return failCount; },
+    get lastResult() { return lastResult; },
+    get dirty() { return dirty; },
     snapshot: function () { return memBackup; }
   };
 })();
@@ -10119,6 +10886,14 @@ PP.NpcLife = (function () {
       const L = n.life;
       if (!L) return;
       const distP = player ? Math.hypot(player.pos.x - n.pos.x, player.pos.z - n.pos.z) : 99;
+      /* 자가 복구: 막힌 목적지는 버리고, 집에서 42m 넘게 벗어나면 집으로 돌아온다 */
+      if (L.dest && !PP.World.walkable(L.dest.x, L.dest.z)) { L.dest = null; L.stuck = 0; }
+      if (Math.hypot(n.pos.x - n.home.x, n.pos.z - n.home.z) > 42) {
+        n.pos.set(n.home.x, 0, n.home.z);
+        L.dest = null; L.stuck = 0;
+        PP.Chars.update(n.root, dt, false, 1);
+        return;
+      }
       if (n.pin) {
         /* 가게 점원: 자리 지킴 · 손님 쪽으로 몸을 돌린다 */
         if (distP < 4) {
@@ -10152,6 +10927,7 @@ PP.NpcLife = (function () {
   function planTick(n) {
     const p = planFor(n);
     if (!p) return;
+    if (!PP.World.walkable(p.x, p.z)) return;   /* 걸을 수 없는 자리면 가지 않는다 */
     if (!n.life.plan || n.life.plan.spot !== p.spot) {
       n.life.plan = p;
       n.life.dest = { x: p.x, z: p.z };
@@ -10732,9 +11508,36 @@ PP.Museum = (function () {
     return st.dex[cat][id];
   }
   function caught(cat, id, label) {
+    const prev = st && st.dex && st.dex[cat] && st.dex[cat][id] && st.dex[cat][id].found;
     const rec = record(cat, id);
-    if (hooks.toast && label) hooks.toast(label + ' 도감 등록', 'craft');
+    if (hooks.toast && label) {
+      if (prev) hooks.toast(label + ' 도감 등록', 'craft');
+      else hooks.toast('🎉 신규 등록! ' + label, 'goal');   /* 최초 획득 배지 */
+    }
+    if (!prev) rec.isNew = true;
     return rec;
+  }
+  /* 기증률 25/50/75/100% 마일스톤 보상 */
+  const MILESTONES = [
+    { pct: 25, dust: 12, label: '박물관 25% 달성' },
+    { pct: 50, dust: 25, label: '박물관 50% 달성' },
+    { pct: 75, dust: 45, label: '박물관 75% 달성' },
+    { pct: 100, dust: 80, label: '박물관 100% 완성!' }
+  ];
+  function checkMilestones(rate) {
+    if (!st || !st.museum) return null;
+    if (!st.museum.got) st.museum.got = {};
+    for (let i = 0; i < MILESTONES.length; i++) {
+      const m = MILESTONES[i];
+      if (rate.pct >= m.pct && !st.museum.got[m.pct]) {
+        st.museum.got[m.pct] = true;
+        if (PP.Market && PP.Market.addDust) PP.Market.addDust(m.dust, m.label);
+        if (st.coins != null) st.coins += m.pct * 4;
+        if (hooks.toast) hooks.toast('🏛 ' + m.label + ' · 별가루 +' + m.dust + ' · 별코인 +' + (m.pct * 4), 'gift');
+        return m;
+      }
+    }
+    return null;
   }
   function donate(cat, id) {
     ensure();
@@ -10755,6 +11558,7 @@ PP.Museum = (function () {
     PP.Market.addDust(dust, '박물관 기증');
     const rate = donationRate();
     if (hooks.toast) hooks.toast('박물관 기증 완료 · 기증률 ' + rate.pct + '%', 'gift');
+    checkMilestones(rate);
     if (hooks.onDonate) hooks.onDonate(cat, id, rate);
     return { ok: true, dust: dust, rate: rate };
   }
@@ -11058,7 +11862,14 @@ PP.Cmd = (function () {
 
   function run(cmd) {
     const c = String(cmd || '').trim();
+    /* 일반 세이브를 바꾸는 명령은 명시적 디버그 모드(?debug=1)에서만 */
+    const MUTATING = ['/날씨설정', '/계절설정', '/시간설정'];
+    if (MUTATING.indexOf(c) >= 0 && !(PP.Debug && PP.Debug.on)) {
+      return { cmd: c, ok: false, error: 'debug-only', hint: '주소에 ?debug=1 을 붙이거나 PP.Debug.set(true) 로 디버그 모드를 켜야 해요' };
+    }
     switch (c) {
+      case '/디버그': PP.Debug.set(true); return { cmd: c, ok: true, debug: true };
+      case '/디버그끄기': PP.Debug.set(false); return { cmd: c, ok: true, debug: false };
       case '/시스템검사': return systemCheck();
       case '/경제검사': return economyCheck();
       case '/NPC검사': return npcCheck();
@@ -11417,9 +12228,34 @@ PP.Game = (function () {
     if (!g.stats) g.stats = { gather: 1, fish: 1, speed: 1, cook: 1, luck: 1 };
     return g;
   }
+  /* 거래·기증·인테리어·섬 출발/귀환·설정 변경 직후 500ms 디바운스 자동 저장 */
   function saveSoon() {
+    if (PP.Save && PP.Save.schedule) { PP.Save.schedule(500); return; }
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(save, 400);
+    saveTimer = setTimeout(save, 500);
+  }
+  /* 상태 머신 도우미: EXPLORE 에서만 도구·채집·대화 */
+  function actOK() { return !PP.State || PP.State.canAct(); }
+  function moveOK() { return !PP.State || PP.State.canMove(); }
+  /* 우측 상단 미니 저장 인디케이터 */
+  function updateSavePill(r) {
+    const el = $('savePill');
+    if (!el) return;
+    const k = r && r.status;
+    if (k === 'saved' || k === 'imported' || k === 'retried') {
+      el.textContent = '💾 저장됨';
+      el.className = 'on ok';
+      clearTimeout(updateSavePill.t);
+      updateSavePill.t = setTimeout(function () { el.className = ''; }, 1500);
+    } else if (k === 'failed') {
+      el.textContent = '⚠ 저장 실패';
+      el.className = 'on bad';
+    } else if (k === 'recovered-backup' || k === 'corrupt') {
+      el.textContent = '🛠 백업으로 복구';
+      el.className = 'on warn';
+      clearTimeout(updateSavePill.t);
+      updateSavePill.t = setTimeout(function () { el.className = ''; }, 2600);
+    }
   }
 
   /* ── 파티클 ─────────────────────────────────────────── */
@@ -11904,16 +12740,17 @@ PP.Game = (function () {
 
   /* ── 행동 ───────────────────────────────────────────── */
   function interact() {
-    if (book.on || malaOpen) return;
     if (fishing.on) { reelFish(); return; }
-    if (deco.on) { placeGhost(); return; }
+    if (deco.on) { placeGhost(); return; }      /* INTERIOR_EDIT: 배치 허용 */
+    if (!actOK()) return;
+    if (book.on || malaOpen) return;
     if (sitting) { standUp(); return; }
     const it = focus;
     if (!it) { promptHint(); return; }
     interactWith(it);
   }
   function interactWith(it) {
-    if (!it) return;
+    if (!it || !actOK()) return;
     if (mode === 'in') {
       if (it.type === 'door') { exitHouse(); return; }
       if (it.type === 'stove') { openBook('dish'); return; }
@@ -12166,13 +13003,19 @@ PP.Game = (function () {
   }
 
   function reward(item, n) {
-    st.inv[item] = (st.inv[item] || 0) + n;
+    const r = PP.Txn ? PP.Txn.addItem(st.inv, item, n) : null;
+    if (r && !r.ok) {
+      toast('가방이 가득 찼어요', 'warn');
+      S().play('error');
+      return r;
+    }
     st.seen[item] = true;
     st.gathered += n;
     updateHUD();
     saveSoon();
     checkGatherMilestone();
     checkGuide();
+    return { ok: true };
   }
   function checkGatherMilestone() {
     [5, 15, 30, 50, 100].forEach(function (m) {
@@ -12375,6 +13218,7 @@ PP.Game = (function () {
     st.toolKind = 'rod';
     C().setTool(player.root, 'rod', st.tools.rod);
     fishing.on = true;
+    if (PP.State) PP.State.hold('fishing', 'MODAL_UI', 'fishing');
     fishing.phase = 'cast';
     fishing.t = 0;
     fishing.type = spot.type;
@@ -12501,6 +13345,7 @@ PP.Game = (function () {
 
   function endFishing(silent) {
     fishing.on = false;
+    if (PP.State) PP.State.release('fishing', 'fishing-end');
     fishing.phase = '';
     if (fishing.bobber) { W().islandGroup.remove(fishing.bobber); fishing.bobber = null; }
     if (fishing.line) { W().islandGroup.remove(fishing.line); fishing.line = null; }
@@ -12865,9 +13710,12 @@ PP.Game = (function () {
   }
   function craft(kind) {
     const r = RECIPES[kind];
-    if (!r) return;
-    if (!canCraft(kind)) { S().play('error'); toast('재료가 부족해요', 'warn'); return; }
-    Object.keys(r.cost).forEach(function (k) { st.inv[k] -= r.cost[k]; });
+    if (!r) return { ok: false };
+    if (!canCraft(kind)) { S().play('error'); toast('재료가 부족해요', 'warn'); return { ok: false, err: 'materials' }; }
+    const deltas = {};
+    Object.keys(r.cost).forEach(function (k) { deltas[k] = -r.cost[k]; });
+    const tx = PP.Txn.applyInventoryDelta(st.inv, deltas);
+    if (!tx.ok) { S().play('error'); toast('재료가 부족해요', 'warn'); return tx; }
     st.crafted[kind] = (st.crafted[kind] || 0) + 1;
     st.seen[kind] = true;
     S().play('craft');
@@ -12876,6 +13724,7 @@ PP.Game = (function () {
     updateHUD();
     renderCraftSheet();
     saveSoon();
+    return { ok: true };
   }
   function ownedKinds() {
     return Object.keys(st.crafted).filter(function (k) {
@@ -12892,6 +13741,7 @@ PP.Game = (function () {
       return;
     }
     deco.on = on;
+    if (PP.State) { if (on) PP.State.hold('deco', 'INTERIOR_EDIT', 'deco'); else PP.State.release('deco', 'deco-off'); }
     deco.indoor = mode === 'in';
     document.body.classList.toggle('deco', on);
     const db = $('btnDeco');
@@ -12906,7 +13756,7 @@ PP.Game = (function () {
     S().play('click');
   }
   function clearGhost() {
-    if (deco.ghost) { W().islandGroup.remove(deco.ghost); deco.ghost = null; }
+    if (deco.ghost) { if (W().disposeTree) W().disposeTree(deco.ghost); else W().islandGroup.remove(deco.ghost); deco.ghost = null; }
     if (PP.Interior.built) PP.Interior.clearGhost();
   }
   function makeGhost(kind) {
@@ -13003,7 +13853,7 @@ PP.Game = (function () {
     const kind = st.placed[idx].kind;
     st.placed.splice(idx, 1);
     st.crafted[kind] = (st.crafted[kind] || 0) + 1;
-    placedGroup.remove(obj);
+    if (W().disposeTree) W().disposeTree(obj); else placedGroup.remove(obj);
     placedGroup.children.forEach(function (c, i) { c.userData.placedIndex = i; });
     recalcScore();
     S().play('place');
@@ -13011,6 +13861,7 @@ PP.Game = (function () {
     renderDecoTray(); saveSoon();
   }
   function rebuildPlaced() {
+    for (let i = placedGroup.children.length - 1; i >= 0; i--) if (W().disposeTree) { try { W().disposeTree(placedGroup.children[i]); } catch (e) {} }
     placedGroup.clear();
     st.placed.forEach(function (p, i) {
       let x = p.dir[0], z = p.dir[2];
@@ -13068,6 +13919,7 @@ PP.Game = (function () {
     if (mode === 'in') return;
     try { closeSheet(); closeBook(); } catch (e) {}
     mode = 'in';
+    if (PP.State) PP.State.resetInput('enter-house');
     shopKind = kind || 'home';
     document.body.classList.add('indoor');
     deco.on = false; deco.kind = null;
@@ -13101,7 +13953,7 @@ PP.Game = (function () {
   function exitHouse() {
     if (mode !== 'in') return;
     mode = 'out';
-    releaseInputLocks();
+    if (PP.State) PP.State.resetInput('exit-house');
     const sb = $('shopBubble');
     if (sb) { sb.classList.remove('on'); sb.style.opacity = '0'; }
     shopBubbleTxt = '';
@@ -13234,6 +14086,7 @@ PP.Game = (function () {
   }
   function openBook(tab) {
     book.on = true;
+    if (PP.State) PP.State.hold('book', 'MODAL_UI', 'book');
     book.tab = tab || book.tab || 'crop';
     book.sel = null;
     document.body.classList.add('book-open');
@@ -13243,6 +14096,7 @@ PP.Game = (function () {
   function closeBook() {
     book.on = false;
     document.body.classList.remove('book-open');
+    if (PP.State) PP.State.release('book', 'book-close');
   }
   function setBookTab(tab) { book.tab = tab; book.sel = null; renderBook(); S().play('click'); }
   function selectBookItem(key) { book.sel = key; renderBook(); S().play('click'); }
@@ -13729,6 +14583,45 @@ PP.Game = (function () {
     if ($('mapModal') && $('mapModal').classList.contains('on')) drawVillageMap($('bigMap'), true);
   }
 
+  /* ── 실시간 나침반 + 캐릭터 3D 화살표 ─────────────────────
+     미니맵을 보지 않아도 목적지 방향을 알 수 있게, 매 프레임
+     카메라 기준 상대 각도로 화살표를 돌리고 남은 거리를 적는다. */
+  let compassDeg = 0;
+  function updateCompass() {
+    const el = $('compass'), ar = $('compassArrow'), nm = $('compassName'), ds = $('compassDist');
+    if (!el || !player) return;
+    const hide = !PP.State || !PP.State.canAct() || mode === 'in' || studioOpen || deco.on || fishing.on ||
+      (W().planetAmount || 0) > 0.02;
+    if (hide) {
+      el.classList.add('off');
+      if (W().setNavArrow) W().setNavArrow(0, 0, 0, 0, false);
+      return;
+    }
+    const t = currentNav();
+    if (!t) {
+      el.classList.add('off');
+      if (W().setNavArrow) W().setNavArrow(0, 0, 0, 0, false);
+      return;
+    }
+    const dx = t.x - player.pos.x, dz = t.z - player.pos.z;
+    const d = Math.hypot(dx, dz);
+    const f = W().forwardDir(), r = W().rightDir();
+    const fwd = f.x * dx + f.z * dz, rgt = r.x * dx + r.z * dz;
+    const deg = Math.atan2(rgt, fwd) * 180 / Math.PI;
+    let diff = deg - compassDeg;
+    while (diff > 180) diff -= 360;
+    while (diff < -180) diff += 360;
+    compassDeg += diff;
+    const arrive = d < 3;
+    el.classList.remove('off');
+    el.classList.toggle('arrive', arrive);
+    if (ar) ar.style.transform = 'rotate(' + compassDeg.toFixed(1) + 'deg)';
+    if (nm) nm.textContent = (t.icon || '📍') + ' ' + t.name + (arrive ? ' · 도착!' : '');
+    if (ds) ds.textContent = arrive ? '도착! 여기서 버튼' : Math.round(d) + ' m · 화살표를 따라가요';
+    /* 캐릭터 머리 위 3D 화살표 + 발밑 링 */
+    if (W().setNavArrow) W().setNavArrow(player.pos.x, player.pos.z, t.x, t.z, true);
+  }
+
   /* ── 큰 지도 모달 ──────────────────────────────────────── */
   function mapChipsHTML() {
     const pl = player ? player.pos : { x: 0, z: 0 };
@@ -13742,6 +14635,7 @@ PP.Game = (function () {
     if (!m) return;
     S().play('click');
     m.classList.add('on');
+    if (PP.State) PP.State.hold('map', 'MODAL_UI', 'map');
     const chips = $('mapChips');
     if (chips) chips.innerHTML = mapChipsHTML();
     drawVillageMap($('bigMap'), true);
@@ -13749,6 +14643,7 @@ PP.Game = (function () {
   function closeMap() {
     const m = $('mapModal');
     if (m) m.classList.remove('on');
+    if (PP.State) PP.State.release('map', 'map-close');
   }
   function setNavTo(id, name) {
     st.nav = id;
@@ -13958,9 +14853,18 @@ PP.Game = (function () {
   function isTouchUI() { return document.body.classList.contains('touch'); }
   /* 동물의 숲풍 발소리 — 두 가지 톤을 번갈아 재생 */
   let stepFlip = false;
+  /* 바닥 재질별 발소리: 잔디(기본) / 모래(부드럽게) / 나무(실내·또렷하게) */
+  function footSurface() {
+    if (mode === 'in') return 'wood';
+    const isle = W().islandOf ? W().islandOf(player.pos.x, player.pos.z) : null;
+    const k = isle ? isle.kind : 'home';
+    return (k === 'healing' || k === 'treasure') ? 'sand' : 'grass';
+  }
   function playStep() {
     stepFlip = !stepFlip;
-    S().play(stepFlip ? 'step' : 'step2', 0.85);
+    const sf = footSurface();
+    const vol = sf === 'sand' ? 0.5 : (sf === 'wood' ? 0.8 : 0.86);
+    S().play(stepFlip ? 'step' : 'step2', vol);
   }
   /* 모바일에서는 PC 단축키 대신 '오른쪽 아래 큰 버튼'으로 안내한다 */
   function doBtn() { return isTouchUI() ? '오른쪽 아래 큰 동그라미 버튼' : '[E] 키(또는 화면 클릭)'; }
@@ -14093,12 +14997,14 @@ PP.Game = (function () {
     if (!st.tutSeen) {
       m.classList.add('on');
       document.body.classList.add('guide-on');
+      if (PP.State) PP.State.hold('tut', 'MODAL_UI', 'tutorial');
     }
     updateGoalBar();
   }
   function closeTutorial() {
     const m = $('tutModal');
     if (m) m.classList.remove('on');
+    if (PP.State) PP.State.release('tut', 'tutorial-close');
     document.body.classList.remove('guide-on');
     st.tutSeen = true;
     saveSoon();
@@ -14217,6 +15123,7 @@ PP.Game = (function () {
     if (kind === 'salon') { openStudio(); return; }
     if (studioOpen) closeStudio();
     sheetKind = kind;
+    if (PP.State) PP.State.hold('sheet', 'MODAL_UI', 'sheet:' + kind);
     const sheet = $('sheet'), body = $('sheetBody'), title = $('sheetTitle');
     if (!sheet || !body) return;
     document.body.classList.add('sheet-open');
@@ -14254,6 +15161,7 @@ PP.Game = (function () {
     if (studioOpen) { try { closeStudio(); } catch (e) {} }
     sheetKind = null;
     seedPlot = null;
+    if (PP.State) PP.State.release('sheet', 'sheet-close');
   }
   function openSeedSheet(i) { seedPlot = i; openSheet('seed'); }
   let selectedNpc = null;
@@ -14417,33 +15325,39 @@ PP.Game = (function () {
   }
 
   function sellItem(k, all) {
-    const n = st.inv[k] || 0;
-    if (n <= 0) return;
-    const cnt = all ? n : 1;
-    const pr = PP.Market ? PP.Market.priceFor(k).price : RES[k].price;
-    const gain = cnt * pr;
-    st.inv[k] -= cnt;
-    st.coins += gain;
-    st.sold++;
-    if (st.tut) st.tut.sold++;
-    bumpMission('sell', 1);
-    S().play('coin');
-    toast('🪙 ' + RES[k].name + ' ×' + cnt + ' → ' + gain + ' 별코인', 'gift');
-    addXp(cnt);
-    updateHUD(); saveSoon(); openSheet('shop');
+    return PP.Txn.guard('sell:item:' + k, function () {
+      const n = st.inv[k] || 0;
+      if (n <= 0) return { ok: false, err: 'empty' };
+      const cnt = all ? n : 1;
+      const pr = PP.Market ? PP.Market.priceFor(k).price : RES[k].price;
+      const gain = cnt * pr;
+      if (!PP.Txn.applyInventoryDelta(st.inv, (function () { const d = {}; d[k] = -cnt; return d; })()).ok) return { ok: false, err: 'txn' };
+      if (!PP.Txn.earn(st, gain).ok) { PP.Txn.addItem(st.inv, k, cnt); return { ok: false, err: 'coin' }; }
+      st.sold++;
+      if (st.tut) st.tut.sold++;
+      bumpMission('sell', 1);
+      S().play('coin');
+      toast('🪙 ' + RES[k].name + ' ×' + cnt + ' → ' + gain + ' 별코인', 'gift');
+      addXp(cnt);
+      updateHUD(); saveSoon(); openSheet('shop');
+      return { ok: true };
+    });
   }
   function sellDish(k, all) {
-    const n = st.dishes[k] || 0;
-    if (n <= 0) return;
-    const cnt = all ? n : 1;
-    const gain = cnt * DISHES[k].price;
-    st.dishes[k] -= cnt;
-    if (st.dishes[k] <= 0) delete st.dishes[k];
-    if (st.holding === k && !st.dishes[k]) { st.holding = null; C().setPlate(player.root, false); }
-    st.coins += gain;
-    S().play('coin');
-    toast('🪙 ' + DISHES[k].name + ' ×' + cnt + ' → ' + gain + ' 별코인', 'gift');
-    updateHUD(); saveSoon(); openSheet('shop');
+    return PP.Txn.guard('sell:dish:' + k, function () {
+      const n = st.dishes[k] || 0;
+      if (n <= 0) return { ok: false, err: 'empty' };
+      const cnt = all ? n : 1;
+      const gain = cnt * DISHES[k].price;
+      st.dishes[k] -= cnt;
+      if (st.dishes[k] <= 0) delete st.dishes[k];
+      if (st.holding === k && !st.dishes[k]) { st.holding = null; C().setPlate(player.root, false); }
+      if (!PP.Txn.earn(st, gain).ok) { st.dishes[k] = (st.dishes[k] || 0) + cnt; return { ok: false, err: 'coin' }; }
+      S().play('coin');
+      toast('🪙 ' + DISHES[k].name + ' ×' + cnt + ' → ' + gain + ' 별코인', 'gift');
+      updateHUD(); saveSoon(); openSheet('shop');
+      return { ok: true };
+    });
   }
   function sellEverything() {
     let gain = 0, cnt = 0;
@@ -14461,7 +15375,7 @@ PP.Game = (function () {
     });
     if (st.holding) { const d = DISHES[st.holding]; if (d) { gain += d.price; } st.holding = null; C().setPlate(player.root, false); }
     if (!cnt) { toast('팔 게 없어요', 'warn'); return; }
-    st.coins += gain;
+    if (!PP.Txn.earn(st, gain).ok) { toast('별코인 상한을 넘었어요', 'warn'); return; }
     if (PP.Market) PP.Market.repayFromSale(gain);
     st.sold++;
     if (st.tut) st.tut.sold++;
@@ -14472,59 +15386,70 @@ PP.Game = (function () {
     updateHUD(); saveSoon(); openSheet('shop');
   }
   function buyFood() {
-    if (st.coins < PET_FOOD_PRICE) { toast('별코인이 부족해요', 'warn'); S().play('error'); return; }
-    st.coins -= PET_FOOD_PRICE;
-    st.petFood = (st.petFood || 0) + 1;
-    if (st.tut) st.tut.food++;
-    S().play('coin');
-    toast('🍖 펫 사료 +1 (보유 ' + st.petFood + ')', 'craft');
-    updateHUD(); saveSoon(); openSheet('shop');
+    return PP.Txn.guard('buy:food', function () {
+      if (!PP.Txn.spend(st, PET_FOOD_PRICE, { label: '펫사료' }).ok) { toast('별코인이 부족해요', 'warn'); S().play('error'); return { ok: false, err: 'insufficient' }; }
+      st.petFood = (st.petFood || 0) + 1;
+      if (st.tut) st.tut.food++;
+      S().play('coin');
+      toast('🍖 펫 사료 +1 (보유 ' + st.petFood + ')', 'craft');
+      updateHUD(); saveSoon(); openSheet('shop');
+      return { ok: true };
+    });
   }
   function buySeed(k) {
-    const price = 25 + CROPS[k].grow;
-    if (st.coins < price) { toast('별코인이 부족해요', 'warn'); S().play('error'); return; }
-    st.coins -= price;
-    st.seeds[k] = (st.seeds[k] || 0) + 1;
-    S().play('coin');
-    toast(CROPS[k].icon + ' ' + CROPS[k].name + ' 씨앗 +1', 'craft');
-    updateHUD(); saveSoon(); openSheet('shop');
+    return PP.Txn.guard('buy:seed:' + k, function () {
+      const price = 25 + CROPS[k].grow;
+      if (!PP.Txn.spend(st, price, { label: '씨앗:' + k }).ok) { toast('별코인이 부족해요', 'warn'); S().play('error'); return { ok: false, err: 'insufficient' }; }
+      st.seeds[k] = (st.seeds[k] || 0) + 1;
+      S().play('coin');
+      toast(CROPS[k].icon + ' ' + CROPS[k].name + ' 씨앗 +1', 'craft');
+      updateHUD(); saveSoon(); openSheet('shop');
+      return { ok: true };
+    });
   }
   function buyItem(k) {
-    const price = 60 + (RECIPES[k].score || 1) * 40;
-    if (st.coins < price) { toast('별코인이 부족해요', 'warn'); S().play('error'); return; }
-    st.coins -= price;
-    st.crafted[k] = (st.crafted[k] || 0) + 1;
-    S().play('craft');
-    toast(RECIPES[k].icon + ' ' + RECIPES[k].name + ' 구매! [B]로 놓아요', 'craft');
-    updateHUD(); saveSoon(); openSheet('shop');
+    return PP.Txn.guard('buy:item:' + k, function () {
+      const price = 60 + (RECIPES[k].score || 1) * 40;
+      if (!PP.Txn.spend(st, price, { label: '가구:' + k }).ok) { toast('별코인이 부족해요', 'warn'); S().play('error'); return { ok: false, err: 'insufficient' }; }
+      st.crafted[k] = (st.crafted[k] || 0) + 1;
+      S().play('craft');
+      toast(RECIPES[k].icon + ' ' + RECIPES[k].name + ' 구매! [B]로 놓아요', 'craft');
+      updateHUD(); saveSoon(); openSheet('shop');
+      return { ok: true };
+    });
   }
   function buyUpgrade(k) {
-    const t = TOOL_KINDS[k], tier = st.tools[k] || 0;
-    if (tier >= 3) return;
-    const price = t.prices[tier + 1];
-    if (st.coins < price) { toast('별코인이 부족해요', 'warn'); S().play('error'); return; }
-    st.coins -= price;
-    st.tools[k] = tier + 1;
-    if (k === 'axe') st.stats.gather = Math.min(12, st.stats.gather + 1);
-    if (k === 'pick') st.stats.gather = Math.min(12, st.stats.gather + 1);
-    if (k === 'rod') st.stats.fish = Math.min(12, st.stats.fish + 1);
-    if (k === 'net') st.stats.luck = Math.min(12, st.stats.luck + 1);
-    S().play('level');
-    toast('⚒ ' + t.tiers[st.tools[k]] + ' 장착! 능력치가 올랐어요', 'goal');
-    C().setTool(player.root, k, st.tools[k]);
-    updateHUD(); saveSoon(); openSheet('shop');
+    return PP.Txn.guard('buy:tool:' + k, function () {
+      const t = TOOL_KINDS[k], tier = st.tools[k] || 0;
+      if (tier >= 3) return { ok: false, err: 'max' };
+      const price = t.prices[tier + 1];
+      if (!PP.Txn.spend(st, price, { label: '도구:' + k }).ok) { toast('별코인이 부족해요', 'warn'); S().play('error'); return { ok: false, err: 'insufficient' }; }
+      st.tools[k] = tier + 1;
+      if (k === 'axe') st.stats.gather = Math.min(12, st.stats.gather + 1);
+      if (k === 'pick') st.stats.gather = Math.min(12, st.stats.gather + 1);
+      if (k === 'rod') st.stats.fish = Math.min(12, st.stats.fish + 1);
+      if (k === 'net') st.stats.luck = Math.min(12, st.stats.luck + 1);
+      S().play('level');
+      toast('⚒ ' + t.tiers[st.tools[k]] + ' 장착! 능력치가 올랐어요', 'goal');
+      C().setTool(player.root, k, st.tools[k]);
+      updateHUD(); saveSoon(); openSheet('shop');
+      return { ok: true };
+    });
   }
   function buyVehicle(k) {
-    const v = VEHICLES[k];
-    const price = v.price;
-    if (st.coins < price) { toast('별코인이 부족해요 (광고 할인도 있어요)', 'warn'); S().play('error'); return; }
-    st.coins -= price;
-    st.vehicles[k] = true;
-    st.vehicle = k;
-    S().play('level');
-    toast(v.icon + ' ' + v.name + ' 구매! 바로 타고 달려요', 'goal');
-    mountVehicle(k);
-    updateHUD(); saveSoon(); openSheet('shop');
+    return PP.Txn.guard('buy:vehicle:' + k, function () {
+      const v = VEHICLES[k];
+      const price = v.price;
+      if (st.vehicles[k]) { mountVehicle(k); return { ok: true, err: 'owned' }; }
+      if (!PP.Txn.spend(st, price, { label: '탈것:' + k }).ok) { toast('별코인이 부족해요 (광고 할인도 있어요)', 'warn'); S().play('error'); return { ok: false, err: 'insufficient' }; }
+      st.vehicles[k] = true;
+      st.vehicle = k;
+      S().play('level');
+      toast(v.icon + ' ' + v.name + ' 구매! 바로 타고 달려요', 'goal');
+      mountVehicle(k);
+      updateHUD(); saveSoon(); openSheet('shop');
+      return { ok: true };
+    });
   }
 
   /* ── 탈것 ───────────────────────────────────────────── */
@@ -14634,6 +15559,7 @@ PP.Game = (function () {
     if (sheetKind) { try { closeSheet(); } catch (e) {} }
     if (mode === 'in') { try { exitHouse(); } catch (e) {} }
     studioOpen = true;
+    if (PP.State) PP.State.hold('studio', 'MODAL_UI', 'studio');
     closeBook();
     el.classList.add('on');
     document.body.classList.add('studio');
@@ -14656,6 +15582,7 @@ PP.Game = (function () {
   function closeStudio() {
     const el = $('salonStudio');
     studioOpen = false;
+    if (PP.State) PP.State.release('studio', 'studio-close');
     studioSpin = false;
     if (el) el.classList.remove('on');
     document.body.classList.remove('studio');
@@ -14727,6 +15654,7 @@ PP.Game = (function () {
     const m = $('adModal');
     if (!m) { cb(); return; }
     m.classList.add('on');
+    if (PP.State) PP.State.hold('ad', 'MODAL_UI', 'ad');
     $('adTitle').textContent = title;
     $('adPrice').textContent = price ? '또는 🪙 ' + price + ' 코인으로 바로 해금' : '';
     let left = 5;
@@ -14742,6 +15670,7 @@ PP.Game = (function () {
       if (left <= 0) {
         clearInterval(timer);
         m.classList.remove('on');
+        if (PP.State) PP.State.release('ad', 'ad-done');
         cb();
       }
     }, 1000);
@@ -14750,15 +15679,16 @@ PP.Game = (function () {
       coinBtn.onclick = function () {
         if (!price) { return; }
         if (st.coins < price) { toast('별코인이 부족해요', 'warn'); S().play('error'); return; }
-        st.coins -= price;
+        if (!(PP.Txn ? PP.Txn.spend(st, price, { label: 'ad' }).ok : true)) { toast('별코인이 부족해요', 'warn'); S().play('error'); return; }
         clearInterval(timer);
         m.classList.remove('on');
+        if (PP.State) PP.State.release('ad', 'ad-paid');
         updateHUD(); saveSoon();
         cb();
       };
     }
     const skip = $('adClose');
-    if (skip) skip.onclick = function () { clearInterval(timer); m.classList.remove('on'); };
+    if (skip) skip.onclick = function () { clearInterval(timer); m.classList.remove('on'); if (PP.State) PP.State.release('ad', 'ad-skip'); };
   }
 
   /* ── 닉네임 ─────────────────────────────────────────── */
@@ -14801,9 +15731,10 @@ PP.Game = (function () {
 
   /* ── 마라탕 (사이버 마라탕) ─────────────────────────── */
   let malaOpen = false;
-  function openMala() { malaOpen = true; malaRender(0); S().play('pop'); document.body.classList.add('mala-open'); }
+  function openMala() { malaOpen = true; if (PP.State) PP.State.hold('mala', 'MODAL_UI', 'mala'); malaRender(0); S().play('pop'); document.body.classList.add('mala-open'); }
   function closeMala() {
     malaOpen = false;
+    if (PP.State) PP.State.release('mala', 'mala-close');
     document.body.classList.remove('mala-open');
     PP.Sound.stopBoil();
     const m = $('malaModal');
@@ -15030,10 +15961,27 @@ PP.Game = (function () {
     });
     closeSheet();
   }
+  function travelSpace() {
+    let used = 0;
+    Object.keys(st.inv).forEach(function (k) { if (st.inv[k] > 0) used++; });
+    return { used: used, cap: 60, free: 60 - used };
+  }
+  /* 출발 전 확인: 티켓(무료)·인벤토리 여유 */
+  function travelReady(label) {
+    const sp = travelSpace();
+    if (sp.free <= 0) {
+      toast('🎒 가방이 가득 찼어요 · 잡화상에 팔고 다시 와요', 'warn');
+      S().play('error');
+      return false;
+    }
+    toast('🎫 ' + label + ' 무료 · 좌석 여유 · 가방 ' + sp.used + '/' + sp.cap, 'hint');
+    return true;
+  }
   function travelTo(kind) {
     const isle = W().ISLES.filter(function (i) { return i.kind === kind; })[0];
     if (!isle) return;
     if (kind === 'seama' && !st.seamaFound) { toast('무인도에서 뗏목을 먼저 만들어요!', 'warn'); S().play('error'); return; }
+    if (!travelReady('비행기')) return;
     closeSheet();
     ride = null;
     PP.Sound.play('phase');
@@ -15072,6 +16020,7 @@ PP.Game = (function () {
     closeSheet();
   }
   function sailToIsland() {
+    if (!travelReady('별빛섬 배')) return;
     closeSheet();
     const isle = W().ISLES[1];
     PP.Sound.play('water');
@@ -15087,11 +16036,12 @@ PP.Game = (function () {
   }
   function fadeTravel(cb, ms) {
     const f = $('fade');
-    if (!f) { cb(); return; }
+    if (PP.State) PP.State.hold('travel', 'ISLAND_TRAVEL', 'travel');
+    if (!f) { try { cb(); } finally { if (PP.State) PP.State.release('travel', 'travel-done'); } return; }
     f.classList.add('on');
     setTimeout(function () {
       cb();
-      setTimeout(function () { f.classList.remove('on'); }, 120);
+      setTimeout(function () { f.classList.remove('on'); if (PP.State) PP.State.release('travel', 'travel-done'); }, 120);
     }, ms || 620);
   }
   function copyCode() {
@@ -15140,6 +16090,7 @@ PP.Game = (function () {
     settleForPortrait();
     W().setCamYaw(0);
     document.body.classList.add('creating');
+    if (PP.State) PP.State.hold('create', 'MODAL_UI', 'create');
     const m = $('createModal');
     if (m) m.classList.add('on');
     renderCreate();
@@ -15208,6 +16159,7 @@ PP.Game = (function () {
     document.body.classList.remove('creating');
     const m = $('createModal');
     if (m) m.classList.remove('on');
+    if (PP.State) PP.State.release('create', 'create-done');
     S().play('gift');
     toast('✨ ' + name + ' 님, 태초마을에 오신 걸 환영해요!', 'gift');
     addXp(5);
@@ -15521,7 +16473,14 @@ PP.Game = (function () {
       '<div class="rowitem"><span class="ic">⭐</span><span class="nm">레벨 ' + st.level + ' · 경험치 ' + st.xp + '</span>' +
       '<button class="miniBtn" data-open="stat">능력치</button></div></div>' +
       '<div class="sec"><h4>게임</h4><div class="rows">' +
-      '<div class="rowitem"><span class="ic">🔊</span><span class="nm">소리</span><button class="miniBtn" id="setSound">' + (S().isMuted() ? '꺼짐' : '켜짐') + '</button></div>' +
+      '<div class="rowitem"><span class="ic">🔊</span><span class="nm">음소거</span><button class="miniBtn" id="setSound">' + (S().isMuted() ? '꺼짐' : '켜짐') + '</button></div>' +
+      '<div class="rowitem"><span class="ic">🎵</span><span class="nm">배경음 볼륨</span>' +
+        '<input class="volRange" type="range" id="setBgmVol" min="0" max="100" step="5" value="' + Math.round(((S().volumes ? S().volumes().bgm : 0.85)) * 100) + '">' +
+        '<b class="volVal" id="setBgmVal">' + Math.round(((S().volumes ? S().volumes().bgm : 0.85)) * 100) + '</b></div>' +
+      '<div class="rowitem"><span class="ic">🔔</span><span class="nm">효과음 볼륨</span>' +
+        '<input class="volRange" type="range" id="setSfxVol" min="0" max="100" step="5" value="' + Math.round(((S().volumes ? S().volumes().sfx : 0.95)) * 100) + '">' +
+        '<b class="volVal" id="setSfxVal">' + Math.round(((S().volumes ? S().volumes().sfx : 0.95)) * 100) + '</b></div>' +
+      (S().volumes && S().volumes().isIOS ? '<p class="dim">아이폰은 배경음 볼륨 대신 음소거 버튼으로 조절돼요.</p>' : '') +
       '<div class="rowitem"><span class="ic">🕐</span><span class="nm">시간대</span><button class="miniBtn" id="setTime">' + (PP.Sim ? PP.Sim.timeString() : W().phaseName()) + ' →</button></div>' +
       '<div class="rowitem"><span class="ic">⏳</span><span class="nm">시간 흐름</span><button class="miniBtn" id="setClockMode">' + (PP.Sim && PP.Sim.mode === 'fast' ? '1분=1시간' : '현실 시간') + '</button></div>' +
       '<div class="rowitem"><span class="ic">🍂</span><span class="nm">계절(확인용)</span><button class="miniBtn" id="setSeason">' + PP.Sim.seasonName() + ' →</button></div>' +
@@ -15532,8 +16491,14 @@ PP.Game = (function () {
       '<div class="rowitem"><span class="ic">🌸</span><span class="nm">꽃 교배</span><button class="miniBtn" data-open="flower">열기</button></div>' +
       '<div class="rowitem"><span class="ic">🏡</span><span class="nm">내 집 꾸미기</span><button class="miniBtn" data-open="house">열기</button></div>' +
       '<div class="rowitem"><span class="ic">🪐</span><span class="nm">행성 보기</span><button class="miniBtn" id="setPlanet">축소 / 확대</button></div>' +
-      '<div class="rowitem"><span class="ic">🧹</span><span class="nm">진행 초기화</span><button class="miniBtn danger" id="setReset">초기화</button></div>' +
+      '<div class="rowitem"><span class="ic">📸</span><span class="nm">포토 카드 (마을·캐릭터·도감)</span><button class="miniBtn" id="setPhoto">저장 / 공유</button></div>' +
       '</div></div>' +
+      '<div class="sec"><h4>세이브 파일</h4><div class="rows">' +
+      '<div class="rowitem"><span class="ic">⬇️</span><span class="nm">내보내기 (JSON)</span><button class="miniBtn" id="setExport">파일 저장</button></div>' +
+      '<div class="rowitem"><span class="ic">⬆️</span><span class="nm">불러오기 (JSON 검증)</span><button class="miniBtn" id="setImport">파일 선택</button></div>' +
+      '<div class="rowitem"><span class="ic">🧹</span><span class="nm">진행 초기화 (2단계 확인)</span><button class="miniBtn danger" id="setReset">초기화</button></div>' +
+      '</div><input type="file" id="saveFile" accept="application/json,.json" style="display:none">' +
+      '<p class="dim">내보내기 파일은 다른 기기에서 그대로 불러올 수 있어요. 불러오면 현재 슬롯이 교체돼요.</p></div>' +
       '<div class="sec"><h4>점검 명령</h4><div class="chipRow">' +
       ['/시스템검사', '/경제검사', '/NPC검사', '/세이브검사', '/버그검사', '/성능검사'].map(function (c) {
         return '<button class="miniBtn" data-check="' + c + '">' + c + '</button>';
@@ -15551,6 +16516,65 @@ PP.Game = (function () {
       const m = S().toggleMute();
       st.muted = m; sb.textContent = m ? '꺼짐' : '켜짐'; updateSoundBtn(); saveSoon();
     });
+    const bv = $('setBgmVol'), bvl = $('setBgmVal');
+    if (bv && S().setBgmVolume) {
+      bv.addEventListener('input', function () {
+        const v = +bv.value;
+        S().setBgmVolume(v / 100);
+        if (bvl) bvl.textContent = String(v);
+        saveSoon();
+      });
+    }
+    const sv2 = $('setSfxVol'), svl = $('setSfxVal');
+    if (sv2 && S().setSfxVolume) {
+      sv2.addEventListener('input', function () {
+        const v = +sv2.value;
+        S().setSfxVolume(v / 100);
+        if (svl) svl.textContent = String(v);
+        saveSoon();
+      });
+    }
+    const ph = $('setPhoto');
+    if (ph) ph.addEventListener('click', function () {
+      if (!PP.Share || !PP.Share.savePhotoCard) return;
+      const r = PP.Share.savePhotoCard({ state: st });
+      toast(r.ok ? '📸 포토 카드를 만들었어요 (' + Math.round((r.bytes || 0) / 1024) + 'KB)' : '포토 카드를 만들 수 없어요', r.ok ? 'gift' : 'warn');
+      S().play(r.ok ? 'chime' : 'error');
+    });
+    const ex = $('setExport');
+    if (ex) ex.addEventListener('click', function () {
+      try {
+        const json = PP.Save.exportJSON();
+        const blob = new Blob([json], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        const d = new Date();
+        a.download = '태초마을_세이브_' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '.json';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 600);
+        toast('💾 세이브 파일을 내보냈어요', 'gift');
+      } catch (e) { toast('내보내기에 실패했어요', 'warn'); }
+    });
+    const im = $('setImport');
+    const file = $('saveFile');
+    if (im && file) {
+      im.addEventListener('click', function () { file.click(); });
+      file.addEventListener('change', function () {
+        const f = file.files && file.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = function () {
+          const v = PP.Save.validateImport(String(rd.result || ''));
+          if (!v.ok) { toast('❌ ' + v.err, 'warn'); S().play('error'); return; }
+          const r = PP.Save.importJSON(String(rd.result || ''));
+          if (!r.ok) { toast('불러오기에 실패했어요', 'warn'); S().play('error'); return; }
+          toast('✅ 세이브를 불러왔어요. 잠시 뒤 새로고침할게요', 'gift');
+          S().play('chime');
+          setTimeout(function () { location.reload(); }, 800);
+        };
+        rd.readAsText(f);
+      });
+    }
     const tb = $('setTime');
     if (tb) tb.addEventListener('click', function () { changeTime(); tb.textContent = (PP.Sim ? PP.Sim.timeString() : W().phaseName()) + ' →'; });
     const cm = $('setClockMode');
@@ -15592,9 +16616,13 @@ PP.Game = (function () {
     const rb = $('setReset');
     if (rb) rb.addEventListener('click', function () {
       if (rb.dataset.armed) {
+        if (PP.Save && PP.Save.resetAll) PP.Save.resetAll();
         try { localStorage.removeItem(SAVE_KEY); OLD_KEYS.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
         location.reload();
-      } else { rb.dataset.armed = '1'; rb.textContent = '한 번 더 누르면 초기화'; }
+      } else {
+        rb.dataset.armed = '1';
+        rb.textContent = '⚠ 정말 지울까요? 한 번 더';
+      }
     });
   }
 
@@ -15629,6 +16657,17 @@ PP.Game = (function () {
     let drag = null, moved = 0, downT = 0;
     const pointers = new Map();
     let pinchDist = 0;
+    /* 모드/씬 전환 시 드래그·핀치·방향키·조이스틱을 강제 초기화 (방향키 고정 버그 방지) */
+    window.addEventListener('pp:inputreset', function () {
+      drag = null; pointers.clear(); pinchDist = 0;
+      input.x = 0; input.y = 0;
+      Object.keys(input.keys).forEach(function (k) { input.keys[k] = false; });
+      autoWalk = null;
+      const knob = $('joyKnob');
+      if (knob) knob.style.transform = 'translate(-50%,-50%)';
+      const joy = $('joystick');
+      if (joy) joy.classList.remove('act');
+    });
 
     canvas.addEventListener('pointerdown', function (e) {
       canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
@@ -15685,6 +16724,7 @@ PP.Game = (function () {
       if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') { if (e.repeat) return; interact(); e.preventDefault(); }
       if (e.code === 'KeyF') {
         if (e.repeat) return;
+        if (!actOK()) return;
         if (fishing.on) { endFishing(); toast('낚시를 그만뒀어요', 'hint'); return; }
         if (mode === 'in') {
           if (nearDoor()) exitHouse();
@@ -15697,12 +16737,12 @@ PP.Game = (function () {
           else talkNearest();
         }
       }
-      if (e.code === 'KeyB') { if (e.repeat) return; toggleDeco(); }
+      if (e.code === 'KeyB') { if (e.repeat || !actOK()) return; toggleDeco(); }
       if (e.code === 'KeyR') { if (deco.on) { deco.rot += Math.PI / 4; updateGhost(); } }
       if (e.code === 'KeyG') { if (e.repeat) return; book.on ? closeBook() : openBook('crop'); }
-      if (e.code === 'KeyV') { if (e.repeat) return; toggleVehicle(); }
-      if (e.code === 'KeyH') { if (st.vehicle) { S().play('horn'); PP.Chars.bounce(player.root); } }
-      if (e.code === 'KeyP') { if (e.repeat) return; togglePlanetView(); }
+      if (e.code === 'KeyV') { if (e.repeat || !actOK()) return; toggleVehicle(); }
+      if (e.code === 'KeyH') { if (st.vehicle && actOK()) { S().play('horn'); PP.Chars.bounce(player.root); } }
+      if (e.code === 'KeyP') { if (e.repeat || !actOK()) return; togglePlanetView(); }
       if (e.code === 'Escape') {
         if (studioOpen) closeStudio();
         else if (malaOpen) closeMala();
@@ -16115,6 +17155,7 @@ PP.Game = (function () {
       if (e.target.id === 'createGo') { finishCreate(); return; }
       if (e.target.id === 'createClose') {
         const m2 = $('createModal'); if (m2) m2.classList.remove('on');
+        if (PP.State) PP.State.release('create', 'create-close');
         charFocus = false; if (W().setCharFocus) W().setCharFocus(false);
         document.body.classList.remove('creating');
         startGame();
@@ -16152,6 +17193,10 @@ PP.Game = (function () {
   function handleTap(cx, cy) {
     window.__taps = (window.__taps || 0) + 1;
     window.__lastTap = { cx: cx, cy: cy, mode: mode };
+    /* 안내 카드는 정보용 — 화면을 누르면 닫히고 그 탭은 그대로 동작한다 */
+    const sm = $('stepModal');
+    if (sm && sm.classList.contains('on')) hideStepCard();
+    if (!moveOK() && !(fishing.on || sitting)) return;
     if (mode === 'in' || book.on || malaOpen) return;
     const ndcX = (cx / window.innerWidth) * 2 - 1;
     const ndcY = -(cy / window.innerHeight) * 2 + 1;
@@ -16283,6 +17328,8 @@ PP.Game = (function () {
   const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _move = new THREE.Vector3();
 
   function readInput() {
+    /* 엄격한 모드 분리: TITLE·MODAL_UI·ISLAND_TRAVEL·PAUSED 에서는 이동 자체를 막는다 */
+    if (!moveOK()) return { ix: 0, iy: 0, mag: 0 };
     // 캐릭터 생성·미용실에서는 캐릭터가 카메라를 바라본 채로 있도록 이동을 막는다
     if (charFocus && (studioOpen || document.body.classList.contains('creating') || mode === 'in' && !PP.Interior.built)) {
       return { ix: 0, iy: 0, mag: 0 };
@@ -16297,9 +17344,29 @@ PP.Game = (function () {
     return { ix: ix, iy: iy, mag: Math.min(1, mag) };
   }
 
+  /* 상태 머신 자가 치유: 어떤 경로로 닫혔든 DOM 과 모드가 어긋나면 잠금을 푼다 */
+  function reconcileState() {
+    if (!PP.State) return;
+    const any = function (id) { const el = $(id); return !!(el && el.classList.contains('on')); };
+    const holds = PP.State.holds.map(function (h) { return h.token; });
+    const has = function (t) { return holds.indexOf(t) >= 0; };
+    if (has('sheet') && !document.body.classList.contains('sheet-open') && !studioOpen) PP.State.release('sheet', 'sync');
+    if (has('studio') && !studioOpen) PP.State.release('studio', 'sync');
+    if (has('book') && !book.on) PP.State.release('book', 'sync');
+    if (has('mala') && !malaOpen) PP.State.release('mala', 'sync');
+    if (has('map') && !any('mapModal')) PP.State.release('map', 'sync');
+    if (has('ad') && !any('adModal')) PP.State.release('ad', 'sync');
+    if (has('tut') && !any('tutModal')) PP.State.release('tut', 'sync');
+    if (has('create') && !any('createModal')) PP.State.release('create', 'sync');
+    if (has('fishing') && !fishing.on) PP.State.release('fishing', 'sync');
+    if (has('deco') && !deco.on) PP.State.release('deco', 'sync');
+    if (has('travel') && !any('fade')) PP.State.release('travel', 'sync');
+  }
+
   function tick(now) {
     if (!running) return;
-    const dt = Math.min(0.1, (now - lastT) / 1000 || 0.016);
+    reconcileState();
+    const dt = Math.min((PP.CORE && PP.CORE.maxDt) || 0.05, (now - lastT) / 1000 || 0.016);
     lastT = now;
     clock.t += dt;
     const inp = readInput();
@@ -16317,6 +17384,7 @@ PP.Game = (function () {
       updateParticles(dt);
       updateLabels(dt);
       updatePhaseChip();
+      updateCompass();
       if (PP.Sim) PP.Sim.tick(dt);
       if (PP.Save) PP.Save.tick(dt);
       PP.Interior.render();
@@ -16521,6 +17589,7 @@ PP.Game = (function () {
       if (W().setStudio) W().setStudio(true, studioYaw);
     }
     updateNavGuide(dt);
+    updateCompass();
 
     W().update(dt, player.pos);
     W().renderer.render(W().scene, W().camera);
@@ -16529,7 +17598,8 @@ PP.Game = (function () {
 
   /* ── 부팅 ───────────────────────────────────────────── */
   function boot() {
-    PP.Save.init({ snapshot: snapshot, restore: restore, toast: toast, migrate: migrateState });
+    PP.Save.init({ snapshot: snapshot, restore: restore, toast: toast, migrate: migrateState, onSave: updateSavePill });
+    if (PP.State) PP.State.setBase('TITLE', 'boot');
     const loaded = PP.Save.load(PP.Save.active);
     if (!loaded || !loaded.ok) loadLegacy();
     const canvas = $('gl');
@@ -16594,6 +17664,12 @@ PP.Game = (function () {
     lastT = performance.now();
     requestAnimationFrame(tick);
     window.addEventListener('resize', function () { W().resize(); if (PP.Interior) PP.Interior.resize(); });
+    /* 탭을 가리면 PAUSED (입력·NPC 행동 정지), 돌아오면 EXPLORE */
+    document.addEventListener('visibilitychange', function () {
+      if (!PP.State) return;
+      if (document.hidden) PP.State.hold('hidden', 'PAUSED', 'hidden');
+      else PP.State.release('hidden', 'visible');
+    });
 
     const intro = function () {
       showIntro();
@@ -16609,6 +17685,7 @@ PP.Game = (function () {
   function startGame() {
     if (gameStarted) return;
     gameStarted = true;
+    if (PP.State) PP.State.setBase('EXPLORE', 'start');
     if (W().setIntroCam) W().setIntroCam(false);
     const intro = $('intro');
     if (intro) intro.classList.remove('on');
@@ -16629,6 +17706,7 @@ PP.Game = (function () {
   function showIntro() {
     const intro = $('intro');
     if (!intro) return;
+    if (PP.State) PP.State.setBase('TITLE', 'intro');
     const p = PP.Account && PP.Account.profile ? PP.Account.profile() : null;
     const who = $('introWho');
     if (who) {
