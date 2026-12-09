@@ -6612,8 +6612,8 @@ PP.World = (function () {
       for (let c = 0; c < 6; c++) {
         const x = FARM.x + c * 2.6, z = FARM.z + r * 2.1;
         const tile = XP.makeFarmTile();
-        place(tile, x, z, 0, 0.09, { noMerge: true });
-        farmTiles.push({ group: tile, x: x, z: z, dir: UP.clone() });
+        const placed = place(tile, x, z, 0, 0.09);
+        farmTiles.push({ group: placed || tile, x: x, z: z, dir: UP.clone() });
       }
     }
     // 밭 둘레 흙길 (확장된 구역 전체를 덮는다)
@@ -6777,16 +6777,12 @@ PP.World = (function () {
       pot.add(fl);
       place(pot, pp[0], pp[1], i * 1.2, 0.03);
     });
-    // 이정표 — 글씨가 기둥에 가리지 않도록 보드를 기둥 양옆으로 띄운다
+    // 이정표 — 여러 방향을 한 장에 모아 어느 각도에서도 읽히게
     const signPost = new THREE.Group();
     signPost.add(XP.cyl(0.075, 0.095, 2.3, '#c99a72', 0, 1.15, 0, 12));
-    [[0.62, 1.72, '잡화상 →'], [-0.62, 1.36, '← 미용실'], [0.62, 1.0, '마라탕 ↑']].forEach(function (sg) {
-      const b = XP.rbox(1.14, 0.34, 0.07, 0.1, '#fff6e6', sg[0], sg[1], 0);
-      signPost.add(b);
-      const t = XP.signBoard(sg[2], 1.06, 0.29, { fg: '#8a5a2e', size: 104 });
-      t.position.set(sg[0], sg[1], 0.06);
-      signPost.add(t);
-    });
+    const dirBoard = XP.signBoard('🛒 상점 ↗   💇 미용실 ↖\n🌾 농장 ↙   🎡 놀이공원 ↘', 2.9, 0.98, { fg: '#6b441e', size: 58 });
+    dirBoard.position.set(0, 2.15, 0);
+    signPost.add(dirBoard);
     place(signPost, -3.2, 12.4, 0.4);
 
     // 해변 부두(여행 배)
@@ -7137,7 +7133,6 @@ PP.World = (function () {
       ['마라탕', MALA.x, MALA.z, -15.0, 8.5, '#b1503c']
     ];
     places.forEach(function (p) {
-      flatLabel(p[0], 2.2, 0.72, p[3], p[4], p[1], p[2], { fg: p[5], size: 90 });
       const dx = p[1] - p[3], dz = p[2] - p[4], L = Math.hypot(dx, dz) || 1;
       flatArrow(p[3] + dx / L * 2.2, p[4] + dz / L * 2.2, p[1], p[2], p[5], 0.9);
       // 길가 표지판(스프라이트라 어느 각도에서나 바로 읽힌다)
@@ -7146,36 +7141,40 @@ PP.World = (function () {
       const sx = p[3] + nx * 1.45, sz = p[4] + nz * 1.45;
       const post = new THREE.Group();
       post.add(XP.cyl(0.055, 0.07, 1.25, '#b98a5a', 0, 0.62, 0, 8));
-      const bd = XP.signBoard((ICON[p[0]] || '➜') + ' ' + p[0], 1.5, 0.4, { fg: '#6b441e', size: 100 });
-      bd.position.set(0, 1.3, 0.04);
+      const bd = XP.signBoard((ICON[p[0]] || '➜') + ' ' + p[0] + ' ➜', 1.7, 0.44, { fg: '#6b441e', size: 100 });
+      bd.position.set(0, 1.32, 0.04);
       post.add(bd);
       post.position.set(sx, groundH(sx, sz), sz);
       post.rotation.y = Math.atan2(dx, dz);
       islandGroup.add(post);
     });
-    // 광장 바닥의 방향 안내 (분수 둘레)
+    // 광장 바닥의 방향 화살표 (분수 둘레)
     const ring = [['상점', 15, -16], ['미용실', -15, -16], ['놀이공원', 40, -10], ['농장', FARM.x + 6.5, FARM.z + 3.1]];
     ring.forEach(function (r, i) {
       const a = i * Math.PI / 2 + Math.PI / 4;
       const rr = 6.4;
       const lx = Math.cos(a) * rr, lz = 6 + Math.sin(a) * rr;
-      flatLabel(r[0], 2.0, 0.66, lx, lz, r[1], r[2], { fg: '#7a5a32', size: 84 });
       const dx = r[1] - lx, dz = r[2] - lz, L = Math.hypot(dx, dz) || 1;
-      flatArrow(lx + dx / L * 1.5, lz + dz / L * 1.5, r[1], r[2], '#d8a24a', 0.75);
+      flatArrow(lx + dx / L * 1.2, lz + dz / L * 1.2, r[1], r[2], '#d8a24a', 0.8);
     });
-    flatLabel('마을 광장', 3.4, 0.9, 0, 6 - 3.2, 0, 6 - 3.2 - 0.01, { fg: '#8a6a3a', size: 88 });
 
-    // 5) 모래사장 · 잔디 경계 디테일 (조개·자갈·풀포기)
+    // 5) 모래사장 · 잔디 경계 디테일 (조개·자갈·풀포기) — 드로우콜을 아끼려고 한 메시로 묶는다
     let s0 = 9911;
     const rnd = function () { s0 = (s0 * 1103515245 + 12345) % 2147483648; return s0 / 2147483648; };
-    for (let i = 0; i < 90; i++) {
+    const shellGroup = new THREE.Group();
+    for (let i = 0; i < 60; i++) {
       const a = rnd() * Math.PI * 2, rr = 46 + rnd() * 8;
       const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
       if (!walkable(x, z)) continue;
       const shell = XP.sph(0.05 + rnd() * 0.05, ['#fff2dc', '#ffe0cc', '#f6e8d0', '#e8d0b8'][i % 4], x, groundH(x, z) + 0.03, z);
       shell.scale.set(1, 0.42, 1);
       shell.castShadow = false;
-      islandGroup.add(shell);
+      shellGroup.add(shell);
+    }
+    if (shellGroup.children.length) {
+      const merged = XP.mergeGroup(shellGroup);
+      merged.castShadow = false; merged.receiveShadow = false;
+      islandGroup.add(merged);
     }
     // 바닷가 젖은 모래 띠
     const wet = new THREE.Mesh(new THREE.RingGeometry(48.5, 51.0, 90, 1),
@@ -7183,16 +7182,21 @@ PP.World = (function () {
     wet.rotation.x = -Math.PI / 2;
     wet.position.y = SEA_Y + 0.18;
     islandGroup.add(wet);
-    // 길가 풀포기
-    for (let i = 0; i < 120; i++) {
+    // 길가 풀포기 (한 메시로 묶음)
+    const tuftGroup = new THREE.Group();
+    for (let i = 0; i < 80; i++) {
       const a = rnd() * Math.PI * 2, rr = 12 + rnd() * 26;
       const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
       if (!walkable(x, z) || !freeSpot(x, z, 0.2)) continue;
-      const tuft = XP.tuft ? XP.tuft(['#8ed07f', '#7cc47a', '#9bd996'][i % 3], 0.85 + rnd() * 0.5) : null;
-      if (!tuft) continue;
+      const tuft = XP.tuft(['#8ed07f', '#7cc47a', '#9bd996'][i % 3], 0.85 + rnd() * 0.5);
       tuft.position.set(x, groundH(x, z), z);
       tuft.rotation.y = rnd() * 6.28;
-      islandGroup.add(tuft);
+      tuftGroup.add(tuft);
+    }
+    if (tuftGroup.children.length) {
+      const mergedT = XP.mergeGroup(tuftGroup);
+      mergedT.castShadow = false; mergedT.receiveShadow = false;
+      islandGroup.add(mergedT);
     }
   }
 
@@ -7563,7 +7567,7 @@ PP.World = (function () {
     if (introCam && planetT < 0.02) { camYaw += dt * 0.075; camPitch = 0.30 + Math.sin(performance.now() * 0.00016) * 0.05; }
     // 행성 전환
     const goal = planetOn ? 1 : 0;
-    planetT += (goal - planetT) * Math.min(1, dt * 4.2);
+    planetT += (goal - planetT) * Math.min(1, dt * 6.2);
     if (Math.abs(planetT - goal) < 0.002) planetT = goal;
     const pe = planetT * planetT * (3 - 2 * planetT);
     islandGroup.visible = pe < 0.52;
@@ -7650,9 +7654,9 @@ PP.World = (function () {
       let dist, camH, lookY, shift;
       if (studioOn) {
         /* 전용 스튜디오: 고정 거리로 캐릭터를 크게, 위쪽 화면에 잡는다 */
-        dist = portrait ? 6.0 : 5.6;
-        camH = portrait ? 1.5 : 1.3;
-        lookY = portrait ? -0.62 : 0.45;
+        dist = portrait ? 6.0 : 4.4;
+        camH = portrait ? 1.5 : 1.4;
+        lookY = portrait ? -0.62 : 0.55;
         shift = 0;
       } else {
         dist = portrait ? 5.3 : 4.9;
