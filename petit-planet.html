@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#ffe9d6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="쁘띠 플래닛 — 작은 행성을 걷고, 농사짓고, 요리하고, 꾸미는 3D 코지 게임">
-<title>쁘띠 플래닛 — 작은 행성 코지 게임</title>
+<meta name="description" content="태초마을 - 힐링 노가다 · 작은 섬마을을 걷고 농사짓고 힐링하는 3D 코지 게임">
+<title>🌿 태초마을 - 힐링 노가다</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -647,15 +647,15 @@ body:not(.touch) #petChip{bottom:calc(80px + var(--safe-b));}
 .biteTag span{display:block; font-size:12px; color:#7a3d13; text-shadow:0 2px 5px #fff;}
 
 /* ── 인트로 ────────────────────────────────────────── */
-#intro{position:absolute; inset:0; z-index:60; display:grid; place-items:center; padding:20px;
-  background:radial-gradient(120% 85% at 50% 8%, rgba(255,248,238,.72) 0%, rgba(255,233,214,.62) 52%, rgba(246,216,198,.7) 100%);
-  backdrop-filter:blur(2px) saturate(1.1); opacity:0; pointer-events:none; transition:opacity .5s;}
+#intro{position:absolute; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center; padding:22px 20px calc(26px + var(--safe-b));
+  background:linear-gradient(to bottom, rgba(255,250,240,.10) 0%, rgba(255,250,240,0) 26%, rgba(255,246,236,.18) 58%, rgba(255,238,220,.72) 88%, rgba(250,224,204,.88) 100%);
+  opacity:0; pointer-events:none; transition:opacity .5s;}
 #intro.on{opacity:1; pointer-events:auto;}
 #intro.skip{transition:opacity .35s;}
-.introCard{width:100%; max-width:352px; text-align:center; padding:26px 22px 20px; border-radius:30px;
-  background:linear-gradient(170deg, rgba(255,252,246,.82), rgba(255,246,236,.66));
-  border:1px solid rgba(255,255,255,.85); box-shadow:0 22px 54px rgba(140,105,80,.22);
-  backdrop-filter:blur(14px) saturate(1.2);}
+.introCard{width:100%; max-width:352px; text-align:center; padding:22px 22px 18px; border-radius:28px;
+  background:linear-gradient(170deg, rgba(255,252,246,.72), rgba(255,246,236,.56));
+  border:1px solid rgba(255,255,255,.8); box-shadow:0 22px 54px rgba(140,105,80,.22);
+  backdrop-filter:blur(10px) saturate(1.15);}
 .introOrb{width:84px; height:84px; margin:0 auto 12px; border-radius:50%; position:relative;
   background:radial-gradient(circle at 34% 28%, #eafbe8, #b7e3a8 42%, #8fcf9b 62%, #63a9c9 100%);
   box-shadow:0 18px 40px rgba(110,150,120,.35), inset -8px -10px 24px rgba(40,90,80,.28);}
@@ -692,7 +692,7 @@ body:not(.touch) #petChip{bottom:calc(80px + var(--safe-b));}
   <header id="topbar">
     <div id="brand" class="glass">
       <span class="orb">🪐</span>
-      <b>쁘띠 플래닛</b>
+      <b>태초마을</b>
       <span id="phaseChip">☀️ 낮</span>
     </div>
     <div id="toasts"></div>
@@ -753,7 +753,7 @@ body:not(.touch) #petChip{bottom:calc(80px + var(--safe-b));}
       <div id="bookTabs" class="bookTabs"></div>
       <div class="bookPage">
         <div class="bookTop">
-          <span class="bkTitle">쁘띠 도감</span>
+          <span class="bkTitle">태초 도감</span>
           <span id="bookCount"></span>
         </div>
         <div id="bookSlots" class="bookSlots"></div>
@@ -816,7 +816,7 @@ body:not(.touch) #petChip{bottom:calc(80px + var(--safe-b));}
   <div id="tutModal" class="modal">
     <div class="modalCard tutCard">
       <div class="tutHero">🌈</div>
-      <h3 class="tutTitle">쁘띠 플래닛에 오신 걸 환영해요!</h3>
+      <h3 class="tutTitle">태초마을에 오신 걸 환영해요!</h3>
       <p class="tutLead">지금 무엇을 하면 되는지 3가지만 알려드릴게요.</p>
       <div class="tutList">
         <div class="tutRow"><span class="tutNum">1</span><div><b>밭에서 작물 수확하기</b><small>왼쪽 밭으로 가서 [E] — 씨앗을 심고 물을 주면 자라요</small></div></div>
@@ -831,10 +831,10 @@ body:not(.touch) #petChip{bottom:calc(80px + var(--safe-b));}
   <div id="intro">
     <div class="introCard">
       <div class="introOrb"></div>
-      <h1>쁘띠 플래닛</h1>
-      <p class="tag">작은 행성을 걷고, 가꾸고, 요리해요</p>
+      <h1>태초마을</h1>
+      <p class="tag">힐링 노가다 · 작은 섬마을에서 하루를 보내요</p>
       <p id="introWho">나의 작은 행성</p>
-      <button id="introGo">행성으로 들어가기</button>
+      <button id="introGo">🌿 입장하기</button>
       <p class="introHint">드래그로 시점을 돌리고, <b>🪐 행성 보기</b>로 마을을 한눈에 봐요.<br>낚시·곤충채집·탈것·마라탕·이웃 행성 여행까지!</p>
       <div id="adUnit" hidden>
         <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4127134330704032"
@@ -6372,6 +6372,8 @@ PP.World = (function () {
     return new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
   }
 
+  let introCam = true;
+  function setIntroCam(on) { introCam = !!on; if (on) camDistTarget = 16.5; }
   function setCharFocus(on) { charFocus = !!on; }
   function setPlanetView(on) {
     planetOn = !!on;
@@ -6383,6 +6385,8 @@ PP.World = (function () {
 
   function update(dt, target) {
     applyTime(dt);
+    /* 인트로: 마을을 천천히 한 바퀴 돌며 보여 준다 */
+    if (introCam && planetT < 0.02) { camYaw += dt * 0.075; camPitch = 0.30 + Math.sin(performance.now() * 0.00016) * 0.05; }
     // 행성 전환
     const goal = planetOn ? 1 : 0;
     planetT += (goal - planetT) * Math.min(1, dt * 4.2);
@@ -6730,7 +6734,7 @@ PP.World = (function () {
     orbit, zoom, setZoom, setCamBehind, setCamYaw, setCamPitch, getCamPitch, forwardDir, rightDir,
     get camYaw() { return camYaw; },
     get camDist() { return camDist; },
-    setPlanetView, togglePlanet, setCharFocus,
+    setPlanetView, togglePlanet, setCharFocus, setIntroCam,
     get planetOn() { return planetOn; },
     get planetAmount() { return planetT; },
     phaseKey, phaseName, setPhase, advancePhase, getPhaseT, PHASE_NAME,
@@ -11004,7 +11008,7 @@ PP.Game = (function () {
     const m = $('createModal');
     if (m) m.classList.remove('on');
     S().play('gift');
-    toast('✨ ' + name + ' 님, 쁘띠 플래닛에 오신 걸 환영해요!', 'gift');
+    toast('✨ ' + name + ' 님, 태초마을에 오신 걸 환영해요!', 'gift');
     addXp(5);
     updateHUD(); saveSoon();
     startGame();
@@ -11826,6 +11830,7 @@ PP.Game = (function () {
   function startGame() {
     if (gameStarted) return;
     gameStarted = true;
+    if (W().setIntroCam) W().setIntroCam(false);
     const intro = $('intro');
     if (intro) intro.classList.remove('on');
     st.introDone = true;
@@ -11853,8 +11858,10 @@ PP.Game = (function () {
         : (st.nick || p.name || '여행자') + '님의 마을';
     }
     intro.classList.add('on');
+    if (W().setIntroCam) W().setIntroCam(true);
     const go = function () {
       intro.classList.remove('on');
+      if (W().setIntroCam) W().setIntroCam(false);
       PP.Sound.unlock();
       PP.Sound.startMusic();
       if (!st.nick) { openCreate(); return; }
