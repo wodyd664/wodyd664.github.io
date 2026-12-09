@@ -4145,6 +4145,10 @@ PP.World = (function () {
 
     camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
     camera.position.set(0, 7, 20);
+    if (window.innerWidth / Math.max(1, window.innerHeight) < 0.8) {
+      camDist = camDistTarget = 13.2;
+      camPitch = 0.50;
+    }
 
     /* 하늘 돔 */
     sky = new THREE.Mesh(
@@ -8814,6 +8818,7 @@ PP.Game = (function () {
   /* ── 행성 보기 ──────────────────────────────────────── */
   function togglePlanetView() {
     const on = W().togglePlanet();
+    document.body.classList.toggle('planet', on);
     const b = $('btnPlanet');
     if (b) b.classList.toggle('sel', on);
     S().play(on ? 'phase' : 'pop');
