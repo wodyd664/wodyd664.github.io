@@ -366,12 +366,22 @@ body.planet #prompt, body.planet #focusTag, body.planet #holdChip{display:none;}
 .modalHead h3{font-family:Jua,sans-serif; font-size:19px; margin:0; font-weight:400; color:#54402e;}
 .modalHead .x{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.05);font-size:15px;color:var(--ink2);}
 body.creating #hud, body.creating #resbar, body.creating #touchActs, body.creating #joystick{opacity:0; pointer-events:none;}
-body.creating #prompt{display:none;}
-#createModal{align-items:flex-end; padding-bottom:0; background:rgba(70,48,32,.12);}
-#createModal .modalCard{border-radius:28px 28px 0 0; max-height:56vh; width:min(620px,100%); margin-bottom:0;}
+body.creating #prompt, body.creating #topRight{display:none;}
+/* 생성 화면은 3D 캐릭터가 그대로 보여야 하므로 배경 오버레이·블러를 두지 않는다 */
+#createModal{align-items:flex-end; padding:0; background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none;}
+#createModal .modalCard{border-radius:28px 28px 0 0; max-height:50vh; width:min(620px,100%); margin-bottom:0;}
 @media (min-width:760px){
   #createModal{align-items:flex-start; justify-content:flex-end; padding:88px 24px 24px;}
   #createModal .modalCard{max-height:calc(100vh - 120px); border-radius:28px; width:min(430px,44vw);}
+}
+/* 미용실 시트: 하단 절반만 덮고 배경은 흐리지 않는다(캐릭터가 선명하게 보이도록) */
+body.salon-sheet #sheetBackdrop{background:linear-gradient(to bottom, rgba(70,48,32,0) 0%, rgba(70,48,32,0) 40%, rgba(70,48,32,.24) 52%);
+  backdrop-filter:none; -webkit-backdrop-filter:none;}
+body.salon-sheet #sheet{max-height:50vh; background:rgba(255,251,245,.98);}
+@media (min-width:760px){
+  body.salon-sheet #sheet{left:auto; right:24px; bottom:24px; width:min(430px,44vw); max-height:calc(100vh - 120px);
+    border-radius:28px; border-bottom:1px solid rgba(255,255,255,.9); transform:translateY(112%);}
+  body.salon-sheet.sheet-open #sheet{transform:translateY(0);}
 }
 .createGender{display:flex; gap:8px; margin-bottom:12px;}
 .genderBtn{flex:1; padding:12px; border-radius:18px; font-size:14px; font-weight:800; color:#7a6450;
@@ -4098,8 +4108,9 @@ PP.World = (function () {
   let camYaw = 0, camPitch = 0.40, camDist = 9.6, camDistTarget = 9.6;
   const lookAt = new THREE.Vector3(0, 1, 8);
   const camPos = new THREE.Vector3(0, 7, 20);
+  const _focusLook = new THREE.Vector3();
   let planetOn = false, planetT = 0, planetSpin = 0.4;
-  let charFocus = false;
+  let charFocus = false, focusBlend = 0;
   let spaceAmt = 0;
 
   /* 시간 */
@@ -5064,12 +5075,25 @@ PP.World = (function () {
       camera.lookAt(lookAt);
     }
 
-    if (charFocus && pe < 0.02) {
+    // 캐릭터 생성 · 미용실: 정면 클로즈업
+    //  · 세로 화면: 캐릭터가 상단 25~45% 영역에 크게 잡히도록 아래쪽을 바라본다
+    //  · 넓은 화면: 오른쪽 패널을 비켜 왼쪽 중앙에 잡는다
+    focusBlend += ((charFocus && pe < 0.02) ? 1 : -1) * Math.min(1, dt * 4.5);
+    focusBlend = clamp(focusBlend, 0, 1);
+    if (focusBlend > 0.001 && pe < 0.02) {
       const gh2 = groundH(target.x, target.z);
-      const portrait = window.innerWidth / window.innerHeight < 0.8;
-      const dist = portrait ? 4.3 : 3.2;
-      camera.position.set(target.x + (portrait ? 0.10 : 0.35), gh2 + (portrait ? 1.34 : 1.05), target.z + dist);
-      camera.lookAt(target.x, gh2 + (portrait ? 0.34 : 0.92), target.z);
+      const portrait = window.innerWidth / window.innerHeight < 0.95;
+      const dist = portrait ? 7.0 : 5.2;
+      const camH = portrait ? 1.75 : 1.5;
+      const lookY = portrait ? -0.22 : 0.72;
+      const shift = portrait ? 0 : 1.30;
+      const fp = new THREE.Vector3(target.x, gh2 + camH, target.z + dist);
+      const fl = new THREE.Vector3(target.x + shift, gh2 + lookY, target.z);
+      const k = focusBlend * focusBlend * (3 - 2 * focusBlend);
+      camera.position.copy(camPos).lerp(fp, k);
+      _focusLook.copy(lookAt).lerp(fl, k);
+      camera.lookAt(_focusLook);
+      camPos.copy(camera.position);
     }
 
     if (camFill) camFill.position.copy(camera.position).add(new THREE.Vector3(0, 1.2, 0));
@@ -7923,6 +7947,13 @@ PP.Game = (function () {
     const sheet = $('sheet'), body = $('sheetBody'), title = $('sheetTitle');
     if (!sheet || !body) return;
     document.body.classList.add('sheet-open');
+    if (kind === 'salon') {
+      // 미용실에서는 3D 캐릭터가 카메라를 바라보게 세우고, 카메라도 캐릭터에 고정한다
+      document.body.classList.add('salon-sheet');
+      settleForPortrait();
+    } else {
+      document.body.classList.remove('salon-sheet');
+    }
     sheet.classList.add('on');
     if (kind === 'inv') { title.textContent = '인벤토리'; body.innerHTML = invHTML(); }
     else if (kind === 'craft') { title.textContent = '제작대'; body.innerHTML = craftHTML(); }
@@ -7939,12 +7970,34 @@ PP.Game = (function () {
   }
   function closeSheet() {
     const sheet = $('sheet');
+    const wasSalon = sheetKind === 'salon';
     if (sheet) sheet.classList.remove('on');
     document.body.classList.remove('sheet-open');
+    document.body.classList.remove('salon-sheet');
     sheetKind = null;
     seedPlot = null;
+    if (wasSalon) {
+      charFocus = false;
+      if (W().setCharFocus) W().setCharFocus(false);
+    }
   }
   function openSeedSheet(i) { seedPlot = i; openSheet('seed'); }
+
+  /* 미용실·캐릭터 생성: 캐릭터를 카메라 쪽(+z)으로 세우고 카메라 포커스를 켠다 */
+  function settleForPortrait() {
+    charFocus = true;
+    player.facing.set(0, 0, 1);
+    placePlayer();
+    if (W().setCharFocus) W().setCharFocus(true);
+  }
+  /* 모습을 바꿀 때마다 캐릭터가 반짝이며 반응 */
+  function charReact() {
+    if (!player) return;
+    C().act(player.root, 'dance', 0.9);
+    burst(player.pos.clone().add(new THREE.Vector3(0, 1.12, 0)),
+      ['#fff6c8', '#ffd76a', '#ffe3f1', '#d8f2ff'], 22,
+      { speed: 1.05, lift: 1.45, grav: 2.2, size: 0.19, spread: 0.5 });
+  }
 
   function seedHTML() {
     return '<p class="dim">심고 싶은 씨앗을 골라요. 다 자라면 [E]로 수확해요.</p>' +
@@ -8286,6 +8339,7 @@ PP.Game = (function () {
     if (kind === 'hair') st.unlocks.hair = st.unlocks.hair || [];
     if (kind === 'color') st.look.color = id;
     rebuildPlayer();
+    charReact();
     S().play('pop');
     toast('✨ ' + item.name + ' 적용!', 'gift');
     saveSoon(); openSheet('salon');
@@ -8298,6 +8352,7 @@ PP.Game = (function () {
     if (st.unlocks[kind].indexOf(id) < 0) st.unlocks[kind].push(id);
     if (item) st.look[kind] = id;
     rebuildPlayer();
+    charReact();
     S().play('level');
     toast('🔓 ' + (item ? item.name : '스타일') + ' 해금!', 'gift');
     if (st.nick) PP.Share.registerNick(st.nick);
@@ -8675,11 +8730,8 @@ PP.Game = (function () {
   let createLook = null, createNickVal = '';
   function openCreate() {
     createLook = Object.assign({}, st.look);
-    charFocus = true;
-    player.facing.set(0, 0, 1);
-    placePlayer();
+    settleForPortrait();
     W().setCamYaw(0);
-    if (W().setCharFocus) W().setCharFocus(true);
     document.body.classList.add('creating');
     const m = $('createModal');
     if (m) m.classList.add('on');
@@ -8720,6 +8772,7 @@ PP.Game = (function () {
     if (!player || !createLook) return;
     st.look = Object.assign({}, createLook);
     rebuildPlayer();
+    charReact();
   }
   function finishCreate() {
     const inp = $('createNick');
@@ -9084,6 +9137,7 @@ PP.Game = (function () {
         createLook[a[0]] = a[1];
         st.look = Object.assign({}, createLook);
         rebuildPlayer();
+        charReact();
         renderCreate();
         S().play('pop2');
         return;
@@ -9093,6 +9147,7 @@ PP.Game = (function () {
         createLook.gender = gd.getAttribute('data-gender');
         st.look = Object.assign({}, createLook);
         rebuildPlayer();
+        charReact();
         renderCreate();
         return;
       }
@@ -9195,6 +9250,8 @@ PP.Game = (function () {
   const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _move = new THREE.Vector3();
 
   function readInput() {
+    // 캐릭터 생성·미용실에서는 캐릭터가 카메라를 바라본 채로 있도록 이동을 막는다
+    if (charFocus) return { ix: 0, iy: 0, mag: 0 };
     let ix = input.x, iy = input.y;
     if (input.keys.left) ix -= 1;
     if (input.keys.right) ix += 1;
