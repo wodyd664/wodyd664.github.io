@@ -5035,7 +5035,12 @@ PP.World = (function () {
       const fullLen = dirC.length();
       dirC.normalize();
       let allow = fullLen;
+      let endInside = false;
       for (let i = 0; i < CAM_BLOCK.length; i++) {
+        const b0 = CAM_BLOCK[i];
+        if (Math.hypot(wantPos.x - b0.x, wantPos.z - b0.z) < b0.r + 0.6) { endInside = true; break; }
+      }
+      for (let i = 0; i < CAM_BLOCK.length && endInside; i++) {
         const b = CAM_BLOCK[i];
         const ox = lookAt.x - b.x, oz = lookAt.z - b.z;
         const dx = dirC.x, dz = dirC.z;
