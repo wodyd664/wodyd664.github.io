@@ -707,7 +707,116 @@ body:not(.touch) #petChip{bottom:calc(80px + var(--safe-b));}
 #loading .spin{width:34px; height:34px; border-radius:50%; border:3px solid rgba(160,120,90,.25); border-top-color:#f2a65a;
   animation:spin 1s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
-</style>
+
+/* ══════════════ 2026-12-09 가독성(고대비) 보정 ══════════════ */
+:root{ --ink:#1e293b; --ink2:#334155; --muted:#5b6b80; }
+body{ color:#1e293b; }
+#sheet{ background:#fffdf8; box-shadow:0 -18px 44px rgba(90,62,40,.28); }
+#sheetTitle,.modalHead h3{ color:#16223a; }
+.modalCard{ background:#fffdf8; }
+#sheetBackdrop{ background:rgba(52,36,24,.34); }
+.dim,p.dim{ color:#41506a; font-size:12px; line-height:1.55; }
+.sec h4,.secH{ color:#41506a; font-size:11.5px; }
+.rowitem{ background:#fff; border-color:#efdfc9; }
+.rowitem .nm{ color:#1f2937; }
+.rowitem b{ color:#0f172a; }
+.pickCard,.shopCard,.seedCard,.furnCard,.recipe,.statRow,.letter,.toolRow,.sellRow{ background:#fff; border-color:#f0e2ce; }
+.pickCard b,.shopCard b,.seedCard b,.furnCard b,.trayItem b,.recipe .rtxt b{ color:#1f2937; }
+.shopCard span,.seedCard span,.trayItem span,.recipe .cost{ color:#8a4a1f; }
+.pickCard .lockTag{ color:#8a3b1f; background:#ffe7d6; }
+.pickCard .onTag{ color:#2f6b34; background:#dcf3d6; }
+.sellRow .nm{ color:#1f2937; } .sellRow .nm small{ color:#41506a; }
+.toolTxt b{ color:#1f2937; } .toolTxt small{ color:#41506a; }
+.chipRow .chip{ color:#1f2937; background:#fff; }
+.coinBar{ color:#6b4a14; }
+.salonFace{ color:#1e293b; } .salonFace small{ color:#41506a; }
+.statChip{ color:#3f3a34; background:#fff; }
+.misTag{ color:#4a5568; background:#fff; }
+.misTx small{ color:#41506a; }
+.bnDesc{ color:#334155; } .bnTip{ color:#5b6b80; }
+.bkTitle,.bnName{ color:#243044; }
+.btab span{ color:#5b6b80; }
+.hbtn span{ color:#1f2937; }
+.res{ color:#0f172a; background:rgba(255,253,248,.9); }
+#prompt{ color:#0f172a; background:rgba(255,253,248,.96); }
+#prompt b{ color:#8a3b1f; }
+.malaLead,.malaSteps{ color:#3f4a5c; }
+.fortuneCard b{ color:#4a3a86; } .fortuneCard p{ color:#3b2f63; }
+.rcLine{ color:#334155; } .rcFoot{ color:#5b6b80; }
+.letter p{ color:#334155; } .letter small{ color:#5b6b80; }
+.gbItem p{ color:#334155; }
+.neighborCard small{ color:#41506a; }
+.emptyNote{ color:#41506a; }
+.toast{ color:#132033; }
+.misRow{ background:#fff; border-color:#f0e2ce; }
+.shopTab{ color:#41506a; background:#fff; }
+.shopTab.sel{ color:#7a3d13; background:linear-gradient(150deg,#ffe0bb,#ffcb9c); }
+.miniBtn{ color:#26364a; background:#f2ece1; }
+@media (max-width:560px){
+  .hbtn span{ font-size:9.5px; }
+  .pickCard b,.shopCard b,.seedCard b{ font-size:12px; }
+  .dim,p.dim{ font-size:12px; }
+  .shopTab{ font-size:12.5px; padding:9px 15px; }
+  .rowitem .nm,.sellRow .nm{ font-size:13.5px; }
+}
+
+/* ══════════════ 미용실 · 3D 프리뷰 스튜디오 ══════════════ */
+#salonStudio{ position:absolute; inset:0; z-index:68; display:none; flex-direction:column; }
+#salonStudio.on{ display:flex; }
+body.studio #hud, body.studio #touchActs, body.studio #joystick, body.studio #resbar,
+body.studio #topRight, body.studio #prompt, body.studio #petChip, body.studio #navGuide,
+body.studio #topbar, body.studio #goalBar, body.studio #toasts, body.studio #labels{ opacity:0; pointer-events:none; }
+.studioStage{ position:relative; flex:1 1 auto; min-height:0; touch-action:none; cursor:grab;
+  background:radial-gradient(120% 80% at 50% 35%, rgba(255,255,255,0) 40%, rgba(46,32,22,.16) 100%); }
+.studioStage.dragging{ cursor:grabbing; }
+.studioTop{ position:absolute; left:12px; right:12px; top:calc(12px + var(--safe-t)); display:flex; align-items:center; gap:8px; }
+.studioBadge{ font-family:Jua,sans-serif; font-size:13px; color:#7a3d5a; padding:7px 13px; border-radius:999px;
+  background:rgba(255,247,250,.94); border:1px solid #fff; box-shadow:0 8px 20px rgba(120,70,90,.18); }
+.studioTop .x{ margin-left:auto; width:38px; height:38px; border-radius:50%; font-size:16px; color:#334155;
+  background:rgba(255,253,248,.96); border:1px solid #fff; box-shadow:0 8px 18px rgba(80,60,40,.2); }
+.studioHint{ position:absolute; left:50%; transform:translateX(-50%); bottom:10px; font-size:11px; font-weight:800;
+  color:#3f4a5c; background:rgba(255,253,248,.86); border:1px solid #fff; border-radius:999px; padding:5px 12px; white-space:nowrap; }
+.studioViews{ position:absolute; right:12px; top:calc(58px + var(--safe-t)); display:flex; flex-direction:column; gap:6px; }
+.studioViews button{ width:46px; height:38px; border-radius:13px; font-size:10.5px; font-weight:800; color:#334155;
+  background:rgba(255,253,248,.94); border:1px solid #fff; box-shadow:0 6px 14px rgba(80,60,40,.16); }
+.studioViews button.sel{ background:linear-gradient(150deg,#ffd9e6,#ffc0d4); color:#7a2f4a; }
+.studioPanel{ flex:0 0 auto; max-height:54vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  background:#fffdf8; border-radius:26px 26px 0 0; border-top:1px solid #fff;
+  box-shadow:0 -16px 36px rgba(90,62,40,.22); padding:12px 14px calc(16px + var(--safe-b)); }
+.studioHead{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.studioHead b{ font-family:Jua,sans-serif; font-size:16px; font-weight:400; color:#243044; }
+.studioHead small{ font-size:11px; color:#5b6b80; }
+.studioTabs{ display:flex; gap:6px; overflow-x:auto; margin-bottom:10px; scrollbar-width:none; }
+.studioTabs::-webkit-scrollbar{ display:none; }
+.studioTabs .shopTab{ flex:0 0 auto; }
+@media (min-width:900px){
+  #salonStudio{ flex-direction:row; align-items:stretch; }
+  .studioStage{ flex:1 1 auto; }
+  .studioPanel{ width:min(430px,42vw); max-height:none; height:100%; border-radius:0; padding:20px 20px 24px; }
+  .studioViews{ right:24px; top:88px; }
+}
+
+/* ══════════════ 방향 안내(나침반 + 거리) ══════════════ */
+#navGuide{ position:absolute; left:12px; bottom:calc(262px + var(--safe-b)); z-index:20; display:flex; align-items:center; gap:8px;
+  padding:6px 8px 6px 6px; border-radius:999px; background:rgba(255,253,248,.92); border:1px solid #fff;
+  box-shadow:0 10px 24px rgba(90,62,40,.18); }
+body:not(.touch) #navGuide{ bottom:calc(96px + var(--safe-b)); }
+body.planet #navGuide{ opacity:0; pointer-events:none; }
+#navGuide.off{ opacity:0; pointer-events:none; }
+.navDial{ width:38px; height:38px; border-radius:50%; display:grid; place-items:center;
+  background:radial-gradient(circle at 36% 30%, #ffffff, #ffe6c4 70%, #ffd3a4); border:1px solid #fff;
+  box-shadow:inset 0 -2px 5px rgba(190,140,90,.25); }
+.navDial i{ font-style:normal; font-size:19px; line-height:1; color:#c2410c; display:block;
+  transform:rotate(0deg); transition:transform .12s linear; }
+.navTx b{ display:block; font-size:11.5px; color:#16223a; line-height:1.15; }
+.navTx small{ font-size:10px; font-weight:800; color:#41506a; }
+#navPick{ width:30px; height:30px; border-radius:50%; font-size:14px; background:#ffeccf; border:1px solid #fff; }
+.navGrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:7px; }
+.navCard{ display:flex; align-items:center; gap:8px; padding:10px 11px; border-radius:15px; background:#fff; border:1px solid #f0e2ce; text-align:left; }
+.navCard i{ font-style:normal; font-size:19px; }
+.navCard b{ flex:1; font-size:12.5px; color:#1f2937; }
+.navCard small{ font-size:10.5px; font-weight:800; color:#8a4a1f; }
+.navCard.sel{ background:linear-gradient(150deg,#ffe4c6,#ffd0a0); border-color:#f7c58a; }</style>
 </head>
 <body>
 <div id="app">
@@ -759,12 +868,18 @@ body:not(.touch) #petChip{bottom:calc(80px + var(--safe-b));}
   </div>
   <div id="holdChip"></div>
 
+  <div id="navGuide">
+    <div class="navDial"><i id="navArrow">➤</i></div>
+    <div class="navTx"><b id="navName">농장</b><small id="navDist">0 m</small></div>
+    <button id="navPick" aria-label="목적지 고르기">📍</button>
+  </div>
+
   <div id="prompt"></div>
   <div id="decoTray" class="glass"></div>
 
   <div id="joystick"><div id="joyKnob"></div></div>
   <div id="touchActs">
-    <button id="actE" class="abtn"><b>E</b><span id="actELabel">채집</span></button>
+    <button id="actE" class="abtn"><b id="actEIcon">🌿</b><span id="actELabel">채집</span></button>
     <button id="actF" class="abtn"><b>F</b><span id="actFLabel">대화</span></button>
     <button id="actB" class="abtn"><b>B</b><span>꾸미기</span></button>
   </div>
@@ -810,6 +925,28 @@ body:not(.touch) #petChip{bottom:calc(80px + var(--safe-b));}
   </section>
 
   <div id="fade"></div>
+
+  <!-- 미용실 · 3D 프리뷰 스튜디오 -->
+  <section id="salonStudio">
+    <div class="studioStage" id="studioStage">
+      <div class="studioTop">
+        <span class="studioBadge">💇 미용실 · 3D 스튜디오</span>
+        <button class="x" id="studioClose">✕</button>
+      </div>
+      <div class="studioViews">
+        <button data-studio-view="front" class="sel">정면</button>
+        <button data-studio-view="side">옆면</button>
+        <button data-studio-view="back">뒷면</button>
+        <button data-studio-view="spin">돌리기</button>
+      </div>
+      <div class="studioHint">← 끌어서 돌려 보기 →</div>
+    </div>
+    <div class="studioPanel">
+      <div class="studioHead"><b id="studioName">여행자</b><small id="studioSub">Lv.1</small></div>
+      <div class="studioTabs" id="studioTabs"></div>
+      <div id="studioBody"></div>
+    </div>
+  </section>
 
   <!-- 캐릭터 생성 -->
   <div id="createModal" class="modal">
@@ -1907,6 +2044,7 @@ PP.Sound = (function () {
   let noiseBuf = null, windSrc = null;
   let ambientStarted = false;
   let elUnlocked = false, primeTries = 0;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const elOk = {};          // name → true (엘리먼트 재생 성공)
   const pools = {};         // name → [audio]
   let primeEl = null, bgmEl = null, bgmElTried = false;
@@ -1966,15 +2104,57 @@ PP.Sound = (function () {
     }
     return out;
   }
+  /* 노이즈(바스락·물소리) 샘플 */
+  function addNoise(out, rate, t0, dur, gain, toneHz) {
+    const s0 = Math.floor(t0 * rate);
+    const n = Math.floor(dur * rate);
+    let prev = 0;
+    for (let i = 0; i < n; i++) {
+      const idx = s0 + i;
+      if (idx >= out.length) break;
+      const t = i / rate;
+      const env = Math.min(1, t / 0.006) * Math.max(0, 1 - t / dur);
+      // 간단한 밴드패스 느낌: 이웃 샘플과의 차분 + 진동 변조
+      const raw = Math.random() * 2 - 1;
+      const band = (raw - prev) * 0.6 + raw * 0.4;
+      prev = raw;
+      out[idx] += band * env * gain * (toneHz ? (0.6 + 0.4 * Math.sin(2 * Math.PI * toneHz * t)) : 1);
+    }
+  }
+  /* 효과음 하나하나를 실제 WAV 로 구워 <audio> 로 재생한다(iOS 확실 대응) */
   function elURI(name) {
     if (wavCache[name]) return wavCache[name];
+    const rate = 16000;
+    const T = function (dur, notes, noise) {
+      const out = synth(notes || [], dur, rate);
+      if (noise) addNoise(out, rate, noise[0] || 0, noise[1] || 0.1, noise[2] || 0.1, noise[3] || 0);
+      return wavURI(out, rate);
+    };
     let u;
-    if (name === 'silence') u = wavURI(new Float32Array(1200));
-    else if (name === 'tap') u = wavURI(synth([{ f: 880, len: 0.08, a: 0.28 }, { f: 1320, len: 0.06, a: 0.14, t0: 0.02 }], 0.12));
-    else if (name === 'pop') u = wavURI(synth([{ f: 540, len: 0.09, a: 0.3 }, { f: 880, len: 0.07, a: 0.18, t0: 0.02 }], 0.12));
-    else if (name === 'coin') u = wavURI(synth([{ f: 1046, len: 0.09, a: 0.24 }, { f: 1568, len: 0.09, a: 0.2, t0: 0.07 }, { f: 2093, len: 0.14, a: 0.16, t0: 0.14 }], 0.32));
-    else if (name === 'error') u = wavURI(synth([{ f: 200, len: 0.14, a: 0.26 }, { f: 150, len: 0.2, a: 0.22, t0: 0.12 }], 0.36));
-    else u = wavURI(synth([{ f: 523, len: 0.34, a: 0.26 }, { f: 784, len: 0.42, a: 0.2, t0: 0.09 }, { f: 1046, len: 0.5, a: 0.14, t0: 0.18 }], 0.8));
+    if (name === 'silence') u = wavURI(new Float32Array(1600), rate);
+    else if (name === 'tap') u = T(0.14, [{ f: 880, len: 0.07, a: 0.22 }, { f: 1320, len: 0.05, a: 0.12, t0: 0.03 }]);
+    else if (name === 'click') u = T(0.12, [{ f: 1046, len: 0.05, a: 0.22 }]);
+    else if (name === 'pop') u = T(0.16, [{ f: 620, len: 0.08, a: 0.26 }, { f: 980, len: 0.07, a: 0.16, t0: 0.03 }]);
+    else if (name === 'pop2') u = T(0.16, [{ f: 480, len: 0.08, a: 0.24 }, { f: 760, len: 0.06, a: 0.14, t0: 0.03 }]);
+    else if (name === 'coin') u = T(0.34, [{ f: 1046, len: 0.09, a: 0.2 }, { f: 1568, len: 0.09, a: 0.18, t0: 0.07 }, { f: 2093, len: 0.14, a: 0.14, t0: 0.14 }]);
+    else if (name === 'error') u = T(0.36, [{ f: 200, len: 0.14, a: 0.24 }, { f: 150, len: 0.2, a: 0.2, t0: 0.12 }]);
+    else if (name === 'step') u = T(0.16, [{ f: 132, len: 0.08, a: 0.1 }], [0, 0.08, 0.1, 0]);
+    else if (name === 'chop') u = T(0.24, [{ f: 220, len: 0.12, a: 0.16, slide: 120 }], [0, 0.16, 0.16, 0]);
+    else if (name === 'pick') u = T(0.18, [{ f: 440, len: 0.06, a: 0.12 }], [0, 0.1, 0.12, 1400]);
+    else if (name === 'net') u = T(0.22, [{ f: 560, len: 0.1, a: 0.12 }], [0, 0.16, 0.13, 900]);
+    else if (name === 'water') u = T(0.28, [{ f: 900, len: 0.2, a: 0.14, slide: 260 }], [0, 0.18, 0.09, 0]);
+    else if (name === 'slurp') u = T(0.26, [{ f: 300, len: 0.16, a: 0.1, slide: 180 }], [0, 0.2, 0.1, 500]);
+    else if (name === 'catch') u = T(0.46, [{ f: hz(16), len: 0.24, a: 0.16 }, { f: hz(19), len: 0.24, a: 0.14, t0: 0.08 }, { f: hz(24), len: 0.3, a: 0.12, t0: 0.16 }]);
+    else if (name === 'chime') u = T(0.6, [{ f: hz(16), len: 0.4, a: 0.16 }, { f: hz(21), len: 0.5, a: 0.12, t0: 0.07 }, { f: hz(28), len: 0.4, a: 0.06, t0: 0.07 }]);
+    else if (name === 'gift') u = T(0.6, [{ f: hz(19), len: 0.42, a: 0.14 }, { f: hz(24), len: 0.42, a: 0.12, t0: 0.08 }, { f: hz(28), len: 0.46, a: 0.1, t0: 0.16 }]);
+    else if (name === 'level') u = T(0.75, [{ f: hz(12), len: 0.5, a: 0.14 }, { f: hz(19), len: 0.5, a: 0.12, t0: 0.1 }, { f: hz(24), len: 0.55, a: 0.1, t0: 0.2 }]);
+    else if (name === 'craft') u = T(0.4, [{ f: hz(12), len: 0.24, a: 0.12 }, { f: hz(19), len: 0.24, a: 0.1, t0: 0.07 }, { f: hz(24), len: 0.26, a: 0.08, t0: 0.14 }]);
+    else if (name === 'place') u = T(0.24, [{ f: 180, len: 0.16, a: 0.24, slide: 74 }], [0, 0.1, 0.1, 0]);
+    else if (name === 'pluck') u = T(0.4, [{ f: hz(19), len: 0.16, a: 0.14 }, { f: hz(24), len: 0.22, a: 0.1, t0: 0.06 }]);
+    else if (name === 'bite') u = T(0.3, [{ f: 1250, len: 0.1, a: 0.16, slide: 620 }, { f: 1600, len: 0.07, a: 0.1, t0: 0.08, slide: 900 }], [0, 0.16, 0.1, 0]);
+    else if (name === 'horn') u = T(0.6, [{ f: 220, len: 0.26, a: 0.12 }, { f: 277, len: 0.26, a: 0.1 }, { f: 220, len: 0.2, a: 0.1, t0: 0.32 }, { f: 277, len: 0.2, a: 0.09, t0: 0.32 }]);
+    else if (name === 'phase') u = T(0.9, [{ f: hz(7), len: 0.7, a: 0.1 }, { f: hz(12), len: 0.7, a: 0.09, t0: 0.11 }, { f: hz(19), len: 0.7, a: 0.07, t0: 0.22 }]);
+    else u = T(0.5, [{ f: hz(16), len: 0.3, a: 0.14 }, { f: hz(21), len: 0.34, a: 0.1, t0: 0.08 }]);
     wavCache[name] = u;
     return u;
   }
@@ -2008,33 +2188,27 @@ PP.Sound = (function () {
   function poolFor(name) {
     if (!pools[name]) {
       const uri = elURI(name);
-      pools[name] = [mkAudio(uri, false, 0.9), mkAudio(uri, false, 0.9), mkAudio(uri, false, 0.9)];
+      pools[name] = [mkAudio(uri, false, 0.95), mkAudio(uri, false, 0.95), mkAudio(uri, false, 0.95), mkAudio(uri, false, 0.95)];
     }
     return pools[name];
   }
   function elPlay(name) {
     if (muted || !elUnlocked) return false;
-    const key = elOk[name] !== undefined ? name : (EL_MAP[name] || 'tap');
     try {
-      const list = poolFor(key);
+      const list = poolFor(name);
       let best = null;
       for (let i = 0; i < list.length; i++) {
         if (list[i].paused) { best = list[i]; break; }
         if (!best || list[i].currentTime > best.currentTime) best = list[i];
       }
       if (!best) return false;
-      best.currentTime = 0;
-      best.volume = 0.85;
+      try { best.currentTime = 0; } catch (e) {}
+      best.volume = 0.95;
       const pr = best.play();
       if (pr && pr.catch) pr.catch(function () {});
       return true;
     } catch (e) { return false; }
   }
-  const EL_MAP = {
-    step: 'tap', chop: 'tap', pick: 'tap', pluck: 'pop', water: 'pop', catch: 'coin', chime: 'chime',
-    place: 'pop', craft: 'chime', pop: 'pop', pop2: 'pop', gift: 'chime', level: 'chime',
-    error: 'error', click: 'tap', bite: 'pop', net: 'tap', coin: 'coin', horn: 'pop', slurp: 'pop', phase: 'chime'
-  };
 
   function ensure() {
     if (!ctx) {
@@ -2069,44 +2243,45 @@ PP.Sound = (function () {
     return buf;
   }
 
-  /* 첫 제스처: <audio> 프라임 → play() 프로미스 성공까지 재시도 */
+  /* 첫 제스처: 미리 만들어 둔 <audio> 로 '진짜 소리'를 재생해 iOS 오디오 세션을 깨운다.
+     무음 WAV 로는 잠금이 플리는 것을 기기·버전에 따라 놓치므로 짧은 탭 소리를 쓴다. */
   function prime() {
     if (elUnlocked) return;
-    if (!primeEl) primeEl = mkAudio(elURI('silence'), false, 0.6);
     primeTries++;
+    let a = null;
+    try { a = poolFor('tap')[0]; } catch (e) { return; }
+    if (!a) return;
     try {
-      primeEl.currentTime = 0;
-      const pr = primeEl.play();
+      // 다음에 바로 쓸 효과음들도 이 제스처 안에서 미리 만들어 둔다
+      ['click', 'pop', 'coin', 'step', 'chop', 'chime', 'gift', 'level'].forEach(function (n) { try { poolFor(n); } catch (e) {} });
+      a.currentTime = 0;
+      a.volume = 0.5;
+      const pr = a.play();
       if (pr && pr.then) {
         pr.then(function () {
+          if (elUnlocked) return;
           elUnlocked = true;
-          try { primeEl.pause(); } catch (e) {}
           afterUnlock();
-        }).catch(function () {
-          /* 아직 제스처가 아니었거나 막힘 → 다음 터치에서 다시 */
-        });
+        }).catch(function () { /* 아직 제스처가 아니었거나 막힘 → 다음 터치에서 다시 */ });
       } else {
         elUnlocked = true;
         afterUnlock();
       }
     } catch (e) {}
   }
-  /* 프라임 성공 직후: 짧은 확인음을 실제로 재생해 오디오 세션을 확실히 깨운다 */
+  /* 프라임 성공 직후: 남은 효과음·BGM 까지 깨워 둔다 */
   function afterUnlock() {
     if (muted) return;
-    try {
-      const a = poolFor('tap')[0];
-      a.volume = 0.18;
-      const p2 = a.play();
-      if (p2 && p2.then) p2.then(function () { try { a.pause(); a.currentTime = 0; } catch (e) {} }).catch(function () {});
-    } catch (e) {}
+    ['water', 'pick', 'net', 'place', 'craft', 'catch', 'error', 'bite', 'horn', 'slurp', 'phase', 'pop2'].forEach(function (n) { try { poolFor(n); } catch (e) {} });
     const c = ensure();
-    if (c && c.state === 'running') { startAmbient(); if (!musicTimer) startMusic(); }
-    else { startElBgm(); }
+    if (c && c.state === 'running' && !isIOS) { startAmbient(); if (!musicTimer) startMusic(); }
+    /* 아이폰: Web Audio 가 조용할 수 있으니 <audio> 루프 BGM 을 확실히 튼다 */
+    startElBgm();
   }
 
   function startElBgm() {
     if (!elUnlocked || muted || bgmElTried) return;
+    if (!isIOS) return;              // 데스크톱은 Web Audio BGM 을 쓴다(중복 재생 방지)
     bgmElTried = true;
     try {
       bgmEl = mkAudio(bgmURI(), true, 0.28);
@@ -2128,12 +2303,12 @@ PP.Sound = (function () {
   }
 
   function install() {
-    const evs = ['touchend', 'click', 'pointerdown', 'keydown'];
+    const evs = ['pointerup', 'touchend', 'click', 'pointerdown', 'keydown'];
     evs.forEach(function (ev) {
       document.addEventListener(ev, function () {
         unlock();
         /* 프라임이 아직이면 매 제스처마다 다시 시도(최대 12회) */
-        if (!elUnlocked && primeTries < 12) setTimeout(prime, 0);
+        if (!elUnlocked && primeTries < 12) prime();
       }, { capture: true, passive: true });
     });
     document.addEventListener('visibilitychange', function () {
@@ -2375,10 +2550,13 @@ PP.Sound = (function () {
 
   function play(name) {
     if (muted) return;
-    const live = ctx && ctx.state === 'running';
-    if (live && S[name]) { try { S[name](); } catch (e) {} }
-    else if (!live) elPlay(name);
-    else if (!S[name]) elPlay(name);
+    /* 아이폰에서는 <audio> 로 낸 소리만 확실히 들리므로 항상 엘리먼트를 먼저 재생한다.
+       엘리먼트가 아직 잠겨 있으면(첫 제스처 전)에만 Web Audio 합성으로 대신한다. */
+    const played = elPlay(name);
+    if (!played && S[name]) {
+      const live = ctx && ctx.state === 'running';
+      if (live) { try { S[name](); } catch (e) {} }
+    }
   }
 
   /* ── 앰비언트(바람) ─────────────────────────────────── */
@@ -2698,6 +2876,11 @@ PP.Props = (function () {
     mesh.userData.merged = true;
     const wrap = new THREE.Group();
     wrap.add(mesh);
+    /* 원본 그룹의 위치·회전·크기를 그대로 물려받는다.
+       (예전에는 이걸 빠뜨려 나무 수관처럼 위치가 있는 하위 그룹이 바닥까지 내려앉았다) */
+    wrap.position.copy(g.position);
+    wrap.rotation.copy(g.rotation);
+    wrap.scale.copy(g.scale);
     Object.keys(g.userData).forEach(function (k) { wrap.userData[k] = g.userData[k]; });
     wrap.userData.merged = true;
     // 남길 오브젝트(투명·스프라이트·라이트) 재부착
@@ -3517,13 +3700,22 @@ PP.Props = (function () {
   }
 
   /* ── 탈것 ───────────────────────────────────────────── */
+  /* 바퀴: 진행 방향(모델 +x)에 맞춰 바퀴면이 x–y 평면, 축은 z.
+     그룹을 z축으로 돌리면 굴러가는 회전이 된다. */
   function wheel(r, x, y, z) {
-    const w = tor(r, r * 0.3, '#4f4a46', x, y, z, 18);
-    w.rotation.y = Math.PI / 2;
-    const hub = cyl(r * 0.3, r * 0.3, r * 0.32, '#e8e2d8', x, y, z, 12);
-    hub.rotation.z = Math.PI / 2;
     const grp = new THREE.Group();
+    const w = tor(r, r * 0.3, '#4f4a46', 0, 0, 0, 20);
+    const hub = cyl(r * 0.28, r * 0.28, r * 0.3, '#e8e2d8', 0, 0, 0, 12);
+    hub.rotation.x = Math.PI / 2;
     grp.add(w); grp.add(hub);
+    // 굴러가는 게 보이도록 테두리에 표식
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI * 2 / 3;
+      const spoke = rbox(r * 0.9, r * 0.09, r * 0.07, r * 0.03, '#cfc7ba', Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45, 0);
+      spoke.rotation.z = a;
+      grp.add(spoke);
+    }
+    grp.position.set(x, y, z);
     return grp;
   }
   function makeKickboard() {
@@ -3533,7 +3725,6 @@ PP.Props = (function () {
     g.add(rbox(0.5, 0.03, 0.18, 0.02, '#5f5a55', -0.2, 0.163, 0));
     for (const sx of [-0.42, 0.42]) {
       const w = wheel(0.09, sx, 0.09, 0);
-      w.rotation.y = Math.PI / 2;
       g.add(w);
       g.userData['wheel' + (sx > 0 ? 'F' : 'B')] = w;
     }
@@ -4004,6 +4195,56 @@ PP.Props = (function () {
     return g;
   }
 
+  /* ── 바닥에 칠한 글씨·방향 표지 ─────────────────────── */
+  /* 길바닥에 '상점 →' 처럼 페인트로 쓴 표지. 지면과 같은 평면에 눕혀 놓는다. */
+  function groundLabel(text, w, h, opts) {
+    opts = opts || {};
+    const aspect = w / h;
+    const cw = 1024, ch = Math.max(96, Math.round(cw / aspect));
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    const x = c.getContext('2d');
+    x.clearRect(0, 0, cw, ch);
+    const fs = Math.round(ch * 0.62);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '700 ' + fs + 'px "Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    x.lineJoin = 'round';
+    x.lineWidth = fs * 0.2;
+    x.strokeStyle = opts.stroke || 'rgba(255,252,244,0.95)';
+    x.fillStyle = opts.fg || '#8a5a2e';
+    x.strokeText(text, cw / 2, ch * 0.52);
+    x.fillText(text, cw / 2, ch * 0.52);
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 8;
+    tex.needsUpdate = true;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
+    m.rotation.x = -Math.PI / 2;
+    m.renderOrder = 2;
+    m.userData.isGroundLabel = true;
+    return m;
+  }
+
+  /* 바닥에 칠한 화살표 (진행 방향 +z). 길 안내용 */
+  function groundArrow(color, scale) {
+    const g = new THREE.Group();
+    const s = scale || 1;
+    const mat = new THREE.MeshBasicMaterial({ color: color || '#e0725f', toneMapped: false, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
+    const shaft = new THREE.Mesh(new THREE.PlaneGeometry(0.22 * s, 0.62 * s), mat);
+    shaft.rotation.x = -Math.PI / 2;
+    shaft.position.set(0, 0, 0.31 * s);
+    g.add(shaft);
+    const headGeo = new THREE.BufferGeometry();
+    headGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+      -0.36 * s, 0, 0.6 * s, 0.36 * s, 0, 0.6 * s, 0, 0, 1.02 * s
+    ], 3));
+    headGeo.computeVertexNormals();
+    const head = new THREE.Mesh(headGeo, mat);
+    g.add(head);
+    g.userData.isGroundArrow = true;
+    return g;
+  }
+
   /* 물웅덩이 */
   function makePuddle(r) {
     const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20),
@@ -4015,7 +4256,7 @@ PP.Props = (function () {
   return {
     mat, sph, cap, cyl, tor, rbox, group, glow, glowTexture, textTexture, signBoard, tuft,
     makeMuseum, makeVillageHall, makePostOffice, makeDigSpot, makeMineNode, makeUmbrella, makePuddle, hallBase,
-    makeBush, makeMushroom, mergeGroup,
+    makeBush, makeMushroom, mergeGroup, groundLabel, groundArrow,
     makeTree, makeRock, makeFlower, makeFlowerPatch,
     makeFence, makeBench, makeLamp, makeFlowerBed,
     makeCottage, makeShop, makeSalon, makeMalatang, makeAirport, makePlane, makeLighthouse,
@@ -5378,6 +5619,17 @@ PP.Chars = (function () {
         p.armR.rotation.x = -0.5;
         p.head.rotation.x = -0.05;
         bobY -= 0.14;
+      } else if (n === 'ride') {
+        /* 자전거·스쿠터·오픈카: 안장에 앉아 다리를 앞으로, 팔을 핸들로 */
+        p.legL.rotation.x = -0.72;
+        p.legR.rotation.x = -0.72;
+        p.armL.rotation.x = -1.22;
+        p.armR.rotation.x = -1.22;
+        p.armL.rotation.z = 0.2;
+        p.armR.rotation.z = -0.2;
+        p.body.rotation.x += 0.14;
+        p.head.rotation.x = 0.04;
+        bobY -= 0.1;
       } else if (n === 'wave') {
         const sw = Math.sin(t * Math.PI * 3) * 0.55;
         p.armR.rotation.x = -2.1;
@@ -6215,6 +6467,7 @@ PP.World = (function () {
     buildLife();
     buildPets();
     buildRoad();
+    try { buildGroundDetail(); } catch (e) { console.warn('[ground]', e); }
     try { PP.Islands.build(); } catch (e) { console.warn('[islands]', e); }
     buildClouds();
     buildSpace();
@@ -6354,22 +6607,37 @@ PP.World = (function () {
       if (c.userData.smoke) c.userData.smoke.visible = false;
     });
 
-    // 넓어진 밭 12칸 (4×3)
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 4; c++) {
+    // 넓어진 밭 24칸 (6×4) — 농사 구역을 두 배로 확장
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 6; c++) {
         const x = FARM.x + c * 2.6, z = FARM.z + r * 2.1;
         const tile = XP.makeFarmTile();
-        place(tile, x, z, 0, 0.02, { noMerge: true });
+        place(tile, x, z, 0, 0.09, { noMerge: true });
         farmTiles.push({ group: tile, x: x, z: z, dir: UP.clone() });
       }
     }
-    // 밭 둘레 흙길
-    const field = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 8.6),
-      new THREE.MeshStandardMaterial({ color: '#d8b98c', roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    // 밭 둘레 흙길 (확장된 구역 전체를 덮는다)
+    const FW = 6 * 2.6 + 1.1, FD = 4 * 2.1 + 1.0;
+    let farmMaxH = groundH(FARM.x + 6.5, FARM.z + 3.1);
+    for (let i = 0; i <= 4; i++) {
+      for (let j = 0; j <= 3; j++) {
+        farmMaxH = Math.max(farmMaxH, groundH(FARM.x + i * FW / 4, FARM.z + j * FD / 3));
+      }
+    }
+    const field = new THREE.Mesh(new THREE.PlaneGeometry(FW, FD),
+      new THREE.MeshStandardMaterial({ color: '#cfa87a', roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
     field.rotation.x = -Math.PI / 2;
-    field.position.set(FARM.x + 3.9, groundH(FARM.x + 3.9, FARM.z + 2.1) + 0.03, FARM.z + 2.1);
+    field.position.set(FARM.x + (6 - 1) * 2.6 / 2, farmMaxH + 0.06, FARM.z + (4 - 1) * 2.1 / 2);
     field.receiveShadow = true;
     islandGroup.add(field);
+    // 밭 가장자리 흙둑
+    const edgeMat = new THREE.MeshStandardMaterial({ color: '#b98f60', roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    [[0, -FD / 2], [0, FD / 2]].forEach(function (o) {
+      const rim = new THREE.Mesh(new THREE.BoxGeometry(FW + 0.5, 0.18, 0.34), edgeMat);
+      rim.position.set(FARM.x + 6.5, groundH(FARM.x + 6.5, FARM.z + 3.1) + 0.09, FARM.z + 3.15 + o[1]);
+      rim.receiveShadow = true; rim.castShadow = true;
+      islandGroup.add(rim);
+    });
 
     // 연못 물
     pondGroup = new THREE.Group();
@@ -6453,14 +6721,18 @@ PP.World = (function () {
     [[-9, 15], [11, -4], [-20, 12], [24, 14], [-12, 28], [22, -22], [-30, 0]].forEach(function (p, i) {
       place(XP.makeFlowerBed(), p[0], p[1], i * 0.8);
     });
-    // 울타리(밭 둘레)
-    for (let i = 0; i < 8; i++) {
+    // 울타리(확장된 밭 둘레)
+    for (let i = 0; i < 14; i++) {
       const f = XP.makeFence();
       place(f, FARM.x - 2.0 + i * 2.05, FARM.z - 1.9, 0);
     }
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 7; i++) {
       const f = XP.makeFence();
       place(f, FARM.x - 2.6, FARM.z - 0.6 + i * 2.3, Math.PI / 2);
+    }
+    for (let i = 0; i < 14; i++) {
+      const f = XP.makeFence();
+      place(f, FARM.x - 2.0 + i * 2.05, FARM.z + 4 * 2.1 + 0.2, 0);
     }
     // 마을 광장(둥근 돌바닥) + 길
     const plazaMat = new THREE.MeshStandardMaterial({ color: '#f0e2c6', roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
@@ -6583,7 +6855,7 @@ PP.World = (function () {
     CAM_BLOCK.push({ x: SALON.x, z: SALON.z, r: 1.7 });
     CAM_BLOCK.push({ x: MALA.x, z: MALA.z, r: 2.0 });
     CAM_BLOCK.push({ x: LIGHT.x, z: LIGHT.z, r: 1.4 });
-    blockZone(FARM.x + 3.9, FARM.z + 2.1, 8.0);
+    blockZone(FARM.x + 6.5, FARM.z + 3.1, 12.4);
     blockZone(40, -10, 16);
     NPC_HOMES.forEach(function (h) { blockZone(h.x, h.z, 3.0); });
   })();
@@ -6733,6 +7005,194 @@ PP.World = (function () {
       fs.visible = false;
       islandGroup.add(fs);
       fishShadows.push({ root: fs, ang: i * 1.3, r: 1.4 + (i % 3) * 0.8, sp: 0.35 + (i % 2) * 0.2, h: POND.y + 0.12 });
+    }
+  }
+
+  /* ── 바닥 질감 · 구역 표기 ─────────────────────────── */
+  function stoneTexture(base, mortar, tint) {
+    const s = 256, c = document.createElement('canvas');
+    c.width = c.height = s;
+    const x = c.getContext('2d');
+    x.fillStyle = mortar; x.fillRect(0, 0, s, s);
+    let seed = 77;
+    const rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    // 바닥 돌을 불규칙하게 깔아 놓은 느낌
+    for (let i = 0; i < 7; i++) {
+      for (let j = 0; j < 7; j++) {
+        const cw = s / 7, chh = s / 7;
+        const px = i * cw + cw / 2 + (rnd() - 0.5) * cw * 0.22;
+        const py = j * chh + chh / 2 + (rnd() - 0.5) * chh * 0.22;
+        const w = cw * (0.62 + rnd() * 0.22), h = chh * (0.58 + rnd() * 0.24);
+        x.fillStyle = tint[(i + j) % tint.length];
+        x.beginPath();
+        if (x.roundRect) x.roundRect(px - w / 2, py - h / 2, w, h, Math.min(w, h) * 0.34);
+        else x.rect(px - w / 2, py - h / 2, w, h);
+        x.fill();
+        x.strokeStyle = 'rgba(120,100,80,.16)';
+        x.lineWidth = 1.4; x.stroke();
+      }
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 8;
+    return t;
+  }
+  let stoneTexCache = null, dirtTexCache = null;
+  function pavingTex() {
+    if (!stoneTexCache) stoneTexCache = stoneTexture('#efe2c8', '#d9c8a6', ['#f6ecd8', '#eee0c4', '#e6d6b8', '#f2e6cd', '#e9dabd']);
+    return stoneTexCache.clone ? stoneTexCache : stoneTexCache;
+  }
+  function dirtTex() {
+    if (!dirtTexCache) dirtTexCache = stoneTexture('#cfa87a', '#b88f62', ['#d8b283', '#c9a173', '#d2ac7d', '#c39a6c']);
+    return dirtTexCache;
+  }
+  /* 바닥에 눕혀 놓는 방향 표지 — 글씨 윗쪽이 목적지 쪽을 향한다(걸어가며 바로 읽힘) */
+  function flatLabel(text, w, h, x, z, tx, tz, opts) {
+    const dx = tx - x, dz = tz - z;
+    const has = Math.hypot(dx, dz) > 0.01;
+    const ang = has ? Math.atan2(-dx, -dz) : 0;
+    const m = XP.groundLabel(text, w, h, opts || {});
+    m.position.set(x, groundH(x, z) + 0.075, z);
+    m.rotation.z = ang;
+    islandGroup.add(m);
+    return m;
+  }
+  function flatArrow(x, z, tx, tz, color, scale) {
+    const dx = tx - x, dz = tz - z;
+    if (Math.hypot(dx, dz) < 0.01) return null;
+    const m = XP.groundArrow(color || '#e0725f', scale || 1);
+    m.position.set(x, groundH(x, z) + 0.08, z);
+    m.rotation.y = Math.atan2(dx, dz);
+    islandGroup.add(m);
+    return m;
+  }
+
+  /* 길바닥·구역을 세세하게: 포장 돌길, 구역 이름표, 모래·잔디 경계, 꽃밭 테두리 */
+  function buildGroundDetail() {
+    // 1) 광장 돌바닥 위에 자갈 패턴을 입힌다
+    const pv = pavingTex();
+    const plazaTex = pv.clone();
+    plazaTex.needsUpdate = true;
+    plazaTex.repeat.set(5, 5);
+    const plaza2 = new THREE.Mesh(new THREE.CircleGeometry(9.2, 56),
+      new THREE.MeshStandardMaterial({ map: plazaTex, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    plaza2.rotation.x = -Math.PI / 2;
+    plaza2.position.set(0, groundH(0, 6) + 0.062, 6);
+    plaza2.receiveShadow = true;
+    islandGroup.add(plaza2);
+
+    // 2) 광장에서 이어지는 길에 돌포장 + 테두리
+    const paths = [[0, 6, 0, 6.0], [0, 0, 0, 5.0], [9, -3, 0.86, 12.0], [-9, -3, -0.86, 12.0],
+      [-12, 6, -1.35, 12.0], [11, 6, 1.25, 10.0], [-10, 14, -0.5, 12.0], [10, 14, 0.5, 12.0],
+      [-18, 20, 0, 10.0], [17, 18, 0.4, 12.0]];
+    paths.forEach(function (pth) {
+      const len = pth[3];
+      const tex = pv.clone();
+      tex.needsUpdate = true;
+      tex.repeat.set(1, Math.max(2, len / 2.2));
+      const seg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, len),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+      seg.rotation.x = -Math.PI / 2;
+      seg.rotation.z = pth[2];
+      seg.position.set(pth[0] + Math.sin(pth[2]) * len * 0.5, groundH(pth[0], pth[1]) + 0.058, pth[1] + Math.cos(pth[2]) * len * 0.5);
+      seg.receiveShadow = true;
+      islandGroup.add(seg);
+      // 길 가장자리 진한 테두리
+      [-1.28, 1.28].forEach(function (off) {
+        const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.16, len),
+          new THREE.MeshStandardMaterial({ color: '#c9b492', roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+        edge.rotation.x = -Math.PI / 2;
+        edge.rotation.z = pth[2];
+        const nx = Math.cos(pth[2]) * off, nz = -Math.sin(pth[2]) * off;
+        edge.position.set(pth[0] + Math.sin(pth[2]) * len * 0.5 + nx, groundH(pth[0], pth[1]) + 0.06, pth[1] + Math.cos(pth[2]) * len * 0.5 + nz);
+        islandGroup.add(edge);
+      });
+    });
+
+    // 3) 밭 흙바닥 질감
+    const dt = dirtTex().clone();
+    dt.needsUpdate = true;
+    dt.repeat.set(6, 4);
+    const fw = 6 * 2.6 + 1.1, fd = 4 * 2.1 + 1.0;
+    const fld = new THREE.Mesh(new THREE.PlaneGeometry(fw, fd),
+      new THREE.MeshStandardMaterial({ map: dt, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    fld.rotation.x = -Math.PI / 2;
+    let fmax = groundH(FARM.x + 6.5, FARM.z + 3.15);
+    for (let i = 0; i <= 4; i++) for (let j = 0; j <= 3; j++) fmax = Math.max(fmax, groundH(FARM.x + i * fw / 4, FARM.z + j * fd / 3));
+    fld.position.set(FARM.x + 6.5, fmax + 0.12, FARM.z + 3.15);
+    fld.receiveShadow = true;
+    islandGroup.add(fld);
+
+    // 4) 어디로 가면 무엇이 있는지 바닥 표기
+    const places = [
+      ['상점', SHOP.x, SHOP.z, 11.0, -10.0, '#8a5a2e'],
+      ['미용실', SALON.x, SALON.z, -11.0, -10.0, '#a4527a'],
+      ['농장', FARM.x + 6.5, FARM.z + 3.1, -14.5, 12.5, '#7a6a2e'],
+      ['광산', -34, -24, -23.0, -14.0, '#5b5b66'],
+      ['항구', DOCK.x, DOCK.z, 25.5, 21.5, '#2f6f8a'],
+      ['공항', AIRPORT.x, AIRPORT.z, -21.0, 25.5, '#4a6fa8'],
+      ['박물관', MUSEUM.x, MUSEUM.z, 25.5, -18.5, '#7a5a3a'],
+      ['놀이공원', 40, -10, 26.5, -4.0, '#a2432b'],
+      ['마을회관', HALL.x, HALL.z, -11.0, -17.0, '#6a5a7a'],
+      ['마라탕', MALA.x, MALA.z, -15.0, 8.5, '#b1503c']
+    ];
+    places.forEach(function (p) {
+      flatLabel(p[0], 2.2, 0.72, p[3], p[4], p[1], p[2], { fg: p[5], size: 90 });
+      const dx = p[1] - p[3], dz = p[2] - p[4], L = Math.hypot(dx, dz) || 1;
+      flatArrow(p[3] + dx / L * 2.2, p[4] + dz / L * 2.2, p[1], p[2], p[5], 0.9);
+      // 길가 표지판(스프라이트라 어느 각도에서나 바로 읽힌다)
+      const ICON = { '상점': '🛒', '미용실': '💇', '농장': '🌾', '광산': '⛏️', '항구': '⛵', '공항': '✈️', '박물관': '🏛', '놀이공원': '🎡', '마을회관': '🏘', '마라탕': '🍲' };
+      const nx = -dz / L, nz = dx / L;
+      const sx = p[3] + nx * 1.45, sz = p[4] + nz * 1.45;
+      const post = new THREE.Group();
+      post.add(XP.cyl(0.055, 0.07, 1.25, '#b98a5a', 0, 0.62, 0, 8));
+      const bd = XP.signBoard((ICON[p[0]] || '➜') + ' ' + p[0], 1.5, 0.4, { fg: '#6b441e', size: 100 });
+      bd.position.set(0, 1.3, 0.04);
+      post.add(bd);
+      post.position.set(sx, groundH(sx, sz), sz);
+      post.rotation.y = Math.atan2(dx, dz);
+      islandGroup.add(post);
+    });
+    // 광장 바닥의 방향 안내 (분수 둘레)
+    const ring = [['상점', 15, -16], ['미용실', -15, -16], ['놀이공원', 40, -10], ['농장', FARM.x + 6.5, FARM.z + 3.1]];
+    ring.forEach(function (r, i) {
+      const a = i * Math.PI / 2 + Math.PI / 4;
+      const rr = 6.4;
+      const lx = Math.cos(a) * rr, lz = 6 + Math.sin(a) * rr;
+      flatLabel(r[0], 2.0, 0.66, lx, lz, r[1], r[2], { fg: '#7a5a32', size: 84 });
+      const dx = r[1] - lx, dz = r[2] - lz, L = Math.hypot(dx, dz) || 1;
+      flatArrow(lx + dx / L * 1.5, lz + dz / L * 1.5, r[1], r[2], '#d8a24a', 0.75);
+    });
+    flatLabel('마을 광장', 3.4, 0.9, 0, 6 - 3.2, 0, 6 - 3.2 - 0.01, { fg: '#8a6a3a', size: 88 });
+
+    // 5) 모래사장 · 잔디 경계 디테일 (조개·자갈·풀포기)
+    let s0 = 9911;
+    const rnd = function () { s0 = (s0 * 1103515245 + 12345) % 2147483648; return s0 / 2147483648; };
+    for (let i = 0; i < 90; i++) {
+      const a = rnd() * Math.PI * 2, rr = 46 + rnd() * 8;
+      const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+      if (!walkable(x, z)) continue;
+      const shell = XP.sph(0.05 + rnd() * 0.05, ['#fff2dc', '#ffe0cc', '#f6e8d0', '#e8d0b8'][i % 4], x, groundH(x, z) + 0.03, z);
+      shell.scale.set(1, 0.42, 1);
+      shell.castShadow = false;
+      islandGroup.add(shell);
+    }
+    // 바닷가 젖은 모래 띠
+    const wet = new THREE.Mesh(new THREE.RingGeometry(48.5, 51.0, 90, 1),
+      new THREE.MeshStandardMaterial({ color: '#cbb896', roughness: 0.7, transparent: true, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }));
+    wet.rotation.x = -Math.PI / 2;
+    wet.position.y = SEA_Y + 0.18;
+    islandGroup.add(wet);
+    // 길가 풀포기
+    for (let i = 0; i < 120; i++) {
+      const a = rnd() * Math.PI * 2, rr = 12 + rnd() * 26;
+      const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+      if (!walkable(x, z) || !freeSpot(x, z, 0.2)) continue;
+      const tuft = XP.tuft ? XP.tuft(['#8ed07f', '#7cc47a', '#9bd996'][i % 3], 0.85 + rnd() * 0.5) : null;
+      if (!tuft) continue;
+      tuft.position.set(x, groundH(x, z), z);
+      tuft.rotation.y = rnd() * 6.28;
+      islandGroup.add(tuft);
     }
   }
 
@@ -7083,6 +7543,12 @@ PP.World = (function () {
   let introCam = true;
   function setIntroCam(on) { introCam = !!on; if (on) camDistTarget = 16.5; }
   function setCharFocus(on) { charFocus = !!on; }
+  /* 미용실 스튜디오: 캐릭터 주위를 도는 전용 카메라 */
+  let studioOn = false, studioYaw = 0;
+  function setStudio(on, yaw) {
+    studioOn = !!on;
+    if (yaw != null) studioYaw = yaw;
+  }
   function setPlanetView(on) {
     planetOn = !!on;
   }
@@ -7181,12 +7647,21 @@ PP.World = (function () {
     if (focusBlend > 0.001 && pe < 0.02) {
       const gh2 = groundH(target.x, target.z);
       const portrait = window.innerWidth / window.innerHeight < 0.95;
-      const dist = portrait ? 5.3 : 4.9;
-      const camH = portrait ? 1.62 : 1.45;
-      const lookY = portrait ? -0.18 : 0.62;
-      const shift = portrait ? 0 : 1.30;
-      const fp = new THREE.Vector3(target.x, gh2 + camH, target.z + dist);
-      const fl = new THREE.Vector3(target.x + shift, gh2 + lookY, target.z);
+      let dist, camH, lookY, shift;
+      if (studioOn) {
+        /* 전용 스튜디오: 고정 거리로 캐릭터를 크게, 위쪽 화면에 잡는다 */
+        dist = portrait ? 6.0 : 5.6;
+        camH = portrait ? 1.5 : 1.3;
+        lookY = portrait ? -0.62 : 0.45;
+        shift = 0;
+      } else {
+        dist = portrait ? 5.3 : 4.9;
+        camH = portrait ? 1.62 : 1.45;
+        lookY = portrait ? -0.18 : 0.62;
+        shift = portrait ? 0 : 1.30;
+      }
+      const fp = new THREE.Vector3(target.x + Math.sin(studioYaw) * dist, gh2 + camH, target.z + Math.cos(studioYaw) * dist);
+      const fl = new THREE.Vector3(target.x + Math.sin(studioYaw) * shift, gh2 + lookY, target.z + Math.cos(studioYaw) * shift);
       const k = focusBlend * focusBlend * (3 - 2 * focusBlend);
       camera.position.copy(camPos).lerp(fp, k);
       _focusLook.copy(lookAt).lerp(fl, k);
@@ -7487,7 +7962,7 @@ PP.World = (function () {
     orbit, zoom, setZoom, setCamBehind, setCamYaw, setCamPitch, getCamPitch, forwardDir, rightDir,
     get camYaw() { return camYaw; },
     get camDist() { return camDist; },
-    setPlanetView, togglePlanet, setCharFocus, setIntroCam,
+    setPlanetView, togglePlanet, setCharFocus, setStudio, setIntroCam,
     get planetOn() { return planetOn; },
     get planetAmount() { return planetT; },
     phaseKey, phaseName, setPhase, advancePhase, getPhaseT, PHASE_NAME,
@@ -10786,10 +11261,10 @@ PP.Game = (function () {
   const PET_FOOD_PRICE = 40;
 
   const VEHICLES = {
-    kick:    { name: '킥보드', icon: '🛴', price: 0, mult: 1.55, build: 'makeKickboard', seat: 0.2, stand: true },
-    bike:    { name: '자전거', icon: '🚲', price: 650, mult: 2.05, build: 'makeBike', seat: 0.5 },
-    scooter: { name: '스쿠터', icon: '🛵', price: 1800, mult: 2.65, build: 'makeScooter', seat: 0.42 },
-    car:     { name: '오픈카', icon: '🚗', price: 3600, mult: 3.3, build: 'makeCar', seat: 0.62 }
+    kick:    { name: '킥보드', icon: '🛴', price: 0, mult: 1.55, build: 'makeKickboard', seat: 0.16, stand: true },
+    bike:    { name: '자전거', icon: '🚲', price: 650, mult: 2.05, build: 'makeBike', seat: 0.73 },
+    scooter: { name: '스쿠터', icon: '🛵', price: 1800, mult: 2.65, build: 'makeScooter', seat: 0.78 },
+    car:     { name: '오픈카', icon: '🚗', price: 3600, mult: 3.3, build: 'makeCar', seat: 0.9 }
   };
   const TOOL_KINDS = {
     axe: { name: '도끼', icon: '🪓', tiers: ['목제 도끼', '철 도끼', '황금 도끼', '별빛 도끼'], prices: [0, 420, 1250, 3200] },
@@ -11480,7 +11955,7 @@ PP.Game = (function () {
       case 'plot': plotAction(it.index); break;
       case 'door': enterHouse(); break;
       case 'shop': enterHouse('shop'); break;
-      case 'salon': enterHouse('salon'); break;
+      case 'salon': openStudio(); break;
       case 'mala': enterHouse('mala'); break;
       case 'museum': enterHouse('museum'); break;
       case 'hall': openSheet('village'); break;
@@ -12920,18 +13395,27 @@ PP.Game = (function () {
   function updatePromptUI() {
     const el = $('prompt');
     if (!el) return;
-    if (book.on || malaOpen) { el.classList.remove('on'); return; }
+    if (book.on || malaOpen || studioOpen) { el.classList.remove('on'); return; }
+    // 모바일 메인 버튼: 지금 가장 중요한 대상에 맞춰 아이콘·글씨가 자동으로 바뀌는
+    const main = mainAction(focus);
+    const eIcon = $('actEIcon'), eLabel = $('actELabel');
+    if (eIcon) eIcon.textContent = main.icon;
+    if (eLabel) eLabel.textContent = main.label;
     if (fishing.on) {
       el.classList.add('on');
       el.innerHTML = fishing.phase === 'bite'
         ? '<b>[E]</b> 지금 낚아채기!'
         : '<b>[E]</b> 낚싯대 당기기 · <b>[F]</b> 그만두기';
-      const eb = $('actELabel'); if (eb) eb.textContent = fishing.phase === 'bite' ? '낚아채기' : '낚시';
+      if (eIcon) eIcon.textContent = fishing.phase === 'bite' ? '🐟' : '🎣';
+      if (eLabel) eLabel.textContent = fishing.phase === 'bite' ? '낚아채기' : '낚시';
+      const flb0 = $('actFLabel'); if (flb0) flb0.textContent = '그만두기';
       return;
     }
     if (sitting) {
       el.classList.add('on');
       el.innerHTML = '<b>[E]</b> 일어나기';
+      if (eIcon) eIcon.textContent = '🧍';
+      if (eLabel) eLabel.textContent = '일어나기';
       return;
     }
     if (deco.on) {
@@ -12939,28 +13423,47 @@ PP.Game = (function () {
       el.innerHTML = deco.kind
         ? '<b>[E]</b> 놓기 · <b>[R]</b> 돌리기 · <b>[B]</b> 끝내기'
         : (st.placed.length || st.placedIndoor.length ? '<b>탭</b>으로 치우기 · <b>[B]</b> 끝내기' : '가구를 먼저 만들어요');
-      const elb = $('actELabel');
-      if (elb) elb.textContent = deco.kind ? '놓기' : '치우기';
+      if (eIcon) eIcon.textContent = deco.kind ? '🪑' : '🧹';
+      if (eLabel) eLabel.textContent = deco.kind ? '놓기' : '치우기';
       return;
     }
     const lab = focusLabel(focus);
+    const flb = $('actFLabel');
     if (!lab) {
       el.classList.remove('on');
-      const elb = $('actELabel'), flb = $('actFLabel');
-      if (elb) elb.textContent = mode === 'in' ? '요리' : (st.vehicle ? '탑승중' : '채집');
       if (flb) flb.textContent = mode === 'in' ? '나가기' : (boat.on ? '내리기' : '대화');
       return;
     }
     el.classList.add('on');
     el.innerHTML = lab.key ? '<b>[' + lab.key + ']</b> ' + lab.text : lab.text;
-    const elm = $('actELabel'), flm = $('actFLabel');
-    if (lab.key === 'F') {
-      if (elm) elm.textContent = mode === 'in' ? '요리' : '채집';
-      if (flm) flm.textContent = lab.short;
-    } else {
-      if (elm) elm.textContent = lab.short;
-      if (flm) flm.textContent = boat.on ? '내리기' : '대화';
+    if (flb) flb.textContent = main.kind === 'npc' ? '같이 놀기' : (boat.on ? '내리기' : '대화');
+  }
+
+  /* 지금 가장 쓸모 있는 한 가지 행동을 골라 모바일 메인 버튼에 보여 준다 */
+  function mainAction(it) {
+    if (mode === 'in') {
+      if (it && it.type === 'stove') return { icon: '🍳', label: '요리', kind: 'cook', run: function () { openBook('dish'); } };
+      if (it && it.type === 'door') return { icon: '🚪', label: '나가기', kind: 'enter', run: exitHouse };
+      if (it && (it.type === 'clerk' || it.type === 'curator')) return { icon: '🏠', label: '주문', kind: 'enter', run: interact };
+      return { icon: '🍳', label: '요리', kind: 'none', run: function () { interact(); } };
     }
+    if (!it) return { icon: '🌿', label: '채집', kind: 'none', run: function () { interact(); } };
+    if (it.type === 'npc') return { icon: '💬', label: '대화', kind: 'npc', run: function () { talk(it.npc); } };
+    if (it.type === 'plot') {
+      const t = farmState()[it.index];
+      if (t && t.crop && t.stage >= 2) return { icon: '🌾', label: '수확', kind: 'farm', run: function () { interact(); } };
+      if (t && t.crop && !t.watered) return { icon: '💧', label: '물 주기', kind: 'farm', run: function () { interact(); } };
+      if (t && t.crop) return { icon: '🌱', label: '농사', kind: 'farm', run: function () { interact(); } };
+      return { icon: '🌱', label: '농사', kind: 'farm', run: function () { interact(); } };
+    }
+    if (['pond', 'seafish'].indexOf(it.type) >= 0) return { icon: '🎣', label: '낚시', kind: 'gather', run: function () { interact(); } };
+    if (it.type === 'bug') return { icon: '🦋', label: '채집', kind: 'gather', run: function () { interact(); } };
+    if (it.type === 'pet') return { icon: '🐾', label: '돌보기', kind: 'gather', run: function () { interact(); } };
+    if (['tree', 'goldtree', 'rock', 'flower'].indexOf(it.type) >= 0) return { icon: '🌿', label: '채집', kind: 'gather', run: function () { interact(); } };
+    if (['dig', 'mine', 'seafood', 'breed'].indexOf(it.type) >= 0) return { icon: '⛏️', label: '채집', kind: 'gather', run: function () { interact(); } };
+    if (['door', 'shop', 'salon', 'mala', 'museum', 'hall', 'post', 'airport', 'dock', 'clerk', 'curator'].indexOf(it.type) >= 0)
+      return { icon: '🏠', label: '입장', kind: 'enter', run: function () { interact(); } };
+    return { icon: '🌿', label: '채집', kind: 'other', run: function () { interact(); } };
   }
   function promptHint() {
     if (deco.on) return;
@@ -12969,6 +13472,102 @@ PP.Game = (function () {
       : '밭에서 [E] 심기·물·수확 · 물가에서 [E] 낚시 · 곤충에게 [E] 채집', 'hint');
   }
 
+  /* ══════════ 방향 안내 (나침반 + 거리) ══════════ */
+  function navPlaceList() {
+    const w = W();
+    return [
+      { id: 'farm', name: '농장', icon: '🌾', x: w.FARM.x + 6.5, z: w.FARM.z + 3.1 },
+      { id: 'shop', name: '상점', icon: '🛒', x: w.SHOP.x, z: w.SHOP.z + 2.4 },
+      { id: 'salon', name: '미용실', icon: '💇', x: w.SALON.x, z: w.SALON.z + 2.4 },
+      { id: 'mine', name: '광산', icon: '⛏️', x: -33, z: -22 },
+      { id: 'dock', name: '항구', icon: '⛵', x: w.DOCK.x, z: w.DOCK.z },
+      { id: 'airport', name: '공항', icon: '✈️', x: w.AIRPORT.x, z: w.AIRPORT.z + 2.2 },
+      { id: 'museum', name: '박물관', icon: '🏛', x: w.MUSEUM.x, z: w.MUSEUM.z + 2.6 },
+      { id: 'park', name: '놀이공원', icon: '🎡', x: 40, z: -10 },
+      { id: 'hall', name: '마을회관', icon: '🏘', x: w.HALL.x, z: w.HALL.z + 2.4 },
+      { id: 'post', name: '우체국', icon: '✉️', x: w.POST.x, z: w.POST.z + 2.1 },
+      { id: 'mala', name: '마라탕', icon: '🍲', x: w.MALA.x, z: w.MALA.z + 2.2 },
+      { id: 'pond', name: '연못', icon: '🐟', x: w.POND.x, z: w.POND.z },
+      { id: 'house', name: '내 집', icon: '🏡', x: w.HOUSE.x, z: w.HOUSE.z + 1.8 }
+    ];
+  }
+  function navById(id) {
+    const l = navPlaceList();
+    for (let i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
+    return null;
+  }
+  function nearestProp(type) {
+    if (!player) return null;
+    let best = null, bd = 1e9;
+    (W().natureProps || []).forEach(function (p) {
+      if (type && p.type !== type) return;
+      const d = Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
+      if (d < bd) { bd = d; best = p; }
+    });
+    return best;
+  }
+  /* 지금 가야 할 곳: 직접 고른 목적지 > 튜토리얼 목표 > 진행 중인 일일 미션 */
+  function currentNav() {
+    const pick = st.nav && st.nav !== 'auto' ? navById(st.nav) : null;
+    if (pick) return pick;
+    const gi = goalIndex();
+    if (gi === 0) return navById('farm');
+    if (gi === 1) return { id: 'bugs', name: '곤충', icon: '🦋', x: W().FARM.x - 2.0, z: W().FARM.z - 1.9 };
+    if (gi === 2) return navById('shop');
+    for (let i = 0; i < MISSION_DAY.length; i++) {
+      const m = MISSION_DAY[i];
+      if (missionClaimed('d', m) || missionProg('d', m) >= m.goal) continue;
+      if (m.id === 'shake') {
+        const t = nearestProp('tree');
+        if (t) return { id: 'tree', name: '나무', icon: '🌳', x: t.x, z: t.z };
+      } else if (m.id === 'bug') {
+        const f = nearestProp('flower');
+        if (f) return { id: 'flowers', name: '꽃밭', icon: '🦋', x: f.x, z: f.z };
+      } else if (m.id === 'fish') return navById('pond');
+      else if (m.id === 'sell') return navById('shop');
+      else if (m.id === 'feed') {
+        if (myPet) return { id: 'pet', name: '내 펫', icon: '🐾', x: myPet.pos.x, z: myPet.pos.z };
+        return navById('shop');
+      }
+    }
+    return navById('shop');
+  }
+  let navTickT = 0;
+  function updateNavGuide(dt) {
+    navTickT -= (dt || 0.016);
+    const g = $('navGuide');
+    if (!g) return;
+    if (navTickT > 0) return;
+    navTickT = 0.15;
+    if (!player || mode === 'in' || studioOpen || (W().planetAmount || 0) > 0.02) { g.classList.add('off'); return; }
+    const t = currentNav();
+    if (!t) { g.classList.add('off'); return; }
+    g.classList.remove('off');
+    const dx = t.x - player.pos.x, dz = t.z - player.pos.z;
+    const d = Math.hypot(dx, dz);
+    const f = W().forwardDir(), r = W().rightDir();
+    const ang = Math.atan2(dx * r.x + dz * r.z, dx * f.x + dz * f.z);
+    const ar = $('navArrow');
+    if (ar) ar.style.transform = 'rotate(' + ang.toFixed(3) + 'rad)';
+    const nm = $('navName'), ds = $('navDist');
+    if (nm) nm.textContent = (t.icon || '📍') + ' ' + t.name;
+    if (ds) ds.textContent = d < 3 ? '도착했어요!' : Math.round(d) + ' m';
+  }
+  function navHTML() {
+    const auto = !st.nav || st.nav === 'auto';
+    const cur = currentNav();
+    const pl = player ? player.pos : { x: 0, z: 0 };
+    const row = function (id, icon, name, x, z, sel) {
+      const d = Math.round(Math.hypot(x - pl.x, z - pl.z));
+      return '<button class="navCard ' + (sel ? 'sel' : '') + '" data-nav="' + id + '"><i>' + icon + '</i><b>' + name + '</b><small>' + d + 'm</small></button>';
+    };
+    return '<p class="dim">목적지를 고르면 화면 왼쪽 방향 화살표가 그곳을 가리키고 거리를 알려줘요.</p>' +
+      '<div class="navGrid" style="margin-bottom:8px">' +
+      '<button class="navCard ' + (auto ? 'sel' : '') + '" data-nav="auto"><i>🎯</i><b>지금 할 일</b><small>' + (cur ? cur.name : '-') + '</small></button>' +
+      '</div><div class="navGrid">' +
+      navPlaceList().map(function (p) { return row(p.id, p.icon, p.name, p.x, p.z, st.nav === p.id); }).join('') +
+      '</div>';
+  }
   const TAG_H = { tree: 2.4, goldtree: 2.6, rock: 0.9, flower: 0.6, pond: 0.5, npc: 1.6, door: 2.4, shop: 2.6, salon: 2.4, mala: 2.6, airport: 2.8, dock: 1.4, campfire: 1.4, bench: 1.0, mailbox: 1.4, boat: 1.2, plot: 0.6, bug: 0.7 };
   function updateLabels(dt) {
     if (W().planetAmount > 0.05) {
@@ -13309,24 +13908,20 @@ PP.Game = (function () {
 
   /* ── 시트 ───────────────────────────────────────────── */
   function openSheet(kind) {
+    if (kind === 'salon') { openStudio(); return; }
+    if (studioOpen) closeStudio();
     sheetKind = kind;
     const sheet = $('sheet'), body = $('sheetBody'), title = $('sheetTitle');
     if (!sheet || !body) return;
     document.body.classList.add('sheet-open');
-    if (kind === 'salon') {
-      // 미용실에서는 3D 캐릭터가 카메라를 바라보게 세우고, 카메라도 캐릭터에 고정한다
-      document.body.classList.add('salon-sheet');
-      if (mode !== 'in') settleForPortrait();
-    } else {
-      document.body.classList.remove('salon-sheet');
-    }
+    document.body.classList.remove('salon-sheet');
     sheet.classList.add('on');
     if (kind === 'inv') { title.textContent = '인벤토리'; body.innerHTML = invHTML(); }
     else if (kind === 'craft') { title.textContent = '제작대'; body.innerHTML = craftHTML(); }
     else if (kind === 'settings') { title.textContent = '설정 · 능력치'; body.innerHTML = settingsHTML(); bindSettings(); }
     else if (kind === 'seed') { title.textContent = '씨앗 고르기'; body.innerHTML = seedHTML(); }
     else if (kind === 'shop') { title.textContent = '잡화상'; body.innerHTML = shopHTML(); }
-    else if (kind === 'salon') { title.textContent = '미용실'; body.innerHTML = salonHTML(); }
+    else if (kind === 'nav') { title.textContent = '🧭 어디로 갈까요?'; body.innerHTML = navHTML(); }
     else if (kind === 'travel') { title.textContent = '쁘띠항공'; body.innerHTML = travelHTML(); }
     else if (kind === 'ship') { title.textContent = '부두 · 별빛섬'; body.innerHTML = shipHTML(); }
     else if (kind === 'guest') { title.textContent = '방명록'; body.innerHTML = guestHTML(); }
@@ -13341,7 +13936,7 @@ PP.Game = (function () {
     else if (kind === 'npc') { title.textContent = '💬 주민'; body.innerHTML = npcHTML(); }
     else if (kind === 'museum') { title.textContent = '🏛 섬 박물관 · 기증'; body.innerHTML = museumHTML(); }
     S().play('click');
-    if (kind === 'shop' || kind === 'salon' || kind === 'mission') updateHUD();
+    if (kind === 'shop' || kind === 'mission' || kind === 'nav') updateHUD();
     if (kind === 'mail') { (st.mail || []).forEach(function (l) { if (!l.read) l.read = true; }); saveSoon(); }
   }
   function closeSheet() {
@@ -13350,12 +13945,9 @@ PP.Game = (function () {
     if (sheet) sheet.classList.remove('on');
     document.body.classList.remove('sheet-open');
     document.body.classList.remove('salon-sheet');
+    if (studioOpen) { try { closeStudio(); } catch (e) {} }
     sheetKind = null;
     seedPlot = null;
-    if (wasSalon) {
-      charFocus = false;
-      if (W().setCharFocus) W().setCharFocus(false);
-    }
   }
   function openSeedSheet(i) { seedPlot = i; openSheet('seed'); }
   let selectedNpc = null;
@@ -13639,7 +14231,7 @@ PP.Game = (function () {
     vehicleObj = PX()[v.build]();
     W().islandGroup.add(vehicleObj);
     if (v.stand) C().act(player.root, 'hold', 0.3);
-    else C().act(player.root, 'sit', 999);
+    else C().act(player.root, 'ride', 0.6);
     S().play('pop');
     toast(v.icon + ' ' + v.name + ' 탑승! [V] 내리기 · [H] 경적', 'hint');
     updateHUD();
@@ -13661,26 +14253,37 @@ PP.Game = (function () {
     if (!vehicleObj || !st.vehicle) return;
     const v = VEHICLES[st.vehicle];
     vehicleObj.position.set(player.pos.x, player.pos.y + 0.02, player.pos.z);
-    vehicleObj.rotation.y = Math.atan2(player.facing.x, player.facing.z) - Math.PI / 2;
+    /* 진행 방향으로 부드럽게 회전 (모델 앞쪽이 +x) */
+    const wantYaw = Math.atan2(player.facing.x, player.facing.z) - Math.PI / 2;
+    let dy = wantYaw - vehicleObj.rotation.y;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
+    vehicleObj.rotation.y += dy * Math.min(1, dt * 16);
     const w = vehicleObj.userData;
-    const spin = moving ? dt * (8 + v.mult * 4) : dt * 0.6;
-    if (w.wheels) w.wheels.forEach(function (x) { x.rotation.x += spin; });
-    if (w.wheelF) w.wheelF.rotation.x += spin;
-    if (w.wheelB) w.wheelB.rotation.x += spin;
-    if (w.wheelF && w.wheelB) { /* 자전거/스쿠터 */ }
+    // 바퀴는 z축(축)으로 굴린다 — 달릴 때만
+    const spin = moving ? dt * (5.5 + v.mult * 6.5) : 0;
+    if (w.wheels) w.wheels.forEach(function (x) { x.rotation.z -= spin; });
+    if (w.wheelF) w.wheelF.rotation.z -= spin;
+    if (w.wheelB) w.wheelB.rotation.z -= spin;
     if (w.headlight) {
       const night = W().phaseKey() === 'night' || W().phaseKey() === 'dusk';
       w.headlight.visible = !!night;
     }
-    // 캐릭터를 탈것 위에
+    // 달릴 때 살짝 기울고 흔들리는 느낌
+    const lean = moving ? Math.sin(performance.now() * 0.006) * 0.012 : 0;
+    vehicleObj.rotation.x = moving ? Math.sin(performance.now() * 0.0031) * 0.008 : 0;
+    vehicleObj.rotation.z = lean;
+    // 캐릭터를 안장 높이에 앉힌다
     const seat = v.seat || 0.3;
     player.pos.y = W().groundH(player.pos.x, player.pos.z);
     C().place(player.root, player.pos, player.facing, player.pos.y + seat);
-    if (!v.stand) C().act(player.root, 'sit', 0.3);
+    C().act(player.root, v.stand ? 'hold' : 'ride', 0.5);
   }
 
-  /* ── 미용실 · 캐릭터 ────────────────────────────────── */
+  /* ── 미용실 · 3D 프리뷰 스튜디오 ─────────────────────── */
   let salonTab = 'hair';
+  let studioOpen = false, studioYaw = 0, studioSpin = false, studioDrag = null;
+  const STUDIO_VIEW = { front: 0, side: Math.PI / 2 * 1.0, back: Math.PI };
   function salonHTML() {
     const tabs = [['hair', '헤어'], ['color', '머리색'], ['eyes', '눈'], ['outfit', '의상'], ['nick', '닉네임']];
     let body = '';
@@ -13713,12 +14316,53 @@ PP.Game = (function () {
         '<div class="sec"><h4>초대 코드</h4><p class="dim">내 행성 코드를 친구에게 보내면 친구가 비행기로 놀러 와요.</p>' +
         '<button class="bigBtn" data-copycode="1">🔗 내 행성 초대 코드 복사</button></div>';
     }
-    return '<div class="salonHead"><div class="salonFace">' + (st.nick ? st.nick : '여행자') + ' <small>Lv.' + st.level + '</small></div>' +
-      '<div class="salonStats">' + statChips() + '</div></div>' +
-      '<div class="shopTabs">' + tabs.map(function (t) {
-        return '<button class="shopTab ' + (salonTab === t[0] ? 'sel' : '') + '" data-salontab="' + t[0] + '">' + t[1] + '</button>';
-      }).join('') + '</div>' + body;
+    return '<div class="shopTabs studioTabs">' + tabs.map(function (t) {
+      return '<button class="shopTab ' + (salonTab === t[0] ? 'sel' : '') + '" data-salontab="' + t[0] + '">' + t[1] + '</button>';
+    }).join('') + '</div>' + body;
   }
+
+  /* 전용 스튜디오: 위쪽은 3D 캐릭터 프리뷰, 아래쪽은 스타일 선택 */
+  function openStudio() {
+    const el = $('salonStudio');
+    if (!el || !player) return;
+    if (sheetKind) { try { closeSheet(); } catch (e) {} }
+    if (mode === 'in') { try { exitHouse(); } catch (e) {} }
+    studioOpen = true;
+    closeBook();
+    el.classList.add('on');
+    document.body.classList.add('studio');
+    charFocus = true;
+    settleForPortrait();
+    W().setStudio(true, studioYaw);
+    renderStudio();
+    S().play('click');
+  }
+  function renderStudio() {
+    const body = $('studioBody'), tabs = $('studioTabs'), nm = $('studioName'), sub = $('studioSub');
+    if (!body) return;
+    body.innerHTML = salonHTML();
+    if (tabs) tabs.style.display = 'none';
+    if (nm) nm.textContent = st.nick ? st.nick : '여행자';
+    if (sub) sub.textContent = 'Lv.' + st.level + ' · 🪙 ' + st.coins;
+    const spinBtn = document.querySelector('[data-studio-view="spin"]');
+    if (spinBtn) spinBtn.classList.toggle('sel', studioSpin);
+  }
+  function closeStudio() {
+    const el = $('salonStudio');
+    studioOpen = false;
+    studioSpin = false;
+    if (el) el.classList.remove('on');
+    document.body.classList.remove('studio');
+    charFocus = false;
+    if (W().setStudio) W().setStudio(false);
+    if (W().setCharFocus) W().setCharFocus(false);
+    if (player) { W().setCamBehind(player.facing); W().setZoom(9.4); }
+  }
+  function setStudioPose(yaw) {
+    studioYaw = yaw;
+    if (W().setStudio) W().setStudio(true, studioYaw);
+  }
+
   function statChips() {
     const s = st.stats;
     return '<span class="statChip">🪓 채집 ' + s.gather + '</span><span class="statChip">🎣 낚시 ' + s.fish + '</span>' +
@@ -13835,7 +14479,7 @@ PP.Game = (function () {
     S().play('gift');
     toast('✨ 닉네임이 ' + name + '(으)로 설정됐어요', 'gift');
     updateHUD(); saveSoon();
-    if (sheetKind === 'salon') openSheet('salon');
+    if (studioOpen) renderStudio();
   }
   function checkNick() {
     const inp = $('nickInput'), res = $('nickResult');
@@ -14576,6 +15220,10 @@ PP.Game = (function () {
       '<div class="rowitem"><span class="ic">🪐</span><span class="nm">행성 보기</span><button class="miniBtn" id="setPlanet">축소 / 확대</button></div>' +
       '<div class="rowitem"><span class="ic">🧹</span><span class="nm">진행 초기화</span><button class="miniBtn danger" id="setReset">초기화</button></div>' +
       '</div></div>' +
+      '<div class="sec"><h4>점검 명령</h4><div class="chipRow">' +
+      ['/시스템검사', '/경제검사', '/NPC검사', '/세이브검사', '/버그검사', '/성능검사'].map(function (c) {
+        return '<button class="miniBtn" data-check="' + c + '">' + c + '</button>';
+      }).join('') + '</div><p class="dim">결과는 화면 알림과 브라우저 콘솔에 남아요.</p></div>' +
       '<div class="sec"><h4>내 계정</h4><div id="acctBox"></div></div>' +
       (p && p.name ? '<p class="dim">' + (p.name || '') + ' · ' + ({ kakao: '카카오', google: 'Google', guest: '게스트' }[p.provider] || '') + '</p>' : '');
   }
@@ -14742,7 +15390,8 @@ PP.Game = (function () {
       if (e.code === 'KeyH') { if (st.vehicle) { S().play('horn'); PP.Chars.bounce(player.root); } }
       if (e.code === 'KeyP') { if (e.repeat) return; togglePlanetView(); }
       if (e.code === 'Escape') {
-        if (malaOpen) closeMala();
+        if (studioOpen) closeStudio();
+        else if (malaOpen) closeMala();
         else if (book.on) closeBook();
         else if (deco.on) toggleDeco(false);
         else closeSheet();
@@ -14815,16 +15464,41 @@ PP.Game = (function () {
     const eBtn = $('actE'), fBtn = $('actF');
     if (eBtn) eBtn.addEventListener('click', function () {
       if (mode === 'in' && nearStove()) { openBook('dish'); return; }
+      const a = mainAction(focus);
+      if (a && a.run && a.kind !== 'none') { a.run(); return; }
       interact();
     });
     if (fBtn) fBtn.addEventListener('click', function () {
       if (mode === 'in') { if (nearDoor()) exitHouse(); return; }
       if (boat.on) { leaveBoat(); return; }
       const it = focus;
-      if (it && it.type === 'npc') talk(it.npc);
-      else if (it && ['door', 'shop', 'salon', 'mala', 'airport', 'dock'].indexOf(it.type) >= 0) interact();
+      if (it && it.type === 'npc') { playWith(it.npc); return; }
+      if (it && ['door', 'shop', 'salon', 'mala', 'airport', 'dock'].indexOf(it.type) >= 0) interact();
       else talkNearest();
     });
+
+    /* 미용실 스튜디오: 끌어서 캐릭터 돌려 보기 */
+    const stage = $('studioStage');
+    if (stage) {
+      stage.addEventListener('pointerdown', function (e) {
+        studioDrag = { x: e.clientX, yaw: studioYaw };
+        stage.classList.add('dragging');
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        studioSpin = false;
+      });
+      stage.addEventListener('pointermove', function (e) {
+        if (!studioDrag) return;
+        const dx = e.clientX - studioDrag.x;
+        setStudioPose(studioDrag.yaw - dx * 0.011);
+      });
+      const endDrag = function () { studioDrag = null; stage.classList.remove('dragging'); };
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
+    }
+    const studioCloseBtn = $('studioClose');
+    if (studioCloseBtn) studioCloseBtn.addEventListener('click', function () { closeStudio(); });
+    const navPick = $('navPick');
+    if (navPick) navPick.addEventListener('click', function () { S().play('click'); openSheet('nav'); });
 
     // 위임 클릭(시트·책·모달)
     document.addEventListener('click', function (e) {
@@ -14862,6 +15536,16 @@ PP.Game = (function () {
       if (bi2) { buyItem(bi2.getAttribute('data-buyitem')); return; }
       const up = e.target.closest ? e.target.closest('[data-upgrade]') : null;
       if (up) { buyUpgrade(up.getAttribute('data-upgrade')); return; }
+      const ck = e.target.closest ? e.target.closest('[data-check]') : null;
+      if (ck) {
+        const r = PP.Cmd.run(ck.getAttribute('data-check'));
+        if (r && r.items) {
+          const bad = r.items.filter(function (i) { return !i.ok; }).map(function (i) { return i.name; });
+          toast(r.cmd + ' ' + r.passed + '/' + r.total + (r.ok ? ' 통과' : ' · 실패: ' + bad.slice(0, 2).join(', ')), r.ok ? 'goal' : 'warn');
+        } else toast('명령을 실행할 수 없어요', 'warn');
+        S().play(r && r.ok ? 'chime' : 'error');
+        return;
+      }
       const rp = e.target.closest ? e.target.closest('[data-repair]') : null;
       if (rp) {
         const r = PP.Market.repair(rp.getAttribute('data-repair'));
@@ -14876,7 +15560,28 @@ PP.Game = (function () {
       if (e.target.closest && e.target.closest('[data-adveh]')) { askAd('탈것 할인 쿠폰', 0, function () { st.coins += 300; toast('🎟 할인 쿠폰 +300 별코인!', 'gift'); updateHUD(); saveSoon(); openSheet('shop'); }); return; }
 
       const stb = e.target.closest ? e.target.closest('[data-salontab]') : null;
-      if (stb) { salonTab = stb.getAttribute('data-salontab'); openSheet('salon'); return; }
+      if (stb) { salonTab = stb.getAttribute('data-salontab'); openStudio(); return; }
+      const svv = e.target.closest ? e.target.closest('[data-studio-view]') : null;
+      if (svv) {
+        const v = svv.getAttribute('data-studio-view');
+        if (v === 'spin') { studioSpin = !studioSpin; S().play('click'); renderStudio(); }
+        else { studioSpin = false; setStudioPose(STUDIO_VIEW[v] || 0); S().play('pop'); }
+        document.querySelectorAll('[data-studio-view]').forEach(function (b) {
+          if (b.getAttribute('data-studio-view') === 'spin') return;
+          b.classList.toggle('sel', b === svv);
+        });
+        return;
+      }
+      const nv = e.target.closest ? e.target.closest('[data-nav]') : null;
+      if (nv) {
+        st.nav = nv.getAttribute('data-nav');
+        saveSoon();
+        const t = currentNav();
+        if (t) toast('🧭 ' + (t.icon || '') + ' ' + t.name + ' 쪽으로 안내할게요', 'hint');
+        S().play('click');
+        closeSheet();
+        return;
+      }
       const lk = e.target.closest ? e.target.closest('[data-look]') : null;
       if (lk) { const a = lk.getAttribute('data-look').split(':'); chooseLook(a[0], a[1]); return; }
       if (e.target.id === 'nickCheck') { checkNick(); return; }
@@ -15434,6 +16139,11 @@ PP.Game = (function () {
     updateGhost();
     updateLabels(dt);
     updatePhaseChip();
+    if (studioOpen && studioSpin) {
+      studioYaw += dt * 0.6;
+      if (W().setStudio) W().setStudio(true, studioYaw);
+    }
+    updateNavGuide(dt);
 
     W().update(dt, player.pos);
     W().renderer.render(W().scene, W().camera);
@@ -15580,7 +16290,7 @@ PP.Game = (function () {
     // 신규
     openShop: function (t) { shopTab = t || 'sell'; openSheet('shop'); },
     sellEverything, buySeed, buyUpgrade, buyVehicle, mountVehicle, dismountVehicle, toggleVehicle,
-    openSalon: function () { openSheet('salon'); }, chooseLook, unlockLook, setNick, checkNick,
+    openSalon: function () { openSheet('salon'); }, openStudio, closeStudio, chooseLook, unlockLook, setNick, checkNick,
     openTravel: function () { openSheet('travel'); }, openTravelVisit, goHome, sailToIsland, copyCode, sendGuestbook,
     togglePlanetView, startFishing, endFishing, reelFish, catchBug, travelTo, mountRide, applyDreamBuff, buildRaft,
     bumpMission, claimMission, claimAllMissions, ensureMissions, missionProg,
