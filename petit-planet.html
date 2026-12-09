@@ -10886,9 +10886,9 @@ PP.NpcLife = (function () {
       const L = n.life;
       if (!L) return;
       const distP = player ? Math.hypot(player.pos.x - n.pos.x, player.pos.z - n.pos.z) : 99;
-      /* 자가 복구: 막힌 목적지는 버리고, 집에서 42m 넘게 벗어나면 집으로 돌아온다 */
+      /* 자가 복구: 막힌 목적지는 버리고, 집에서 30m 넘게 벗어나면 집으로 돌아온다 */
       if (L.dest && !PP.World.walkable(L.dest.x, L.dest.z)) { L.dest = null; L.stuck = 0; }
-      if (Math.hypot(n.pos.x - n.home.x, n.pos.z - n.home.z) > 42) {
+      if (Math.hypot(n.pos.x - n.home.x, n.pos.z - n.home.z) > 30) {
         n.pos.set(n.home.x, 0, n.home.z);
         L.dest = null; L.stuck = 0;
         PP.Chars.update(n.root, dt, false, 1);
@@ -17280,7 +17280,8 @@ PP.Game = (function () {
       /* 화면에서 가까운 것 우선 + 플레이어와 가까운 것에 약간 가중 (겹친 나무 구분) */
       const p0 = player ? player.pos : { x: 0, z: 0 };
       const wd = Math.hypot(c.p.x - p0.x, c.p.z - p0.z);
-      const score = d + Math.min(46, wd * 3) + (c.it.type === 'bug' ? -8 : 0);
+      /* 곤충은 펫·주민에 가려도 우선 잡히도록(손맛) */
+      const score = d + Math.min(46, wd * 3) + (c.it.type === 'bug' ? -26 : 0) + (c.it.type === 'pet' && wd > 1.4 ? 6 : 0);
       if (score < bestD) { bestD = score; best = c.it; }
     });
     return best;
