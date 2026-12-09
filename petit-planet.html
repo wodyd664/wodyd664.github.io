@@ -15157,7 +15157,10 @@ PP.Game = (function () {
       if (!sp.visible) return;
       const d = Math.hypot(sp.x - px, sp.y - py);
       if (d > 64) return;
-      const score = d + (c.it.type === 'bug' ? -8 : 0);
+      /* 화면에서 가까운 것 우선 + 플레이어와 가까운 것에 약간 가중 (겹친 나무 구분) */
+      const p0 = player ? player.pos : { x: 0, z: 0 };
+      const wd = Math.hypot(c.p.x - p0.x, c.p.z - p0.z);
+      const score = d + Math.min(46, wd * 3) + (c.it.type === 'bug' ? -8 : 0);
       if (score < bestD) { bestD = score; best = c.it; }
     });
     return best;
