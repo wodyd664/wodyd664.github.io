@@ -8760,6 +8760,9 @@ PP.Interior = (function () {
 
   let scene, camera, player, built = false;
   let yaw = 0, dist = 4.3, targetDist = 4.3;
+  let viewMode = 'quarter';
+  let ceilMesh = null;
+  const ceilParts = [];            /* quarter | top — 인테리어 모드 카메라 */
   const camPos = new THREE.Vector3(0, 2.5, 5.2);
   const lookAt = new THREE.Vector3(0, 0.85, -0.4);
   let lampLight, stoveLight, windowGroup, pot, potBubbles;
@@ -9082,11 +9085,13 @@ PP.Interior = (function () {
     ceil.position.y = WALL_H + 0.02;
     ceil.receiveShadow = true;
     scene.add(ceil);
+    ceilMesh = ceil;
     for (let i = 0; i < 5; i++) {
       const beam = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2 - 0.2, 0.12, 0.14),
         new THREE.MeshStandardMaterial({ color: '#77503a', roughness: 1 }));
       beam.position.set(0, WALL_H - 0.06, -2.2 + i * 1.1);
       scene.add(beam);
+      ceilParts.push(beam);
     }
 
     // 바닥
@@ -9613,16 +9618,31 @@ PP.Interior = (function () {
     if (stoveLight) stoveLight.intensity = 0.7 + (stoveT > 0 ? 0.5 + Math.sin(performance.now() * 0.006) * 0.2 : 0);
     if (lampLight) lampLight.intensity = 1.35 + Math.sin(performance.now() * 0.002) * 0.05;
 
-    // 카메라
+    // 카메라 (탑뷰 ↔ 쿼터뷰)
     dist += (targetDist - dist) * Math.min(1, dt * 6);
-    const cx = P.x * 0.3;
-    const want = new THREE.Vector3(cx + Math.sin(yaw) * dist * 0.16, (portrait() ? 2.02 : 1.8) + (dist - 5.4) * 0.2, P.z + dist);
-    camPos.lerp(want, 1 - Math.exp(-dt * 5));
-    camera.position.copy(camPos);
-    lookAt.lerp(new THREE.Vector3(P.x * 0.55, 1.02, P.z - 0.85), 1 - Math.exp(-dt * 5));
-    camera.lookAt(lookAt);
+    if (viewMode === 'top') {
+      const wantTop = new THREE.Vector3(P.x, 5.6, P.z + 5.4);
+      camPos.lerp(wantTop, 1 - Math.exp(-dt * 5));
+      camera.position.copy(camPos);
+      lookAt.lerp(new THREE.Vector3(P.x, 0.1, P.z - 0.6), 1 - Math.exp(-dt * 5));
+      camera.lookAt(lookAt);
+    } else {
+      const cx = P.x * 0.3;
+      const want = new THREE.Vector3(cx + Math.sin(yaw) * dist * 0.16, (portrait() ? 2.02 : 1.8) + (dist - 5.4) * 0.2, P.z + dist);
+      camPos.lerp(want, 1 - Math.exp(-dt * 5));
+      camera.position.copy(camPos);
+      lookAt.lerp(new THREE.Vector3(P.x * 0.55, 1.02, P.z - 0.85), 1 - Math.exp(-dt * 5));
+      camera.lookAt(lookAt);
+    }
   }
 
+  function setView(v) {
+    viewMode = (v === 'top') ? 'top' : 'quarter';
+    /* 탑뷰: 천장·서까래를 걷어내고 위에서 내려다보는 인형의 집 시점 */
+    if (ceilMesh) ceilMesh.visible = viewMode !== 'top';
+    ceilParts.forEach(function (b) { b.visible = viewMode !== 'top'; });
+    return viewMode;
+  }
   function orbitCam(dx) {
     yaw = Math.max(-0.5, Math.min(0.5, yaw + dx * 0.004));
   }
@@ -9644,7 +9664,8 @@ PP.Interior = (function () {
   }
 
   return {
-    enter, exit, update, render, resize, orbitCam, zoomCam,
+    enter, exit, update, render, resize, orbitCam, zoomCam, setView,
+    get viewMode() { return viewMode; },
     nearClerk, nearChair, sit, stand, nearBed,
     setTheme, setStage, setMuseum,
     get roomStage() { return roomStage; },
@@ -16634,6 +16655,7 @@ PP.Game = (function () {
     const kinds = ownedKinds();
     tray.innerHTML =
       '<div class="trayTop"><span class="trayTitle">놓을 가구</span>' +
+      (mode === 'in' && PP.Interior.setView ? '<button id="trayView">' + (PP.Interior.viewMode === 'top' ? '쿼터뷰' : '탑뷰') + '</button>' : '') +
       '<button id="trayRot">돌리기</button><button id="trayDone">끝내기</button></div>' +
       '<div class="trayRow">' + (kinds.length ? kinds.map(function (k) {
         return '<button class="trayItem ' + (deco.kind === k ? 'sel' : '') + '" data-k="' + k + '">' +
@@ -16917,6 +16939,14 @@ PP.Game = (function () {
       if (tray) { deco.kind = tray.getAttribute('data-k'); clearGhost(); renderDecoTray(); updateGhost(); S().play('click'); return; }
       if (e.target.id === 'trayRot') { deco.rot += Math.PI / 4; updateGhost(); S().play('click'); }
       if (e.target.id === 'trayDone') toggleDeco(false);
+      if (e.target.id === 'trayView') {
+        if (PP.Interior.setView) {
+          PP.Interior.setView(PP.Interior.viewMode === 'top' ? 'quarter' : 'top');
+          toast(PP.Interior.viewMode === 'top' ? '⬆ 탑뷰 · 위에서 배치' : '◢ 쿼터뷰 · 비스듬히 배치', 'hint');
+          renderDecoTray(); S().play('click');
+        }
+        return;
+      }
 
       const st2 = e.target.closest ? e.target.closest('[data-shoptab]') : null;
       if (st2) { shopTab = st2.getAttribute('data-shoptab'); openSheet('shop'); return; }
