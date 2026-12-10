@@ -14895,7 +14895,7 @@ PP.Game = (function () {
     }
     if (W().caveGroup) {
       const cv = W().CAVE;
-      interactables.push({ type: 'cave', obj: W().caveGroup, pos: new THREE.Vector3(cv.x, 0, cv.z + 1.9), radius: 2.4, cool: 0 });
+      interactables.push({ type: 'cave', obj: W().caveGroup, pos: new THREE.Vector3(cv.x + Math.sin(cv.yaw || 0) * 4.2, 0, cv.z + Math.cos(cv.yaw || 0) * 4.2), radius: 6.2, cool: 0 });
     }
     if (W().hospitalGroup) {
       const hp0 = W().HOSPITAL;
