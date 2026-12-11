@@ -22173,6 +22173,8 @@ PP.Game = (function () {
   function startGame() {
     if (gameStarted) return;
     gameStarted = true;
+    const mm0 = document.getElementById('moreMenu');
+    if (mm0) mm0.classList.remove('open');
     if (PP.State) PP.State.setBase('EXPLORE', 'start');
     if (W().setIntroCam) W().setIntroCam(false);
     const intro = $('intro');
