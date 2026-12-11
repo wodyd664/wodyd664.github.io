@@ -12,8 +12,8 @@ var PRO_BUILD = false;
   var BONUS_CAP = 6;
 
   var BUY = {
-    ko: '',   /* 한국어 Pro 판매 페이지 (그로블) */
-    en: ''    /* English Pro listing (Gumroad) */
+    ko: 'https://www.groble.im/products/U8VUxn',            /* 한국어 Pro — 그로블 */
+    en: 'https://wodyddldl.gumroad.com/l/ai-council-5-pro'   /* English Pro — Gumroad */
   };
 
   var MODELS = {
