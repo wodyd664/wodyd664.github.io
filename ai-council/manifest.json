@@ -1,0 +1,18 @@
+{
+  "name": "AI 협의회 5 · AI Council 5",
+  "short_name": "AI 협의회",
+  "description": "다섯 AI(제미나이·GPT·클로드·피클·뮤즈)가 1차 답변, 교차 검증, 통합 결론으로 협력하는 한국어·영어 웹앱. 키 없이 데모로 바로.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07080b",
+  "theme_color": "#07080b",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
