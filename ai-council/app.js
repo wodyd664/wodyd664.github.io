@@ -524,15 +524,15 @@ var PRO_BUILD = false;
       ];
     }
     return L ? [
-      { k: 'p', t: 'Three angles, headlines only.' },
+      { k: 'p', t: 'Three angles. Try them in order.' },
       { k: 'li', n: '1', t: D.mus[1] },
       { k: 'li', n: '2', t: f('Take "{T}" and rewrite it for a total beginner. It becomes a different product.') },
       { k: 'li', n: '3', t: 'Rename it until one word explains it. Reaction changes before the product does.' },
       { k: 'p', t: 'The cheapest test is a one-page draft tonight, shown to one person.' }
     ] : [
-      { k: 'p', t: '아이디어 세 개, 제목만 갑니다.' },
+      { k: 'p', t: '각도 세 개만 던집니다. 순서대로 해보세요.' },
       { k: 'li', n: '1', t: D.mus[0] },
-      { k: 'li', n: '2', t: f('"{T}"를 처음 하는 사람 기준으로 다시 쓰면 완전히 다른 상품이 됩니다.') },
+      { k: 'li', n: '2', t: f('"{T}" — 이걸 처음 하는 사람 기준으로 다시 쓰면 완전히 다른 상품이 됩니다.') },
       { k: 'li', n: '3', t: '이름을 한 단어로 설명되는 쪽으로 바꾸면 반응이 먼저 달라집니다.' },
       { k: 'p', t: '제일 싼 실험은 오늘 밤 한 장짜리 초안을 한 사람에게 보여주는 것입니다.' }
     ];
@@ -1007,6 +1007,7 @@ var PRO_BUILD = false;
     var th = S.thread;
     if (!th) {
       $('#thread').hidden = true;
+      $('#thread').innerHTML = '';
       $('#intro').hidden = false;
       $('#composer').hidden = true;
       return;
@@ -1429,7 +1430,9 @@ var PRO_BUILD = false;
       var house = bar.querySelector('.house');
       var slot = ins && ins.getAttribute('data-ad-slot');
       if (!slot) {
-        if (ins) ins.style.display = 'none';
+        if (ins) ins.remove();
+        var box = bar.querySelector('.slot');
+        if (box) box.remove();
         if (house) house.hidden = false;
       } else {
         try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { }
