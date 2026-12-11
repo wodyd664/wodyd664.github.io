@@ -1,8 +1,8 @@
 /* AI 협의회 5 서비스워커
    문서·앱 스크립트는 네트워크 우선(항상 최신), 오프라인이면 캐시.
    아이콘·매니페스트는 캐시 우선. 외부 CDN·광고·API 요청은 건드리지 않는다. */
-var CACHE = 'ai-council-v1';
-var ASSETS = ['./', './index.html', './app.js', './manifest.json', './icon-192.png', './icon-512.png'];
+var CACHE = 'ai-council-v2';
+var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); })
