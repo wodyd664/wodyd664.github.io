@@ -11,6 +11,11 @@ var PRO_BUILD = false;
   var BONUS_PER_GATE = 2;
   var BONUS_CAP = 6;
 
+  var BUY = {
+    ko: '',   /* 한국어 Pro 판매 페이지 (그로블) */
+    en: ''    /* English Pro listing (Gumroad) */
+  };
+
   var MODELS = {
     gemini: ['gemini-2.0-flash', 'gemini-1.5-flash'],
     openai: ['gpt-4o-mini'],
@@ -70,6 +75,7 @@ var PRO_BUILD = false;
       heroTitle: '한 번 물으면,<br><em>다섯 AI가 서로 틀린 데를 짚습니다</em>',
       heroLede: '같은 질문에 제미나이·GPT·클로드·피클·뮤즈가 각자 답하고, 서로의 답을 반박·보완한 뒤, 마지막에 하나의 결론과 실행 체크리스트로 합칩니다.',
       qPh: '결정이 필요한 질문을 한 문장으로 적어 주세요',
+      qAria: '질문', send: '보내기', rosterAria: '다섯 AI',
       q2Ph: '이어서 물어보기',
       start: '협의 시작',
       demoPill: 'DEMO · 키 없이 체험',
@@ -93,6 +99,7 @@ var PRO_BUILD = false;
       keyNote: '키는 서버로 전송되지 않고 이 기기 localStorage에만 저장됩니다. 요청은 브라우저에서 각 회사 API로 직접 갑니다. 무료 키: <a class="lnk" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>',
       proLabel: 'Pro 잠금 해제',
       priceNote: '한 번 결제 · 평생 사용 · 기기 3대',
+      priceLabel: '₩9,900', buy: '구매하고 키 받기', buyNote: '결제 후 라이선스 키를 바로 받습니다.',
       perms: [
         '광고를 완전히 제거합니다',
         '협의 횟수 무제한 (하루 제한 없음)',
@@ -144,6 +151,7 @@ var PRO_BUILD = false;
       heroTitle: 'Ask once.<br><em>Five AIs show where the others are wrong</em>',
       heroLede: 'Gemini, GPT, Claude, Pickle and Muse answer the same question from five different jobs, push back on each other, then merge into one conclusion and a checklist you can run today.',
       qPh: 'One sentence — what do you need to decide?',
+      qAria: 'Question', send: 'Send', rosterAria: 'Five AIs',
       q2Ph: 'Ask a follow-up',
       start: 'Convene',
       demoPill: 'DEMO · no key needed',
@@ -167,6 +175,7 @@ var PRO_BUILD = false;
       keyNote: 'Keys never touch a server; they stay in this device\'s localStorage and requests go straight from your browser to each provider. Free key: <a class="lnk" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>',
       proLabel: 'Unlock Pro',
       priceNote: 'one payment · lifetime · 3 devices',
+      priceLabel: '$7.9', buy: 'Buy & get a key', buyNote: 'You receive the license key right after checkout.',
       perms: [
         'Removes every ad',
         'Unlimited councils, no daily cap',
@@ -851,6 +860,13 @@ var PRO_BUILD = false;
     $('#heroTitle').innerHTML = d.heroTitle;
     $('#heroLede').textContent = d.heroLede;
     $('#q').placeholder = d.qPh;
+    var lab = document.querySelector('label[for="q"]');
+    if (lab) lab.textContent = d.qAria;
+    var sb = document.getElementById('sendBtn');
+    if (sb) sb.setAttribute('aria-label', d.send);
+    var rs = document.getElementById('roster');
+    if (rs) rs.setAttribute('aria-label', d.rosterAria);
+    document.title = S.lang === 'en' ? 'AI Council 5 — Gemini · GPT · Claude · Pickle · Muse cross-check room' : 'AI 협의회 5 — 제미나이·GPT·클로드·피클·뮤즈 교차 검증 단톡방';
     $('#q2').placeholder = d.q2Ph;
     $('#startTxt').textContent = d.start;
     $('#finePrint').innerHTML = d.fine;
@@ -870,6 +886,14 @@ var PRO_BUILD = false;
     $('#keyNote').innerHTML = d.keyNote;
     $('#lPro').textContent = d.proLabel;
     $('#priceNote').textContent = d.priceNote;
+    $('#priceVal').textContent = d.priceLabel;
+    var buyBtn = $('#buyBtn');
+    if (buyBtn) {
+      var url = (S.lang === 'en' ? BUY.en : BUY.ko);
+      buyBtn.textContent = d.buy;
+      if (url) { buyBtn.href = url; buyBtn.hidden = false; buyBtn.removeAttribute('aria-disabled'); }
+      else { buyBtn.hidden = true; }
+    }
     $('#permList').innerHTML = d.perms.map(function (x) { return '<li><u>✓</u><span>' + esc(x) + '</span></li>'; }).join('');
     $('#licInp').placeholder = d.licPh;
     $('#licBtn').textContent = d.licBtn;
@@ -1504,7 +1528,7 @@ var PRO_BUILD = false;
         S.pro = true; S.lic = licNorm(v); save();
         $('#licInp').value = fmtLic(v);
         $('#licNote').textContent = T[S.lang].licNotePro;
-        renderUsage(); applyI18n(); closeSheet();
+        renderUsage(); applyI18n(); renderTools(); closeSheet();
       } else {
         $('#licNote').textContent = T[S.lang].licBad;
         $('#licNote').style.color = '#e0a48c';
@@ -1567,6 +1591,10 @@ var PRO_BUILD = false;
   /* ================== 시작 ================== */
   function init() {
     load();
+    if (PRO_BUILD) {
+      var us = document.getElementById('unlockSect');
+      if (us) us.style.display = 'none';
+    }
     applyI18n();
     $$('#langSeg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === S.lang); });
     renderRoster(); renderChips(); renderModeNote(); renderUsage();
