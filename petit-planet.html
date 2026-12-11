@@ -28682,7 +28682,7 @@ PP.Adv = (function () {
       rad: 2.2 + Math.random() * 2.6, rad2: 0.5 + Math.random() * 0.9,
       y: 0, swim: true, alive: true, scale: root.scale.x
     }, o || {});
-    if (c.swim) root.position.y = (c.waterY != null ? c.waterY : W0.groundH(x, z)) - 0.30 * c.scale;
+    if (c.swim) root.position.y = (c.waterY != null ? c.waterY : W0.groundH(x, z)) - (kind === 'croc' ? -0.02 : kind === 'whale' ? 0.12 : 0.26) * c.scale;
     creatures.push(c);
     return c;
   }
@@ -28745,7 +28745,7 @@ PP.Adv = (function () {
       const pz = c.home.z + Math.sin(c.ph * 2) * c.rad2;
       let y;
       const gy = W().groundH(px, pz);
-      if (c.swim) y = (c.waterY != null ? c.waterY : gy) - 0.34 * c.scale + Math.sin(tt * 1.4 + c.ph * 3) * 0.05;
+      if (c.swim) y = (c.waterY != null ? c.waterY : gy) - (c.kind === 'croc' ? -0.02 : c.kind === 'whale' ? 0.12 : 0.26) * c.scale + Math.sin(tt * 1.4 + c.ph * 3) * 0.05;
       else y = gy + Math.sin(tt * 3 + c.ph) * 0.02;
       c.root.position.set(px, y, pz);
       c.x = px; c.z = pz;
