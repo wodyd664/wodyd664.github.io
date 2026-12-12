@@ -81,6 +81,7 @@ var PRO_BUILD = false;
       demoPill: 'DEMO · 키 없이 체험',
       livePill: 'LIVE · 내 키로 실제 AI',
       fine: '<b>무료</b> · 하루 2회 협의, 20초 광고 보고 +2회 · <b>Pro</b>는 무제한·광고 없음·내보내기.',
+      finePro: '<b>👑 Pro</b> · 협의 무제한 · 광고 없음 · Markdown 내보내기 사용 가능.',
       how1: '다섯 관점으로 1차 답변',
       how2: '서로 반박하고 보완',
       how3: '결론 + 체크리스트',
@@ -157,6 +158,7 @@ var PRO_BUILD = false;
       demoPill: 'DEMO · no key needed',
       livePill: 'LIVE · your own keys',
       fine: '<b>Free</b> · 2 councils a day, +2 after a 20s ad · <b>Pro</b> is unlimited, ad-free, exportable.',
+      finePro: '<b>👑 Pro</b> · unlimited councils · no ads · Markdown export on.',
       how1: 'Five first takes',
       how2: 'They push back',
       how3: 'One call + checklist',
@@ -869,7 +871,7 @@ var PRO_BUILD = false;
     document.title = S.lang === 'en' ? 'AI Council 5 — Gemini · GPT · Claude · Pickle · Muse cross-check room' : 'AI 협의회 5 — 제미나이·GPT·클로드·피클·뮤즈 교차 검증 단톡방';
     $('#q2').placeholder = d.q2Ph;
     $('#startTxt').textContent = d.start;
-    $('#finePrint').innerHTML = d.fine;
+    $('#finePrint').innerHTML = S.pro ? (d.finePro || d.fine) : d.fine;
     $('#how1').textContent = d.how1;
     $('#how2').textContent = d.how2;
     $('#how3').textContent = d.how3;
