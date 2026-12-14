@@ -552,6 +552,8 @@
   function openDecision(i){
     S.phase = 'decision';
     S.picks[i] = null;
+    hideSheet();
+    $('#shareSheet').classList.remove('on');
     const d = DECISIONS[i];
     el.dcStep.textContent = d.step;
     el.dcQ.textContent = d.q;
