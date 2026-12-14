@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#05070c">
+<title>IF 군사이야기 · 평양 4시간 컷</title>
+<meta name="description" content="7군단 북진, 평양까지 170km. 4시간 안에 도착할 수 있을까. 타이머와 거리 카운터로 직접 돌려 보는 가상 군사 시뮬레이션.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;background:#05070c;overflow:hidden}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+    color:#fff;-webkit-font-smoothing:antialiased;
+  }
+  #app{height:100dvh;width:100vw;display:grid;place-items:center;background:#05070c}
+
+  /* ── stage ─────────────────────────────────────────────── */
+  .stage{
+    position:relative;width:100vw;height:100dvh;overflow:hidden;
+    container-type:size;isolation:isolate;background:#05070c;
+    user-select:none;
+  }
+  @media (min-aspect-ratio: 3/4){
+    .stage{height:min(100dvh, 112vw);width:auto;aspect-ratio:9/16;border-radius:0}
+  }
+  .scenes{position:absolute;inset:0}
+  .scene{
+    position:absolute;inset:0;background-size:cover;background-position:center;
+    opacity:0;transition:opacity .9s ease;
+  }
+  .scene.on{opacity:1}
+  .scrim{
+    position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(3,5,9,.72) 0%, rgba(3,5,9,.10) 26%, rgba(3,5,9,.18) 58%, rgba(3,5,9,.78) 100%),
+      radial-gradient(120% 80% at 50% 45%, transparent 40%, rgba(0,0,0,.55) 100%);
+  }
+  .grain{
+    position:absolute;inset:-40%;pointer-events:none;opacity:.055;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
+    mix-blend-mode:overlay;
+  }
+
+  /* ── HUD ────────────────────────────────────────────────── */
+  .hud{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:7cqh 0 4.6cqh;pointer-events:none}
+  .dist{
+    font-size:3.35cqw;letter-spacing:.02em;color:rgba(255,255,255,.92);
+    text-shadow:0 1px 8px rgba(0,0,0,.85);font-weight:500;
+  }
+  .dist b{font-weight:700;font-variant-numeric:tabular-nums}
+
+  .timer-wrap{position:relative;margin-top:1.4cqh;display:flex;align-items:center;gap:2.4cqw}
+  .lvdot{width:1.5cqw;height:1.5cqw;border-radius:50%;background:var(--tc,#fff);opacity:0;transition:opacity .3s}
+  .timer-wrap.run .lvdot{opacity:1;animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+  .digits{
+    font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+    font-size:10.6cqw;line-height:.98;font-weight:700;letter-spacing:.015em;
+    font-variant-numeric:tabular-nums;color:var(--tc,#fff);
+    text-shadow:0 2px 14px rgba(0,0,0,.75);
+  }
+  .brk{position:absolute;width:3.6cqw;height:3.6cqw;border:2px solid var(--bc,rgba(255,255,255,.5));opacity:.9}
+  .brk.tl{top:-1.1cqw;left:-3.2cqw;border-right:0;border-bottom:0}
+  .brk.tr{top:-1.1cqw;right:-3.2cqw;border-left:0;border-bottom:0}
+  .brk.bl{bottom:-1.1cqw;left:-3.2cqw;border-right:0;border-top:0}
+  .brk.br{bottom:-1.1cqw;right:-3.2cqw;border-left:0;border-top:0}
+
+  .kicker{
+    margin-top:auto;margin-bottom:auto;text-align:center;
+    font-size:6.1cqw;line-height:1.24;font-weight:800;letter-spacing:-.02em;
+    text-shadow:0 .5cqw 1.8cqw rgba(0,0,0,.9);
+    padding:0 6cqw;
+    transform:translateY(-2cqh);
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  .kicker.hide{opacity:0;transform:translateY(-2cqh) translateY(1cqh)}
+  .sub{
+    margin-top:auto;text-align:center;font-size:5.1cqw;line-height:1.3;font-weight:800;
+    letter-spacing:-.015em;text-shadow:0 .5cqw 1.6cqw rgba(0,0,0,.92);
+    padding:0 5cqw 2.4cqh;
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  .sub.hide{opacity:0;transform:translateY(1cqh)}
+
+  .sig{
+    position:absolute;left:5cqw;bottom:2.2cqh;display:flex;align-items:center;gap:2.2cqw;
+    font-size:2.55cqw;color:rgba(255,255,255,.72);letter-spacing:.01em;
+  }
+  .sig i{width:.9cqw;height:.9cqw;border-radius:50%;background:#ff453a;display:inline-block}
+  .sig .sep{opacity:.45}
+
+  /* ── map overlay ────────────────────────────────────────── */
+  .mapframe{
+    position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);
+    height:100%;aspect-ratio:756/1344;pointer-events:none;
+    opacity:0;transition:opacity .8s ease;
+  }
+  .mapframe.on{opacity:1}
+  .mapframe svg{width:100%;height:100%;display:block}
+
+  /* ── screens ────────────────────────────────────────────── */
+  .screen{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    padding:8cqh 7.5cqw 5cqh;
+    background:linear-gradient(180deg, rgba(4,6,11,.55) 0%, rgba(4,6,11,.72) 55%, rgba(4,6,11,.94) 100%);
+    backdrop-filter:blur(2px);
+    z-index:5;transition:opacity .4s ease, visibility .4s;
+  }
+  .screen[hidden]{display:none}
+
+  .brand{display:flex;align-items:center;gap:2.4cqw;font-size:3.1cqw;letter-spacing:.22em;font-weight:700;color:rgba(255,255,255,.82)}
+  .brand s{width:6.4cqw;height:1px;background:rgba(255,255,255,.35);display:block;text-decoration:none}
+
+  .intro-mid{margin-top:auto;margin-bottom:auto}
+  .eyebrow{font-size:3cqw;letter-spacing:.16em;color:#8fa0b5;font-weight:600;margin-bottom:2.6cqh}
+  .title-1{font-size:9.4cqw;font-weight:800;letter-spacing:-.035em;line-height:1.14;text-shadow:0 .6cqw 2.4cqw rgba(0,0,0,.8)}
+  .title-2{font-size:9.4cqw;font-weight:800;letter-spacing:-.035em;line-height:1.14;color:#ffc83d;text-shadow:0 .6cqw 2.4cqw rgba(0,0,0,.8)}
+  .lede{margin-top:2.8cqh;font-size:3.7cqw;line-height:1.62;color:rgba(255,255,255,.74);max-width:78cqw;word-break:keep-all}
+  .lede em{font-style:normal;color:#fff;font-weight:700}
+
+  .btn{
+    border:0;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+    transition:transform .16s ease, background .2s ease, opacity .2s;
+  }
+  .btn:active{transform:scale(.975)}
+  .btn-primary{
+    width:100%;height:7.4cqh;border-radius:100px;background:#fff;color:#08090d;
+    font-size:4.4cqw;font-weight:800;letter-spacing:-.01em;
+    box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .btn-primary span{margin-left:2cqw;font-size:4.4cqw;line-height:1}
+  .intro-foot{margin-top:2.4cqh;display:flex;align-items:center;justify-content:space-between;gap:3cqw}
+  .ghost{
+    background:none;border:0;color:rgba(255,255,255,.62);font:inherit;font-size:3.3cqw;
+    padding:1.2cqh 0;cursor:pointer;display:inline-flex;align-items:center;gap:1.4cqw;
+  }
+  .ghost b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+  .disclaimer{margin-top:1.6cqh;font-size:2.8cqw;line-height:1.5;color:rgba(255,255,255,.38);word-break:keep-all}
+  #btnResume{width:100%;justify-content:center;margin-bottom:1.2cqh;color:rgba(255,255,255,.72)}
+
+  /* ── decision ───────────────────────────────────────────── */
+  .decision{justify-content:flex-end;background:linear-gradient(180deg, rgba(4,6,11,.35) 0%, rgba(4,6,11,.86) 46%, rgba(4,6,11,.97) 100%)}
+  .dc-head{padding:0 0 0}
+  .dc-step{font-size:3cqw;letter-spacing:.18em;color:#ff8a3d;font-weight:700}
+  .dc-q{margin-top:1.6cqh;font-size:6cqw;font-weight:800;letter-spacing:-.03em;line-height:1.28}
+  .dc-note{margin-top:1.2cqh;font-size:3.3cqw;color:rgba(255,255,255,.6)}
+  .opts{margin-top:4cqh;display:grid;gap:2.2cqh}
+  .opt{
+    text-align:left;width:100%;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);
+    border-radius:3.4cqw;padding:2.6cqh 5cqw;color:#fff;backdrop-filter:blur(14px);
+  }
+  .opt:active{background:rgba(255,255,255,.12)}
+  .opt b{display:block;font-size:4.2cqw;font-weight:800;letter-spacing:-.02em}
+  .opt small{display:flex;gap:2.6cqw;margin-top:.9cqh;font-size:3.1cqw;color:rgba(255,255,255,.62)}
+  .opt small i{font-style:normal;font-variant-numeric:tabular-nums}
+  .opt small .minus{color:#6ee7a8}
+  .opt small .plus{color:#ff8a8a}
+
+  /* ── result ─────────────────────────────────────────────── */
+  .result{padding-top:7cqh;background:linear-gradient(180deg, rgba(4,6,11,.72) 0%, rgba(4,6,11,.9) 60%, #05070c 100%)}
+  .rs-label{font-size:3cqw;letter-spacing:.2em;color:#ffc83d;font-weight:700}
+  .rs-time{
+    margin-top:1.2cqh;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums;
+    font-size:13.5cqw;font-weight:700;color:#ffc83d;letter-spacing:.01em;line-height:1;
+    text-shadow:0 0 4cqw rgba(255,200,61,.28);
+  }
+  .rs-title{margin-top:1.6cqh;font-size:5.6cqw;font-weight:800;letter-spacing:-.03em}
+  .rs-compare{margin-top:.8cqh;font-size:3.3cqw;color:rgba(255,255,255,.55)}
+  .rs-compare b{color:#fff;font-variant-numeric:tabular-nums}
+  .stats{margin-top:3.4cqh;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.1);border-radius:2.6cqw;overflow:hidden}
+  .stat{background:#0a0d14;padding:2.2cqh 4.6cqw}
+  .stat span{display:block;font-size:2.9cqw;color:rgba(255,255,255,.5)}
+  .stat b{display:block;margin-top:.5cqh;font-size:4.6cqw;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .logbox{margin-top:2.4cqh;max-height:22cqh;overflow:auto;-webkit-overflow-scrolling:touch}
+  .logrow{display:grid;grid-template-columns:16cqw 1fr;gap:2cqw;padding:1.15cqh 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:3.1cqw;color:rgba(255,255,255,.72)}
+  .logrow time{font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;color:#8fa0b5}
+  .logrow.pick span{color:#ffc83d}
+  .rs-foot{margin-top:auto;display:flex;gap:2.4cqw}
+  .btn-line{flex:1;height:6.6cqh;border-radius:100px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:3.9cqw;font-weight:700}
+  .btn-line.solid{background:#fff;color:#08090d;border-color:#fff}
+
+  /* ── controls ───────────────────────────────────────────── */
+  .controls{
+    position:absolute;left:50%;bottom:max(1.4cqh, env(safe-area-inset-bottom));transform:translateX(-50%);
+    display:flex;align-items:center;gap:1.2cqw;padding:1cqw 1.4cqw;border-radius:100px;
+    background:rgba(14,18,26,.5);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px) saturate(1.2);
+    z-index:4;opacity:0;visibility:hidden;transition:opacity .3s, visibility .3s;
+  }
+  .controls.on{opacity:1;visibility:visible}
+  .ctl{
+    appearance:none;border:0;background:none;color:rgba(255,255,255,.82);font:inherit;
+    font-size:3.1cqw;font-weight:600;padding:1.4cqh 2.6cqw;border-radius:100px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:1.4cqw;letter-spacing:.01em;
+  }
+  .ctl:active{background:rgba(255,255,255,.12)}
+  .ctl svg{width:3.4cqw;height:3.4cqw;display:block}
+  .speeds{display:flex;background:rgba(255,255,255,.07);border-radius:100px;padding:.4cqw}
+  .speeds button{appearance:none;border:0;background:none;color:rgba(255,255,255,.55);font:inherit;font-size:3cqw;font-weight:700;padding:1cqh 2.3cqw;border-radius:100px;cursor:pointer}
+  .speeds button.on{background:#fff;color:#08090d}
+  .rec-exit{
+    position:absolute;right:3cqw;top:calc(2cqh + env(safe-area-inset-top));z-index:6;
+    width:8cqw;height:8cqw;border-radius:50%;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);
+    color:rgba(255,255,255,.55);display:none;align-items:center;justify-content:center;font-size:3.6cqw;
+  }
+  .stage.rec .controls{display:none}
+  .stage.rec .rec-exit{display:flex}
+  .stage.rec .hud{padding-top:9cqh}
+
+  /* sheet */
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;z-index:7;background:rgba(9,12,18,.96);
+    border-top:1px solid rgba(255,255,255,.12);border-radius:6cqw 6cqw 0 0;
+    padding:2.6cqh 6.5cqw calc(3cqh + env(safe-area-inset-bottom));
+    transform:translateY(102%);transition:transform .36s cubic-bezier(.22,1,.36,1);
+    backdrop-filter:blur(20px);max-height:72cqh;display:flex;flex-direction:column;
+  }
+  .sheet.on{transform:translateY(0)}
+  .sheet-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.6cqh}
+  .sheet-h b{font-size:4cqw;font-weight:800;letter-spacing:-.02em}
+  .sheet-h button{background:none;border:0;color:rgba(255,255,255,.6);font:inherit;font-size:3.4cqw;padding:1cqh 0;cursor:pointer}
+  .sheet-body{overflow:auto;-webkit-overflow-scrolling:touch}
+
+  .toast{
+    position:absolute;left:50%;bottom:11cqh;transform:translate(-50%,10px);z-index:9;
+    background:rgba(255,255,255,.94);color:#08090d;font-size:3.2cqw;font-weight:700;
+    padding:1.5cqh 4.4cqw;border-radius:100px;opacity:0;pointer-events:none;transition:opacity .25s, bottom .25s;
+    white-space:nowrap;
+  }
+  .toast.on{opacity:1;bottom:13cqh}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+<div class="stage" id="stage">
+  <div class="scenes" id="scenes">
+    <div class="scene" data-scene="border" style="background-image:url('assets/scene_border.jpg')"></div>
+    <div class="scene" data-scene="river" style="background-image:url('assets/scene_river.jpg')"></div>
+    <div class="scene" data-scene="satellite" style="background-image:url('assets/scene_satellite.jpg')"></div>
+    <div class="scene" data-scene="tactical" style="background-image:url('assets/scene_tactical.jpg')"></div>
+    <div class="scene" data-scene="city" style="background-image:url('assets/scene_city.jpg')"></div>
+  </div>
+
+  <div class="mapframe" id="mapframe">
+    <svg viewBox="0 0 756 1344" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="7" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <linearGradient id="front" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#8ef6ff"/><stop offset="1" stop-color="#ffffff"/>
+        </linearGradient>
+      </defs>
+      <path id="routePath" fill="none" stroke="rgba(0,0,0,0)" stroke-width="26"/>
+      <path id="track" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="6"
+            stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" opacity="0"/>
+      <circle id="headRing" r="16" fill="none" stroke="#8ef6ff" stroke-width="3" opacity="0"/>
+      <circle id="headDot" r="7" fill="#ffffff" opacity="0" filter="url(#glow)"/>
+    </svg>
+  </div>
+
+  <div class="scrim"></div>
+  <div class="grain"></div>
+
+  <div class="hud" id="hud">
+    <div class="dist" id="dist">평양까지 <b>170</b>km</div>
+    <div class="timer-wrap" id="timerWrap">
+      <span class="lvdot"></span>
+      <span class="digits" id="digits">00:00:00</span>
+      <i class="brk tl"></i><i class="brk tr"></i><i class="brk bl"></i><i class="brk br"></i>
+    </div>
+    <div class="kicker" id="kicker"></div>
+    <div class="sub" id="sub"></div>
+  </div>
+
+  <div class="sig">
+    <i></i><span>IF 군사이야기</span><span class="sep">·</span><span>가상 시나리오</span>
+  </div>
+
+  <!-- intro -->
+  <section class="screen" id="scrIntro">
+    <div class="brand"><s></s>IF 군사이야기</div>
+    <div class="intro-mid">
+      <div class="eyebrow">시나리오 01 · 서부전선</div>
+      <div class="title-1">한국 7군단 북진</div>
+      <div class="title-2">평양 4시간 컷?</div>
+      <p class="lede">야차룰 조건으로 붙었습니다. 거리는 <em>170km</em>, 시계는 출발과 함께 켜집니다. 길 위의 두 번의 판단이 도착 시간을 바꿉니다.</p>
+    </div>
+    <button class="ghost" id="btnResume" hidden><span>이어서 하기</span> <b id="resumeVal">00:00:00</b></button>
+    <button class="btn btn-primary" id="btnStart">시뮬레이션 시작<span>→</span></button>
+    <div class="intro-foot">
+      <button class="ghost" id="btnBest">최고 기록 <b id="bestVal">없음</b></button>
+      <button class="ghost" id="btnHow">어떻게 돌아가나</button>
+    </div>
+    <p class="disclaimer">가상 시나리오입니다. 실제 작전계획이나 군사 정보와 무관하고, 등장하는 수치와 상황은 모두 이야기를 위한 설정입니다.</p>
+  </section>
+
+  <!-- decision -->
+  <section class="screen decision" id="scrDecision" hidden>
+    <div class="dc-head">
+      <div class="dc-step" id="dcStep">판단 1 / 2</div>
+      <div class="dc-q" id="dcQ"></div>
+      <div class="dc-note" id="dcNote"></div>
+    </div>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <!-- result -->
+  <section class="screen result" id="scrResult" hidden>
+    <div class="rs-label" id="rsLabel">도착</div>
+    <div class="rs-time" id="rsTime">04:00:00</div>
+    <div class="rs-title" id="rsTitle">평양 4시간 컷</div>
+    <div class="rs-compare" id="rsCompare"></div>
+    <div class="stats" id="rsStats"></div>
+    <div class="logbox" id="rsLog"></div>
+    <div class="rs-foot">
+      <button class="btn btn-line" id="btnAgain">다시 하기</button>
+      <button class="btn btn-line solid" id="btnShare">기록 복사</button>
+    </div>
+  </section>
+
+  <div class="controls" id="controls">
+    <button class="ctl" id="btnPause" aria-label="일시정지">
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/></svg>
+    </button>
+    <div class="speeds" id="speeds">
+      <button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button>
+    </div>
+    <button class="ctl" id="btnLog">기록</button>
+    <button class="ctl" id="btnRec">화면만</button>
+  </div>
+  <button class="rec-exit" id="recExit" aria-label="나가기">×</button>
+
+  <div class="sheet" id="sheet">
+    <div class="sheet-h"><b>작전 기록</b><button id="sheetClose">닫기</button></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const stage = $('#stage');
+  const el = {
+    dist: $('#dist'), digits: $('#digits'), timerWrap: $('#timerWrap'),
+    kicker: $('#kicker'), sub: $('#sub'),
+    intro: $('#scrIntro'), decision: $('#scrDecision'), result: $('#scrResult'),
+    dcStep: $('#dcStep'), dcQ: $('#dcQ'), dcNote: $('#dcNote'), opts: $('#opts'),
+    rsTime: $('#rsTime'), rsTitle: $('#rsTitle'), rsCompare: $('#rsCompare'), rsStats: $('#rsStats'), rsLog: $('#rsLog'), rsLabel: $('#rsLabel'),
+    controls: $('#controls'), mapframe: $('#mapframe'), track: $('#track'), routePath: $('#routePath'),
+    headDot: $('#headDot'), headRing: $('#headRing'), sheet: $('#sheet'), sheetBody: $('#sheetBody'), toast: $('#toast')
+  };
+
+  const TOTAL_KM = 170;
+  const BASE_SECONDS = 78;         // 4 hours of story in ~78 real seconds at 1x
+  const KM_PER_MIN = TOTAL_KM / 240;
+
+  window.__err = [];
+  addEventListener('error', e => window.__err.push(String(e.message)));
+
+  const CHAPTERS = [
+    { t:0,   km:170, scene:'border',    kicker:'한국 7군단 북진', sub:'조건은 하나, 4시간', log:'출발 · 평양까지 170km' },
+    { t:5,   km:168, scene:'border',    kicker:'출발 5분, 철책 앞', sub:'시계부터 켜 둡니다', log:'철책 통과' },
+    { t:22,  km:164, scene:'river',     kicker:'임진강 도하', sub:'물에 들어갑니다', log:'임진강 도하 완료' },
+    { t:52,  km:152, scene:'satellite', kicker:'장비 550여 대', sub:'훈련 한 번에 550대가', log:'장비 550대 통과' },
+    { t:90,  km:118, scene:'tactical',  kicker:'전 구간 170km', sub:'지도 위에 선을 긋습니다', log:'노선 확정 · 남은 118km' },
+    { t:150, km:82,  scene:'tactical',  kicker:'황주 고속도로', sub:'남은 거리는 숫자 하나', log:'황주 통과' },
+    { t:225, km:6,   scene:'city',      kicker:'평양 외곽', sub:'북진선봉부대라 불리는', log:'평양 외곽 진입' },
+    { t:240, km:0,   scene:'city',      kicker:'평양 4시간 컷', sub:'', log:'도착' }
+  ];
+
+  const DECISIONS = [
+    { at:22, step:'판단 1 / 2', q:'임진강 앞, 어디로 갑니까', note:'남은 거리 164km · 시계는 멈춰 있습니다',
+      options:[
+        { label:'경의선 고속도로로 직진', min:-15, loss:3, short:'15분 단축', cost:'손실 +3대' },
+        { label:'서부 산악 우회로', min:10, loss:0, short:'10분 지연', cost:'손실 없음' }
+      ]},
+    { at:150, step:'판단 2 / 2', q:'강을 어떻게 건넙니까', note:'남은 거리 82km · 고속도로 한 갈래',
+      options:[
+        { label:'상류 도섭으로 바로 진입', min:-10, loss:2, short:'10분 단축', cost:'손실 +2대' },
+        { label:'교량 확보 뒤 도하', min:20, loss:0, short:'20분 지연', cost:'손실 없음' }
+      ]}
+  ];
+
+  // route traced from the tactical map artwork (percent of image box)
+  const ROUTE = [[49.77,99.85],[51.37,95.98],[51.23,93.6],[45.72,87.95],[45.11,84.08],[40.83,80.06],[40.46,76.79],[41.74,75.6],[45.11,74.11],[47.75,71.43],[56.53,68.3],[57.58,67.11],[58.99,63.69],[65.21,59.38],[64.81,58.93],[66.01,58.63],[66.67,56.99],[66.29,54.46],[62.75,51.04],[61.77,49.4],[62.17,48.51],[61.77,46.13],[57.67,43.75],[55.18,41.37],[47.73,38.84],[46.83,37.35],[46.16,37.2],[45.9,36.01],[44.23,34.52],[42.43,31.55],[42.48,30.65],[46.59,27.68],[47.91,26.34],[47.54,25.89],[48.35,24.55],[49.57,24.4],[49.93,23.81],[45.27,23.21],[42.99,21.13]];
+
+  const S = {
+    phase:'intro', simMin:0, finalMin:240, loss:2, speed:1, paused:false,
+    chapter:-1, nextDecision:0, picks:[], reached:[], lossPick:0
+  };
+  let raf = null, lastTs = 0;
+
+  /* ── helpers ─────────────────────────────────────────────── */
+  const fmt = mins => {
+    const total = Math.max(0, Math.round(mins * 60));
+    const h = Math.floor(total/3600), m = Math.floor((total%3600)/60), s = total%60;
+    return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  };
+  const clamp = (v,a,b) => Math.min(b, Math.max(a,v));
+  const kmAt = mins => {
+    const marks = CHAPTERS.map((c,i) => ({
+      t: (i === CHAPTERS.length - 1 ? S.finalMin : c.t), km: c.km
+    }));
+    if (mins >= S.finalMin) return 0;
+    for (let i=0;i<marks.length-1;i++){
+      const a = marks[i], b = marks[i+1];
+      if (mins >= a.t && mins < b.t){
+        const p = (mins - a.t) / ((b.t - a.t) || 1);
+        return a.km + (b.km - a.km) * p;
+      }
+    }
+    return 0;
+  };
+
+  /* ── route geometry ──────────────────────────────────────── */
+  const path = ROUTE.map(([x,y],i) => (i? 'L':'M') + (x/100*756).toFixed(1) + ' ' + (y/100*1344).toFixed(1)).join(' ');
+  el.routePath.setAttribute('d', path);
+  el.track.setAttribute('d', path);
+  const pathLength = el.track.getTotalLength();
+  el.track.style.strokeDasharray = pathLength;
+  el.track.style.strokeDashoffset = pathLength;
+  el.track.setAttribute('opacity','1');
+
+  function paintFront(progress){
+    const p = clamp(progress,0,1);
+    el.track.style.strokeDashoffset = pathLength * (1 - p);
+    const pt = el.track.getPointAtLength(pathLength * p);
+    el.headDot.setAttribute('cx', pt.x); el.headDot.setAttribute('cy', pt.y);
+    el.headRing.setAttribute('cx', pt.x); el.headRing.setAttribute('cy', pt.y);
+    const vis = (p > 0.002) ? 1 : 0;
+    el.headDot.setAttribute('opacity', vis);
+    el.headRing.setAttribute('opacity', vis * .8);
+  }
+  paintFront(0);
+
+  /* ── rendering ───────────────────────────────────────────── */
+  function setScene(name){
+    document.querySelectorAll('.scene').forEach(s => s.classList.toggle('on', s.dataset.scene === name));
+    el.mapframe.classList.toggle('on', name === 'tactical');
+  }
+
+  function paint(){
+    const km = kmAt(S.simMin);
+    el.dist.innerHTML = '평양까지 <b>' + Math.round(km) + '</b>km';
+    el.digits.textContent = fmt(S.simMin);
+    const running = S.phase === 'run' && !S.paused;
+    const done = S.simMin >= S.finalMin;
+    el.timerWrap.classList.toggle('run', running);
+    const color = done ? '#ffc83d' : (S.simMin > 0 ? '#ff453a' : '#ffffff');
+    const bc = done ? 'rgba(255,200,61,.85)' : (S.simMin > 0 ? 'rgba(255,69,58,.8)' : 'rgba(255,255,255,.5)');
+    stage.style.setProperty('--tc', color);
+    stage.style.setProperty('--bc', bc);
+    paintFront((TOTAL_KM - km) / TOTAL_KM);
+  }
+
+  function showChapter(i, log = true){
+    const c = CHAPTERS[i];
+    if (!c) return;
+    S.chapter = i;
+    setScene(c.scene);
+    el.kicker.classList.add('hide'); el.sub.classList.add('hide');
+    clearTimeout(showChapter._t);
+    showChapter._t = setTimeout(() => {
+      el.kicker.textContent = c.kicker;
+      el.sub.textContent = c.sub || '';
+      el.kicker.classList.remove('hide'); el.sub.classList.remove('hide');
+    }, 240);
+    if (log){ S.reached.push({ t:c.t, label:c.log }); renderSheet(); }
+  }
+
+  /* ── simulation ──────────────────────────────────────────── */
+  function start(){
+    Object.assign(S, { phase:'run', simMin:0, finalMin:240, loss:2, lossPick:0,
+      chapter:-1, nextDecision:0, picks:[], reached:[], paused:false });
+    el.intro.hidden = true; el.result.hidden = true; el.decision.hidden = true;
+    el.controls.classList.add('on');
+    hideSheet();
+    setScene('border');
+    showChapter(0);
+    paint();
+    save();
+    lastTs = 0;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function tick(ts){
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.1, (ts - lastTs)/1000);
+    lastTs = ts;
+    if (S.phase !== 'run') return;
+    if (!S.paused){
+      S.simMin += dt * S.speed * (240 / BASE_SECONDS);
+      // next chapter
+      const nextCh = CHAPTERS.findIndex((c,i) => i > S.chapter && S.simMin >= c.t);
+      if (nextCh > -1) { showChapter(nextCh); save(); }
+      // decisions
+      if (S.nextDecision < DECISIONS.length && S.simMin >= DECISIONS[S.nextDecision].at){
+        openDecision(S.nextDecision);
+        return;
+      }
+      if (S.simMin >= S.finalMin){ finish(); return; }
+      paint();
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function openDecision(i){
+    S.phase = 'decision';
+    S.picks[i] = null;
+    const d = DECISIONS[i];
+    el.dcStep.textContent = d.step;
+    el.dcQ.textContent = d.q;
+    el.dcNote.textContent = d.note;
+    el.opts.innerHTML = '';
+    d.options.forEach((o, k) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      const cls = o.min < 0 ? 'minus' : 'plus';
+      const sign = o.min < 0 ? '' : '+';
+      b.innerHTML = '<b>' + o.label + '</b>' +
+        '<small><i class="' + cls + '">' + sign + o.min + '분</i><i>' + (o.cost || '') + '</i></small>';
+      b.addEventListener('click', () => choose(i, k));
+      el.opts.appendChild(b);
+    });
+    el.decision.hidden = false;
+    el.controls.classList.remove('on');
+    paint();
+    save();
+  }
+
+  function choose(i, k){
+    const d = DECISIONS[i], o = d.options[k];
+    S.finalMin = clamp(S.finalMin + o.min, 200, 285);
+    S.lossPick += o.loss;
+    S.picks[i] = { label:o.label, min:o.min, loss:o.loss };
+    S.reached.push({ t:S.simMin, label:o.label, pick:true });
+    S.nextDecision = i + 1;
+    el.decision.hidden = true;
+    el.controls.classList.add('on');
+    S.phase = 'run';
+    renderSheet();
+    save();
+    showChapter(S.chapter, false);   // re-announce the stretch with the new timing
+    paint();
+    lastTs = 0; raf = requestAnimationFrame(tick);
+  }
+
+  function finish(){
+    S.simMin = S.finalMin;
+    S.phase = 'result';
+    paint();
+    showChapter(CHAPTERS.length - 1);
+    el.kicker.textContent = S.finalMin <= 240 ? '평양 4시간 컷' : '평양 도착';
+    el.sub.textContent = '';
+    el.controls.classList.remove('on');
+    el.result.hidden = false;
+
+    const mins = Math.round(S.finalMin);
+    const loss = 2 + S.lossPick;
+    const speed = Math.round(TOTAL_KM / (mins/60));
+    const delta = mins - 240;
+    const rating = mins <= 220 ? 'S' : (mins <= 240 ? 'A' : 'B');
+
+    el.rsLabel.textContent = '도착 · 등급 ' + rating;
+    el.rsTime.textContent = fmt(mins);
+    el.rsTitle.textContent = mins <= 240 ? '평양 ' + Math.floor(mins/60) + '시간 ' + (mins%60 ? (mins%60) + '분' : '') + ' 컷' : '평양 도착, 4시간 초과';
+    el.rsCompare.innerHTML = '영상 기준 <b>04:00:00</b> · 내 기록 <b>' + fmt(mins) + '</b> ' +
+      (delta === 0 ? '· 정확히 일치' : (delta < 0 ? '· ' + Math.abs(delta) + '분 단축' : '· ' + delta + '분 지연'));
+    el.rsStats.innerHTML =
+      '<div class="stat"><span>총 주행</span><b>' + TOTAL_KM + ' km</b></div>' +
+      '<div class="stat"><span>평균 시속</span><b>' + speed + ' km/h</b></div>' +
+      '<div class="stat"><span>장비 손실</span><b>' + loss + '대</b></div>' +
+      '<div class="stat"><span>판단</span><b>' + S.picks.filter(Boolean).length + ' / 2</b></div>';
+    el.rsLog.innerHTML = S.reached.map(r =>
+      '<div class="logrow' + (r.pick ? ' pick' : '') + '"><time>' + fmt(r.t) + '</time><span>' + r.label + '</span></div>'
+    ).join('');
+
+    const runs = loadRuns();
+    runs.unshift({ at: Date.now(), mins, rating, picks: S.picks });
+    localStorage.setItem('ifmil.runs', JSON.stringify(runs.slice(0, 20)));
+    const best = Math.min(...runs.map(r => r.mins));
+    localStorage.setItem('ifmil.best', String(best));
+    paintBest();
+    localStorage.removeItem('ifmil.state');
+  }
+
+  /* ── storage ─────────────────────────────────────────────── */
+  const loadRuns = () => { try { return JSON.parse(localStorage.getItem('ifmil.runs') || '[]'); } catch(e){ return []; } };
+  function paintBest(){
+    const b = localStorage.getItem('ifmil.best');
+    $('#bestVal').textContent = b ? fmt(Number(b)) : '없음';
+  }
+  function save(){ /* live state kept minimal: resume support */ 
+    try { localStorage.setItem('ifmil.state', JSON.stringify({
+      simMin:S.simMin, finalMin:S.finalMin, speed:S.speed, picks:S.picks,
+      nextDecision:S.nextDecision, lossPick:S.lossPick, reached:S.reached, chapter:S.chapter
+    })); } catch(e){}
+  }
+  function resume(){
+    try {
+      const raw = localStorage.getItem('ifmil.state');
+      if (!raw) return false;
+      const st = JSON.parse(raw);
+      if (!st || !(st.simMin > 0) || st.simMin >= (st.finalMin || 240)) return false;
+      Object.assign(S, { phase:'run', simMin:st.simMin, finalMin:st.finalMin||240, speed:st.speed||1,
+        picks:st.picks||[], nextDecision:st.nextDecision||0, lossPick:st.lossPick||0,
+        reached:st.reached||[], chapter:st.chapter>=0?st.chapter:0, paused:false, loss:2 });
+      el.intro.hidden = true; el.result.hidden = true; el.decision.hidden = true;
+      el.controls.classList.add('on');
+      setScene(CHAPTERS[S.chapter]?.scene || 'border');
+      showChapter(S.chapter, false);
+      setPaused(false);
+      toast('이어서 진행합니다');
+      return true;
+    } catch(e){ return false; }
+  }
+
+  function pendingState(){
+    try {
+      const st = JSON.parse(localStorage.getItem('ifmil.state') || 'null');
+      if (!st || !(st.simMin > 0) || st.simMin >= (st.finalMin || 240)) return null;
+      return st;
+    } catch(e){ return null; }
+  }
+
+  /* ── controls ────────────────────────────────────────────── */
+  function setPaused(p){
+    S.paused = p;
+    $('#btnPause').innerHTML = p
+      ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/></svg>';
+    paint();
+    if (!p){ lastTs = 0; raf = requestAnimationFrame(tick); }
+  }
+  $('#btnPause').addEventListener('click', () => { if (S.phase === 'run') setPaused(!S.paused); });
+  $('#speeds').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.speed = Number(b.dataset.s);
+    [...$('#speeds').children].forEach(c => c.classList.toggle('on', c === b));
+    save();
+  });
+
+  function renderSheet(){
+    el.sheetBody.innerHTML = S.reached.length
+      ? S.reached.map(r => '<div class="logrow' + (r.pick ? ' pick' : '') + '"><time>' + fmt(r.t) + '</time><span>' + r.label + '</span></div>').join('')
+      : '<div class="logrow"><time>00:00:00</time><span>아직 기록이 없습니다</span></div>';
+  }
+  const showSheet = () => { renderSheet(); el.sheet.classList.add('on'); };
+  const hideSheet = () => el.sheet.classList.remove('on');
+  $('#btnLog').addEventListener('click', showSheet);
+  $('#sheetClose').addEventListener('click', hideSheet);
+
+  $('#btnRec').addEventListener('click', () => {
+    stage.classList.add('rec'); hideSheet();
+    toast('녹화 모드 · 우측 상단 ×로 나갑니다');
+  });
+  $('#recExit').addEventListener('click', () => stage.classList.remove('rec'));
+
+  let toastTimer = null;
+  function toast(msg){
+    el.toast.textContent = msg; el.toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('on'), 2200);
+  }
+
+  $('#btnStart').addEventListener('click', () => {
+    localStorage.removeItem('ifmil.state');
+    start();
+  });
+  $('#btnResume').addEventListener('click', () => { if (!resume()) start(); });
+
+  $('#btnHow').addEventListener('click', () => {
+    toast('시작 누르면 4시간을 78초로 압축해 돌립니다');
+  });
+
+  $('#btnAgain').addEventListener('click', () => {
+    el.result.hidden = true; start();
+  });
+
+  $('#btnShare').addEventListener('click', async () => {
+    const mins = Math.round(S.finalMin);
+    const text = 'IF 군사이야기 · 평양 4시간 컷\n내 기록 ' + fmt(mins) + ' · 장비 손실 ' + (2 + S.lossPick) + '대\n' + location.href;
+    try {
+      if (navigator.share) { await navigator.share({ title:'IF 군사이야기', text, url: location.href }); return; }
+      await navigator.clipboard.writeText(text);
+      toast('기록을 복사했습니다');
+    } catch(e){ toast('복사가 막혔습니다'); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){ hideSheet(); stage.classList.remove('rec'); }
+    if (e.code === 'Space' && S.phase === 'run'){ e.preventDefault(); setPaused(!S.paused); }
+  });
+
+  window.addEventListener('beforeunload', () => { if (S.phase === 'run') save(); });
+
+  /* ── boot ────────────────────────────────────────────────── */
+  paintBest();
+  setScene('border');
+  el.kicker.textContent = '한국 7군단 북진';
+  el.sub.textContent = '조건은 하나, 4시간';
+  const pend = pendingState();
+  if (pend){ $('#btnResume').hidden = false; $('#resumeVal').textContent = fmt(pend.simMin); }
+  paint();
+})();
+</script>
+</body>
+</html>
