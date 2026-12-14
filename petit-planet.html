@@ -8443,10 +8443,17 @@ PP.Chars = (function () {
       e.add(white);
       const closed = (eyeDef.id === 'smile') || (eyeDef.id === 'wink' && sx === 1);
       if (closed) {
+        /* 웃는눈 ^ ^ — TorusGeometry arc=π 는 '위로 볼록(∩)' 반원이다.
+           예전엔 rotation.z=π 로 180° 돌려 '아래로 볼록(∪)' = 거꾸로 된 눈이 됐다. */
         const arc = new THREE.Mesh(new THREE.TorusGeometry(hr * 0.15, hr * 0.042, 8, 20, Math.PI), smat('#3a2c26'));
-        arc.rotation.z = Math.PI;
-        arc.position.set(0, hr * 0.02, hr * 0.2);
+        arc.position.set(0, -hr * 0.02, hr * 0.2);
         e.add(arc);
+        /* 끝을 살짝 내려 자연스러운 속눈썹 끝 */
+        for (const tipSx of [-1, 1]) {
+          const tip = sphere(hr * 0.036, '#3a2c26', tipSx * hr * 0.152, -hr * 0.02, hr * 0.2, 10);
+          tip.scale.set(1, 1.15, 0.7);
+          e.add(tip);
+        }
         white.visible = false;
       } else {
         /* 큰 파스텔 눈: 바깥 홍채 → 아래쪽 밝은 층 → 동공 → 다중 하이라이트 */
@@ -8501,28 +8508,21 @@ PP.Chars = (function () {
       brow.rotation.y = sx * 0.24;
       g.add(brow);
     }
-    /* 볼터치 */
-    for (const sx of [-1, 1]) {
-      const b = sphere(hr * 0.155, '#ff9fb0', sx * hr * 0.62, -hr * 0.30, hr * 0.64, 16);
-      b.scale.set(1.15, 0.6, 0.22);
-      b.material.transparent = true;
-      b.material.opacity = 0.5;
-      b.castShadow = false;
-      g.add(b);
-    }
-    /* 입: 살짝 웃는 입 + 작은 입술 */
+    /* 입: 살짝 웃는 입 — 얼굴 위에 붙은 반원(∪) 하나와 그 안쪽만 살짝 어둡게.
+       (예전엔 입 아래에 분리된 분홍 구가 떠 있어 여드름/점처럼 보였다 → 제거) */
     const mouth = new THREE.Group();
-    const m1 = new THREE.Mesh(new THREE.TorusGeometry(hr * 0.085, hr * 0.024, 6, 16, Math.PI), smat('#c96a68'));
+    const m1 = new THREE.Mesh(new THREE.TorusGeometry(hr * 0.088, hr * 0.023, 6, 20, Math.PI), smat('#c96a68'));
     m1.rotation.z = Math.PI;
     m1.position.y = -hr * 0.02;
     mouth.add(m1);
-    const lip = sphere(hr * 0.045, '#e08a86', 0, -hr * 0.085, hr * 0.01, 12);
-    lip.scale.set(1.5, 0.55, 0.5);
-    mouth.add(lip);
-    mouth.position.set(0, -hr * 0.40, hr * 0.895);
+    const inner = new THREE.Mesh(new THREE.CircleGeometry(hr * 0.074, 20, Math.PI, Math.PI), smat('#b1565a'));
+    inner.position.set(0, -hr * 0.02, hr * 0.002);
+    mouth.add(inner);
+    mouth.position.set(0, -hr * 0.40, hr * 0.925);
     g.add(mouth);
-    const nose = sphere(hr * 0.032, '#f0bd9c', 0, -hr * 0.25, hr * 0.945, 10);
-    nose.scale.set(1.1, 0.7, 0.5);
+    /* 코: 피부와 같은 계열의 아주 옅은 음영 — 잡티처럼 보이던 주황 점을 없앤다 */
+    const nose = sphere(hr * 0.030, darken(defOf(SKIN, look.skin).c, 0.93), 0, -hr * 0.25, hr * 0.930, 10);
+    nose.scale.set(1.0, 0.62, 0.42);
     nose.castShadow = false;
     g.add(nose);
     return { group: g, eyes: eyeGroups, mouth: mouth };
@@ -8777,15 +8777,7 @@ PP.Chars = (function () {
     } else if (id === 'dress') {
       sleeves(C0.trim, 0.03);
       skirt(C0.trim, 0.20, 0.42, 0.34, 0.36);
-      const bow = new THREE.Group();
-      for (const sx of [-1, 1]) {
-        const b = sphere(0.07, '#ff9fb8', sx * 0.08, 0, 0);
-        b.scale.set(1.2, 0.8, 0.6);
-        bow.add(b);
-      }
-      bow.add(sphere(0.035, '#ffd0dc', 0, 0, 0.03));
-      bow.position.set(0, 0.68, 0.23);
-      g.add(bow);
+      /* 목 아래 분홍 리본(2026-12-14 제거) — 턱 바로 밑에 붙어 얼굴에 난 여드름/잡티처럼 보였다 */
       /* 구름 장식 단(참고 이미지의 클라우드 원피스) */
       for (let i = 0; i < 10; i++) {
         const a = i / 10 * Math.PI * 2;
@@ -8793,7 +8785,7 @@ PP.Chars = (function () {
         puff.scale.set(1.05, 0.82, 1.05);
         g.add(puff);
       }
-      g.add(sphere(0.05, '#ffe9a8', 0, 0.70, 0.235));
+      /* 리본 가운데 노란 구슬도 함께 제거 */
     } else if (id === 'skirt') {
       sleeves(C0.top, 0.04);
       skirt(C0.trim, 0.21, 0.36, 0.24, 0.40);
