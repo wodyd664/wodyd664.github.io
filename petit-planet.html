@@ -6951,6 +6951,8 @@ PP.Sectors = (function () {
         m.rotation.y = rnd() * 3;
         m.castShadow = true; m.receiveShadow = true;
         rocks.add(m);
+        /* 2026-12-14: 암벽 바위도 통과 금지 — 바위 발자국만큼 원형 충돌 */
+        if (W.rockAt) W.rockAt(x, z, 2.45);
       }
     });
     // 절벽 위 잔디 띠 — 바위 꼭대기에 붙인다(공중에 뜨지 않게)
@@ -7033,12 +7035,17 @@ PP.Sectors = (function () {
     foam.rotation.x = -Math.PI / 2;
     foam.position.set(wx, poolY + 0.05, wz - 6.2);
     g.add(foam);
-    // 폭포 아래 바위
+    // 폭포 아래 바위 — 2026-12-14: 위치·크기를 고정하고 충돌을 넣었다(통과 방지)
     for (let i = 0; i < 7; i++) {
-      const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7 + Math.random() * 0.7, 0), mat('#8b969d', { flatShading: true }));
-      rk.position.set(wx + (Math.random() - 0.5) * 8, poolY + 0.1, wz - 4.2 + Math.random() * 3);
+      const rr = 0.7 + ((i * 37) % 10) / 10 * 0.7;
+      const bx = wx + (i - 3) * 1.15;
+      const bz = wz - 4.2 + ((i * 53) % 7) / 7 * 3;
+      const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(rr, 0), mat('#8b969d', { flatShading: true }));
+      rk.position.set(bx, poolY + 0.1, bz);
+      rk.rotation.y = i * 1.7;
       rk.castShadow = true;
       g.add(rk);
+      if (W.rockAt) W.rockAt(bx, bz, rr * 0.92);
     }
     // 강변 낚시 데크 + 통발 자리
     const deck = new THREE.Group();
@@ -7663,9 +7670,12 @@ PP.Sectors = (function () {
       }
       geo.computeVertexNormals();
       const m = new THREE.Mesh(geo, mat(pal[i % pal.length], { flatShading: true, roughness: 1 }));
-      m.position.set(x, hb * 0.42 - 0.6, pz - 5.4 + (rnd() - 0.5) * 1.2);
+      const mz = pz - 5.4 + (rnd() - 0.5) * 1.2;
+      m.position.set(x, hb * 0.42 - 0.6, mz);
       m.rotation.y = (rnd() - 0.5) * 0.5;
       wall.add(m);
+      /* 2026-12-14: 암벽 바위도 통과 금지 */
+      if (W.rockAt) W.rockAt(x, mz, 2.4);
     }
     /* 폭포 위를 덮는 바위(물이 바위 밑에서 쏟아진다) */
     const capGeo = new THREE.DodecahedronGeometry(1, 0);
@@ -7709,13 +7719,16 @@ PP.Sectors = (function () {
     rim.rotation.x = -Math.PI / 2;
     rim.position.set(px, poolY + 0.03, pz);
     grp.add(rim);
-    /* 물가 자갈 · 거품 · 물보라 */
+    /* 물가 자갈 · 거품 · 물보라 — 2026-12-14: 자갈도 충돌(통과 금지) */
     for (let i = 0; i < 10; i++) {
       const a = i * 0.63;
-      const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28 + Math.random() * 0.30, 0), mat(pal[2], { flatShading: true }));
-      rk.position.set(px + Math.cos(a) * (poolR + 0.7), poolY - 0.06, pz + Math.sin(a) * (poolR + 0.7));
+      const sz = 0.28 + ((i * 29) % 10) / 10 * 0.30;
+      const gx = px + Math.cos(a) * (poolR + 0.7), gz = pz + Math.sin(a) * (poolR + 0.7);
+      const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(sz, 0), mat(pal[2], { flatShading: true }));
+      rk.position.set(gx, poolY - 0.06, gz);
       rk.rotation.y = a;
       grp.add(rk);
+      if (W.rockAt) W.rockAt(gx, gz, sz * 0.9);
     }
     const foam = new THREE.Mesh(new THREE.RingGeometry(poolR * 0.16, poolR * 0.5, 36),
       new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }));
@@ -10403,11 +10416,13 @@ PP.Islands = (function () {
       const a = rnd() * 6.28, rr = R * (0.55 + rnd() * 0.38);
       const x = X + Math.cos(a) * rr, z = Z + Math.sin(a) * rr;
       const rk = P.makeRock(0.5 + rnd());
-      rk.scale.setScalar(0.9 + rnd() * 0.9);
+      const sc = 0.9 + rnd() * 0.9;
+      rk.scale.setScalar(sc);
       rk.position.set(x, W.groundH(x, z), z);
       rk.rotation.y = rnd() * 6.28;
       W.islandGroup.add(rk);
-      W.solidAt(x, z, 0.8, 'rock');
+      /* 2026-12-14: 확대된 바위까지 몸이 들어가지 않게 스케일만큼 충돌 반경을 키운다 */
+      W.rockAt(x, z, 0.62 * sc);
     }
     /* 부두 + 꽃 */
     const dx = X, dz = Z - R * 0.78;
@@ -10426,10 +10441,13 @@ PP.Islands = (function () {
       for (let i = 0; i < 14; i++) {
         const a = rnd() * 6.28, rr = R * (0.5 + rnd() * 0.45);
         const x = X + Math.cos(a) * rr, z = Z + Math.sin(a) * rr;
-        const c = new THREE.Mesh(new THREE.DodecahedronGeometry(0.4 + rnd() * 0.5, 0),
+        const cr = 0.4 + rnd() * 0.5;
+        const c = new THREE.Mesh(new THREE.DodecahedronGeometry(cr, 0),
           new THREE.MeshStandardMaterial({ color: ['#ff9ec4', '#ffb36b', '#8fe0ff'][i % 3], roughness: 0.7, emissive: new THREE.Color('#331820'), emissiveIntensity: 0.2 }));
         c.position.set(x, W.groundH(x, z) + 0.2, z);
         W.islandGroup.add(c);
+        /* 산호 덩이도 돌이라 그냥 지나가지 못한다 */
+        W.rockAt(x, z, cr * 0.95);
       }
     }
     if (isle.kind === 'volcano') {
@@ -11197,8 +11215,25 @@ PP.World = (function () {
   function solidAt(x, z, r, kind) {
     if (r <= 0) return null;
     const s = { x: x, z: z, r: r, kind: kind || '' };
+    /* 바위는 플레이어·탈것에 더해 주민(NPC)도 통과하지 못한다 (2026-12-14) */
+    if (s.kind === 'rock') s.rock = true;
     SOLID.push(s);
     return s;
+  }
+  /* 바위 충돌체 등록 — 시각 크기(발자국 반지름)에 맞춰 반경을 준다 */
+  function rockAt(x, z, r) {
+    return solidAt(x, z, Math.max(0.22, r || 0.62), 'rock');
+  }
+  /* 주민 이동용: 바위만 골라 검사 (건물·나무 판정은 기존대로 walkable 로 둔다) */
+  function rockBlocked(x, z, r) {
+    r = r == null ? 0.32 : r;
+    for (let i = 0; i < SOLID.length; i++) {
+      const s = SOLID[i];
+      if (!s.rock) continue;
+      const dx = x - s.x, dz = z - s.z, need = s.r + r;
+      if (dx * dx + dz * dz < need * need) return true;
+    }
+    return false;
   }
   function clearSolid(kind) {
     if (!kind) { SOLID.length = 0; return; }
@@ -11465,7 +11500,8 @@ PP.World = (function () {
       const r = XP.makeRock((placed * 5) | 0);
       const rPlaced = place(r, x, z, rnd() * 6.28);
       natureProps.push({ type: 'rock', obj: rPlaced, dir: UP.clone(), cool: 0, x: x, z: z });
-      solidAt(x, z, 0.5, 'rock');
+      /* 바위 시각 반지름(~0.72)에 맞춘 충돌 — 몸이 바위에 반쯤 겹치지 않는다 */
+      rockAt(x, z, 0.62);
       blockZone(x, z, 0.9);
       placed++;
     }
@@ -12778,7 +12814,7 @@ PP.World = (function () {
     get visitors() { return visitors; },
 
     groundH, groundY, walkable, islandOf, setCullEnabled,
-    solidAt, clearSolid, solidBlocked, pushOut, canStand, nearestStand, slideMove, settle,
+    solidAt, rockAt, rockBlocked, clearSolid, solidBlocked, pushOut, canStand, nearestStand, slideMove, settle,
     boxAt, clearBox, boxHit, get boxes() { return BOX; },
     get roadSegs() { return ROAD_SEGS; },
     get solidList() { return SOLID; }, PLAYER_R,
@@ -13875,6 +13911,8 @@ PP.Interior = (function () {
   };
   let caveGroup = null, oreNodes = [], caveFloor = 0, caveTorches = [], caveGhost = null, caveGhostOn = 0;
   let caveFlash = 0, cavePressables = [], caveFlicker = 0;
+  /* 동굴 바닥 돌멩이 충돌체 [x, z, r] — 2026-12-14 통과 금지 */
+  let caveOcc = [];
 
   function caveRock(size, color, x, y, z, seed) {
     const r = PP.Props.sph(size, color, x, y, z, 10);
@@ -13997,6 +14035,7 @@ PP.Interior = (function () {
     roomDeco.forEach(function (o) { if (o) o.visible = false; });
     if (roomDoor) roomDoor.visible = false;
     oreNodes = []; caveTorches = []; cavePressables = []; caveGhost = null; caveGhostOn = 0;
+    caveOcc = [];
     caveFloor = floor || 1;
     const th = CAVE_THEME[caveFloor] || CAVE_THEME[1];
     BOUND.x = ROOM_CAVE.x; BOUND.zMin = ROOM_CAVE.zMin; BOUND.zMax = ROOM_CAVE.zMax;
@@ -14015,9 +14054,14 @@ PP.Interior = (function () {
     for (let i = 0; i < 44; i++) {
       const x = (rnd() - 0.5) * 15.4, z = -1.1 + (rnd() - 0.5) * 11.4;
       if (Math.hypot(x, z + 2.5) < 2.2) continue;         /* 가운데 길은 평평하게 */
-      const r = caveRock(0.18 + rnd() * 0.32, i % 3 ? th.floor : th.wall, x, 0.02, z, i);
+      const sz0 = 0.18 + rnd() * 0.32;
+      const r = caveRock(sz0, i % 3 ? th.floor : th.wall, x, 0.02, z, i);
       r.castShadow = false;
       g.add(r);
+      /* 돌멩이에 걸려 지나가지 못하게 (상호작용 지점 앞은 비워 둔다) */
+      const busy = [[-5.4, 0.4], [-2.2, -5.2], [4.6, -3.6], [6.2, 2.4],
+        [-6.4, -3.2], [2.6, -5.6], [6.6, -0.6], [0, 3.4]].some(function (q) { return Math.hypot(x - q[0], z - q[1]) < 1.25; });
+      if (!busy) caveOcc.push({ x: x, z: z, r: sz0 * 1.9 });
     }
     /* 벽 — 암반 기둥을 빙 둘러 세운다 (입구 쪽은 카메라가 들어올 수 있게 비워 둔다) */
     for (let i = 0; i < 64; i++) {
@@ -14118,6 +14162,7 @@ PP.Interior = (function () {
       glow.position.set(sp[0], 0.5, sp[1]);
       g.add(ore); g.add(glow);
       oreNodes.push({ obj: ore, glow: glow, x: sp[0], z: sp[1], hp: 3, floor: caveFloor, cool: 0 });
+      caveOcc.push({ x: sp[0], z: sp[1], r: 1.0 });
     });
     /* 내려가는 사다리 · 올라가는 밧줄 */
     g.add(box(0.9, 0.06, 0.6, '#8a5f3e', 6.4, 0.03, 5.0));
@@ -14472,9 +14517,10 @@ PP.Interior = (function () {
     decorGroup.children.forEach(function (c) {
       list.push({ x: c.position.x, z: c.position.z, r: (DECOR_RADIUS[c.userData.kind] || 0.35) });
     });
+    /* 동굴에서는 바닥 돌멩이·광맥도 충돌체로 쓴다 (2026-12-14) */
+    if (mode === 'cave') for (let i = 0; i < caveOcc.length; i++) list.push(caveOcc[i]);
     return list;
   }
-
   function canPlace(kind, x, z) {
     if (x < -BOUND.x || x > BOUND.x || z < BOUND.zMin || z > BOUND.zMax) return false;
     const r = DECOR_RADIUS[kind] || 0.4;
@@ -15557,6 +15603,9 @@ PP.Interior = (function () {
     get counterPos() { return counterPos; }, get clerkPos() { return clerkPos; },
     get desks() { return desks; }, get lockers() { return lockers; }, get oreNodes() { return oreNodes; },
     get caveFloor() { return caveFloor; },
+    get caveObstacles() { return caveOcc; },
+   
+    blockedAtDbg: function (x, z) { return blockedAt(x, z); },
     nearDesk: function () { let b = null, bd = 1e9; desks.forEach(function (d) { const q = Math.hypot(P.x - d.x, P.z - d.z); if (q < bd) { bd = q; b = d; } }); return bd < 1.25 ? b : null; },
     nearBoard: function () { return Math.hypot(P.x, P.z + 2.55) < 1.6; },
     nearGlobe: function () { return mode === 'school' && Math.hypot(P.x + 3.04, P.z + 2.11) < 1.45; },
@@ -16652,6 +16701,7 @@ PP.NpcLife = (function () {
     let best = list[0], bd = 1e9;
     for (let i = 0; i < list.length; i++) {
       if (!PP.World.walkable(list[i].x, list[i].z)) continue;
+      if (PP.World.rockBlocked && PP.World.rockBlocked(list[i].x, list[i].z, 0.3)) continue;
       const d = Math.hypot(list[i].x - n.home.x, list[i].z - n.home.z);
       if (d < bd) { bd = d; best = list[i]; }
     }
@@ -16769,8 +16819,11 @@ PP.NpcLife = (function () {
     const speed = n.life.personality === 'lively' ? 3.1 : (n.life.personality === 'calm' ? 2.0 : 2.5);
     const step = Math.min(d, speed * dt);
     let nx = n.pos.x + (dx / d) * step, nz = n.pos.z + (dz / d) * step;
-    /* 장애물(물·건물) 회피: 축 이동 시도 */
-    const ok = function (x, z) { return PP.World.walkable(x, z) && !nearBuilding(n, x, z); };
+    /* 장애물(물·건물·바위) 회피: 축 이동 시도 */
+    const ok = function (x, z) {
+      return PP.World.walkable(x, z) && !nearBuilding(n, x, z)
+        && !(PP.World.rockBlocked && PP.World.rockBlocked(x, z, 0.3));
+    };
     if (ok(nx, nz)) { n.pos.x = nx; n.pos.z = nz; }
     else if (ok(nx, n.pos.z)) { n.pos.x = nx; }
     else if (ok(n.pos.x, nz)) { n.pos.z = nz; }
@@ -16869,6 +16922,7 @@ PP.NpcLife = (function () {
     const p = planFor(n);
     if (!p) return;
     if (!PP.World.walkable(p.x, p.z)) return;   /* 걸을 수 없는 자리면 가지 않는다 */
+    if (PP.World.rockBlocked && PP.World.rockBlocked(p.x, p.z, 0.3)) { n.life.dest = null; return; }
     if (!n.life.plan || n.life.plan.spot !== p.spot) {
       n.life.plan = p;
       n.life.dest = { x: p.x, z: p.z };
@@ -17400,6 +17454,8 @@ PP.Museum = (function () {
       const g = PP.Props.makeMineNode(def.color);
       g.position.set(x, PP.World.groundH(x, z), z);
       group.add(g);
+      /* 2026-12-14: 광맥 바위도 통과 금지 — 앞에 서서 곡괭이질할 수 있는 거리는 그대로 */
+      if (PP.World.rockAt) PP.World.rockAt(x, z, 0.62);
       nodes.push({ type: 'mine', i: i, key: 'node' + i, mineral: m[0], obj: g, pos: new THREE.Vector3(x, 0, z), radius: 1.9, cool: 0, hits: def.hits, max: def.hits });
     });
     /* 해산물: 바위틈(모래 경계) */
@@ -17418,6 +17474,7 @@ PP.Museum = (function () {
       g.add(bit);
       g.position.set(x, PP.World.groundH(x, z), z);
       group.add(g);
+      if (PP.World.rockAt) PP.World.rockAt(x, z, 0.6);
       seaSpots.push({ type: 'seafood', i: i, key: 'sea' + i, item: s[0], obj: g, pos: new THREE.Vector3(x, 0, z), radius: 1.7, cool: 0, name: def.name });
     });
     /* 해초밭: 연못 가장자리 */
@@ -19270,7 +19327,7 @@ PP.Game = (function () {
       const stp = Math.min(d, 2.7 * dt);
       const nx = n.pos.x + (player.pos.x - n.pos.x) / d * stp;
       const nz = n.pos.z + (player.pos.z - n.pos.z) / d * stp;
-      if (W().walkable(nx, nz)) { n.pos.x = nx; n.pos.z = nz; }
+      if (W().walkable(nx, nz) && !(W().rockBlocked && W().rockBlocked(nx, nz, 0.3))) { n.pos.x = nx; n.pos.z = nz; }
       n.facing.set(player.pos.x - n.pos.x, 0, player.pos.z - n.pos.z).normalize();
       C().update(n.root, dt, true, 1.15);
     } else C().update(n.root, dt, false, 1);
@@ -24952,7 +25009,7 @@ PP.Game = (function () {
           const dx = player.pos.x - n.pos.x, dz = player.pos.z - n.pos.z;
           const st2 = Math.min(distP, 2.3 * dt);
           const nx2 = n.pos.x + dx / distP * st2, nz2 = n.pos.z + dz / distP * st2;
-          if (W().walkable(nx2, nz2)) { n.pos.x = nx2; n.pos.z = nz2; }
+          if (W().walkable(nx2, nz2) && !(W().rockBlocked && W().rockBlocked(nx2, nz2, 0.3))) { n.pos.x = nx2; n.pos.z = nz2; }
           n.facing.set(dx / distP, 0, dz / distP);
           C().update(n.root, dt, true, 1.1);
         } else C().update(n.root, dt, false, 1);
@@ -26104,6 +26161,8 @@ PP.Ext = (function () {
     const g = new THREE.Group();
     const rockMat = new THREE.MeshStandardMaterial({ color: '#8a8e96', roughness: 1, flatShading: true });
     const rockMat2 = new THREE.MeshStandardMaterial({ color: '#767a82', roughness: 1, flatShading: true });
+    /* 바위 충돌체 목록 [로컬x, 로컬z, 반지름] — 그룹 회전 뒤 월드 좌표로 등록한다 */
+    const moundBlocks = [];
     /* 산체 — 아치 뒤로 이어지는 바위 무더기 */
     const mound = [[0, 3.2, -3.4, 3.4], [-3.4, 2.4, -2.6, 2.6], [3.4, 2.4, -2.6, 2.6],
       [-1.8, 4.6, -3.0, 2.4], [1.9, 4.7, -3.1, 2.4], [0, 5.6, -3.6, 2.2],
@@ -26113,6 +26172,7 @@ PP.Ext = (function () {
       r.position.set(m[0], m[1], m[2]);
       r.scale.set(1.1, 0.92, 1.0);
       g.add(r);
+      moundBlocks.push([m[0], m[2], m[3] * 0.86]);
     });
     /* 아치 기둥 + 상단 */
     for (const side of [-1, 1]) {
@@ -26121,6 +26181,7 @@ PP.Ext = (function () {
         r.position.set(side * (2.0 + i * 0.1), 0.9 + i * 1.05, 0.15);
         r.scale.set(1.15, 0.85, 1.0);
         g.add(r);
+        if (i === 0) moundBlocks.push([side * 2.0, 0.15, 0.95]);
       }
     }
     for (let i = 0; i < 6; i++) {
@@ -26179,6 +26240,13 @@ PP.Ext = (function () {
     g.rotation.y = C.yaw;
     group.add(g);
     W.solidAt(fx - Math.sin(C.yaw) * 1.8, fz - Math.cos(C.yaw) * 1.8, 1.6, 'cavearch');
+    /* 2026-12-14: 동굴 입구 바위도 통과 금지 — 문(가운데 구멍)은 비워 둔다 */
+    const cy = Math.cos(C.yaw), sy = Math.sin(C.yaw);
+    if (W.rockAt) moundBlocks.forEach(function (b) {
+      const wx0 = fx + b[0] * cy + b[1] * sy;
+      const wz0 = fz - b[0] * sy + b[1] * cy;
+      W.rockAt(wx0, wz0, b[2]);
+    });
   }
 
   /* ── 상호작용 목록 ────────────────────────────────── */
