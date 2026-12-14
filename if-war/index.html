@@ -236,6 +236,13 @@
   .sheet-h b{font-size:4cqw;font-weight:800;letter-spacing:-.02em}
   .sheet-h button{background:none;border:0;color:rgba(255,255,255,.6);font:inherit;font-size:3.4cqw;padding:1cqh 0;cursor:pointer}
   .sheet-body{overflow:auto;-webkit-overflow-scrolling:touch}
+  .sharetext{
+    margin:0 0 2.2cqh;padding:2.2cqh 4.4cqw;border-radius:2.4cqw;white-space:pre-wrap;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:3.4cqw;line-height:1.72;color:#e9eef6;
+    user-select:text;-webkit-user-select:text;
+  }
+  a.opt{display:block;text-decoration:none;color:#fff}
 
   .toast{
     position:absolute;left:50%;bottom:11cqh;transform:translate(-50%,10px);z-index:9;
@@ -335,7 +342,7 @@
     <div class="logbox" id="rsLog"></div>
     <div class="rs-foot">
       <button class="btn btn-line" id="btnAgain">다시 하기</button>
-      <button class="btn btn-line solid" id="btnShare">기록 복사</button>
+      <button class="btn btn-line solid" id="btnShare">기록 공유</button>
     </div>
   </section>
 
@@ -354,6 +361,17 @@
   <div class="sheet" id="sheet">
     <div class="sheet-h"><b>작전 기록</b><button id="sheetClose">닫기</button></div>
     <div class="sheet-body" id="sheetBody"></div>
+  </div>
+
+  <div class="sheet" id="shareSheet">
+    <div class="sheet-h"><b>기록</b><button id="shareClose">닫기</button></div>
+    <div class="sheet-body">
+      <pre class="sharetext" id="shareText"></pre>
+      <a class="opt" href="prompt:방금 평양 4시간 컷 시뮬레이터 돌렸어. 기록 보고 다음 If 군사이야기 영상 소재 정해줘.">
+        <b>이 기록으로 다음 화 기획</b>
+        <small><i>소담에게 보내기</i></small>
+      </a>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -716,18 +734,21 @@
     el.result.hidden = true; start();
   });
 
-  $('#btnShare').addEventListener('click', async () => {
+  $('#btnShare').addEventListener('click', () => {
     const mins = Math.round(S.finalMin);
-    const text = 'IF 군사이야기 · 평양 4시간 컷\n내 기록 ' + fmt(mins) + ' · 장비 손실 ' + (2 + S.lossPick) + '대\n' + location.href;
-    try {
-      if (navigator.share) { await navigator.share({ title:'IF 군사이야기', text, url: location.href }); return; }
-      await navigator.clipboard.writeText(text);
-      toast('기록을 복사했습니다');
-    } catch(e){ toast('복사가 막혔습니다'); }
+    const rating = mins <= 220 ? 'S' : (mins <= 240 ? 'A' : 'B');
+    $('#shareText').textContent =
+      'IF 군사이야기 · 평양 4시간 컷\n' +
+      '내 기록 ' + fmt(mins) + ' · 장비 손실 ' + (2 + S.lossPick) + '대 · 등급 ' + rating + '\n' +
+      '평균 시속 ' + Math.round(TOTAL_KM / (mins/60)) + ' km/h · 판단 ' + S.picks.filter(Boolean).length + '/2\n' +
+      location.href;
+    hideSheet();
+    $('#shareSheet').classList.add('on');
   });
+  $('#shareClose').addEventListener('click', () => $('#shareSheet').classList.remove('on'));
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape'){ hideSheet(); stage.classList.remove('rec'); }
+    if (e.key === 'Escape'){ hideSheet(); $('#shareSheet').classList.remove('on'); stage.classList.remove('rec'); }
     if (e.code === 'Space' && S.phase === 'run'){ e.preventDefault(); setPaused(!S.paused); }
   });
 
