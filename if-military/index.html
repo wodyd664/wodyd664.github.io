@@ -90,6 +90,12 @@
   }
   .sig i{width:.9cqw;height:.9cqw;border-radius:50%;background:#ff453a;display:inline-block}
   .sig .sep{opacity:.45}
+  .sig{transition:bottom .3s ease, opacity .3s ease}
+
+  .stage.ov-intro .hud,.stage.ov-intro .sig,
+  .stage.ov-result .hud,.stage.ov-result .sig{opacity:0}
+  .stage.play .sig{bottom:9.4cqh}
+  .stage.rec .sig{bottom:2.2cqh}
 
   /* ── map overlay ────────────────────────────────────────── */
   .mapframe{
@@ -104,7 +110,7 @@
   .screen{
     position:absolute;inset:0;display:flex;flex-direction:column;
     padding:8cqh 7.5cqw 5cqh;
-    background:linear-gradient(180deg, rgba(4,6,11,.55) 0%, rgba(4,6,11,.72) 55%, rgba(4,6,11,.94) 100%);
+    background:linear-gradient(180deg, rgba(4,6,11,.38) 0%, rgba(4,6,11,.66) 46%, rgba(4,6,11,.95) 100%);
     backdrop-filter:blur(2px);
     z-index:5;transition:opacity .4s ease, visibility .4s;
   }
@@ -284,8 +290,7 @@
   </div>
 
   <!-- intro -->
-  <section class="screen" id="scrIntro">
-    <div class="brand"><s></s>IF 군사이야기</div>
+  <section class="screen" id="scrIntro">    <div class="brand"><s></s>IF 군사이야기</div>
     <div class="intro-mid">
       <div class="eyebrow">시나리오 01 · 서부전선</div>
       <div class="title-1">한국 7군단 북진</div>
@@ -482,6 +487,8 @@
   function start(){
     Object.assign(S, { phase:'run', simMin:0, finalMin:240, loss:2, lossPick:0,
       chapter:-1, nextDecision:0, picks:[], reached:[], paused:false });
+    stage.classList.remove('ov-intro','ov-result');
+    stage.classList.add('play');
     el.intro.hidden = true; el.result.hidden = true; el.decision.hidden = true;
     el.controls.classList.add('on');
     hideSheet();
@@ -565,6 +572,8 @@
     el.sub.textContent = '';
     el.controls.classList.remove('on');
     el.result.hidden = false;
+    stage.classList.add('ov-result');
+    stage.classList.remove('play');
 
     const mins = Math.round(S.finalMin);
     const loss = 2 + S.lossPick;
@@ -617,6 +626,8 @@
         picks:st.picks||[], nextDecision:st.nextDecision||0, lossPick:st.lossPick||0,
         reached:st.reached||[], chapter:st.chapter>=0?st.chapter:0, paused:false, loss:2 });
       el.intro.hidden = true; el.result.hidden = true; el.decision.hidden = true;
+      stage.classList.remove('ov-intro','ov-result');
+      stage.classList.add('play');
       el.controls.classList.add('on');
       setScene(CHAPTERS[S.chapter]?.scene || 'border');
       showChapter(S.chapter, false);
@@ -707,6 +718,7 @@
 
   /* ── boot ────────────────────────────────────────────────── */
   paintBest();
+  stage.classList.add('ov-intro');
   setScene('border');
   el.kicker.textContent = '한국 7군단 북진';
   el.sub.textContent = '조건은 하나, 4시간';
