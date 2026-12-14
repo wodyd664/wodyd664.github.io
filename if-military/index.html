@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
@@ -116,7 +116,7 @@
   }
   .screen[hidden]{display:none}
 
-  .brand{display:flex;align-items:center;gap:2.4cqw;font-size:3.1cqw;letter-spacing:.22em;font-weight:700;color:rgba(255,255,255,.82)}
+  .brand{display:flex;align-items:center;gap:2.4cqw;font-size:3.1cqw;letter-spacing:.14em;font-weight:700;color:rgba(255,255,255,.82)}
   .brand s{width:6.4cqw;height:1px;background:rgba(255,255,255,.35);display:block;text-decoration:none}
 
   .intro-mid{margin-top:auto;margin-bottom:auto}
@@ -148,6 +148,7 @@
 
   /* ── decision ───────────────────────────────────────────── */
   .decision{justify-content:flex-end;background:linear-gradient(180deg, rgba(4,6,11,.35) 0%, rgba(4,6,11,.86) 46%, rgba(4,6,11,.97) 100%)}
+  .stage.dec .hud .kicker,.stage.dec .hud .sub{opacity:.12}
   .dc-head{padding:0 0 0}
   .dc-step{font-size:3cqw;letter-spacing:.18em;color:#ff8a3d;font-weight:700}
   .dc-q{margin-top:1.6cqh;font-size:6cqw;font-weight:800;letter-spacing:-.03em;line-height:1.28}
@@ -165,7 +166,7 @@
   .opt small .plus{color:#ff8a8a}
 
   /* ── result ─────────────────────────────────────────────── */
-  .result{padding-top:7cqh;background:linear-gradient(180deg, rgba(4,6,11,.72) 0%, rgba(4,6,11,.9) 60%, #05070c 100%)}
+  .result{padding-top:7cqh;background:linear-gradient(180deg, rgba(4,6,11,.52) 0%, rgba(4,6,11,.86) 52%, #05070c 100%)}
   .rs-label{font-size:3cqw;letter-spacing:.2em;color:#ffc83d;font-weight:700}
   .rs-time{
     margin-top:1.2cqh;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums;
@@ -179,11 +180,11 @@
   .stat{background:#0a0d14;padding:2.2cqh 4.6cqw}
   .stat span{display:block;font-size:2.9cqw;color:rgba(255,255,255,.5)}
   .stat b{display:block;margin-top:.5cqh;font-size:4.6cqw;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-  .logbox{margin-top:2.4cqh;max-height:22cqh;overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .logbox{margin-top:2.4cqh;max-height:20cqh;overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .logbox::-webkit-scrollbar{display:none}
   .sheet-body::-webkit-scrollbar{display:none}
   .stage.ov-intro .scrim{background:linear-gradient(180deg, rgba(3,5,9,.5) 0%, rgba(3,5,9,.04) 34%, rgba(3,5,9,.28) 100%)}
-  .logrow{display:grid;grid-template-columns:16cqw 1fr;gap:2cqw;padding:1.15cqh 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:3.1cqw;color:rgba(255,255,255,.72)}
+  .logrow{display:grid;grid-template-columns:16cqw 1fr;gap:2cqw;padding:1cqh 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:3.1cqw;color:rgba(255,255,255,.72)}
   .logrow time{font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;color:#8fa0b5}
   .logrow.pick span{color:#ffc83d}
   .rs-foot{margin-top:auto;display:flex;gap:2.4cqw}
@@ -543,6 +544,7 @@
       el.opts.appendChild(b);
     });
     el.decision.hidden = false;
+    stage.classList.add('dec');
     el.controls.classList.remove('on');
     paint();
     save();
@@ -556,6 +558,7 @@
     S.reached.push({ t:S.simMin, label:o.label, pick:true });
     S.nextDecision = i + 1;
     el.decision.hidden = true;
+    stage.classList.remove('dec');
     el.controls.classList.add('on');
     S.phase = 'run';
     renderSheet();
@@ -588,7 +591,10 @@
 
     el.rsLabel.textContent = '도착 · 등급 ' + rating;
     el.rsTime.textContent = fmt(mins);
-    el.rsTitle.textContent = mins <= 240 ? '평양 ' + Math.floor(mins/60) + '시간 ' + (mins%60 ? (mins%60) + '분' : '') + ' 컷' : '평양 도착, 4시간 초과';
+    const hh = Math.floor(mins/60), mm = mins%60;
+    el.rsTitle.textContent = mins <= 240
+      ? '평양 ' + hh + '시간' + (mm ? ' ' + mm + '분' : '') + ' 컷'
+      : '평양 ' + hh + '시간 ' + mm + '분 도착';
     el.rsCompare.innerHTML = '영상 기준 <b>04:00:00</b> · 내 기록 <b>' + fmt(mins) + '</b> ' +
       (delta === 0 ? '· 정확히 일치' : (delta < 0 ? '· ' + Math.abs(delta) + '분 단축' : '· ' + delta + '분 지연'));
     el.rsStats.innerHTML =
@@ -599,6 +605,7 @@
     el.rsLog.innerHTML = S.reached.map(r =>
       '<div class="logrow' + (r.pick ? ' pick' : '') + '"><time>' + fmt(r.t) + '</time><span>' + r.label + '</span></div>'
     ).join('');
+    renderSheet();
 
     const runs = loadRuns();
     runs.unshift({ at: Date.now(), mins, rating, picks: S.picks });
