@@ -46,7 +46,7 @@ button:focus-visible{outline:2px solid rgba(242,166,90,.55); outline-offset:2px;
   border:1px solid var(--glassEdge); box-shadow:var(--shadow);}
 
 /* ── 상단 ─────────────────────────────────────────── */
-#topbar{position:absolute; top:calc(12px + var(--safe-t)); left:12px; right:12px; display:flex; justify-content:space-between;
+#topbar{position:absolute; top:calc(12px + var(--safe-t)); left:12px; right:118px; display:flex; justify-content:space-between;
   align-items:flex-start; gap:10px; pointer-events:none; z-index:20;}
 #brand{display:flex; align-items:center; gap:8px; padding:7px 13px 7px 8px; border-radius:999px; pointer-events:auto;}
 #brand .orb{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;
@@ -58,7 +58,7 @@ button:focus-visible{outline:2px solid rgba(242,166,90,.55); outline-offset:2px;
   border:1px solid #fff; box-shadow:0 8px 20px rgba(126,94,68,.18); opacity:0; transition:all .25s;}
 #modeChip.on{opacity:1; transform:translateX(-50%) translateY(0);}
 
-#resbar{position:absolute; top:calc(62px + var(--safe-t)); left:12px; display:flex; flex-wrap:wrap; gap:5px; z-index:18;
+#resbar{position:absolute; top:calc(52px + var(--safe-t)); left:12px; display:flex; flex-wrap:wrap; gap:5px; z-index:18;
   pointer-events:none; max-width:56vw;}
 .res{display:flex; align-items:center; gap:4px; padding:4px 9px 4px 6px; border-radius:999px; font-size:12px; font-weight:700;
   background:rgba(255,250,242,.62); border:1px solid rgba(255,255,255,.7); backdrop-filter:blur(10px); color:var(--ink2);}
@@ -639,7 +639,7 @@ body.salon-sheet #sheet{max-height:50vh; background:rgba(255,251,245,.98);}
 .goalDots{display:flex; gap:3px; flex:0 0 auto;}
 .goalDots i{width:7px; height:7px; border-radius:50%; background:rgba(200,160,110,.3);}
 .goalDots i.on{background:linear-gradient(150deg,#ffd27a,#7ec98a); box-shadow:0 0 0 2px rgba(126,201,138,.25);}
-@media (min-width:900px){ #goalBar{top:calc(96px + var(--safe-t));} }
+@media (min-width:900px){ #goalBar{top:calc(96px + var(--safe-t));} #topbar{right:162px;} }
 body.guide-on #goalBar{opacity:1;}
 /* 튜토리얼 */
 .tutCard{text-align:center; max-width:420px;}
@@ -1097,7 +1097,7 @@ body.indoor #homeChip, body.sailing #homeChip, body.indoor #boardChip{display:no
 #brand .orb{width:21px;height:21px;font-size:12px;}
 #brand b{font-size:12.5px;}
 #phaseChip{font-size:9.5px;padding:2px 6px;}
-#resbar{top:calc(40px + var(--safe-t)); gap:3px; max-width:74vw;}
+#resbar{top:calc(50px + var(--safe-t)); gap:3px; max-width:74vw;}
 .res{padding:2px 6px 2px 4px; font-size:10px; gap:3px; background:rgba(255,250,242,.55);}
 .res i{font-size:10.5px;}
 .res.hp b{font-size:9.5px;}
@@ -1111,7 +1111,7 @@ body.indoor #homeChip, body.sailing #homeChip, body.indoor #boardChip{display:no
 #moreMenu.open{display:flex;}
 #moreMenu button{display:flex; align-items:center; gap:6px; padding:6px 8px; border-radius:9px; font-size:11px; color:#26364a;
   background:rgba(255,255,255,.75); border:1px solid rgba(255,255,255,.9); text-align:left;}
-#goalBar{max-width:min(330px,66vw); padding:5px 9px; gap:6px;}
+#goalBar{max-width:min(300px, calc(100vw - 132px)); margin-left:16px; padding:5px 9px; gap:6px;}
 #goalBar .goalTx b{font-size:10.8px;}
 #goalBar .goalTx small{font-size:9px;}
 #goalIcon{font-size:14px;}
@@ -1129,7 +1129,7 @@ body:not(.guide-on) #goalBar{opacity:0; pointer-events:none;}
 .hbtn{padding:5px 7px; gap:2px;}
 .hbtn i{font-size:15px;} .hbtn span{font-size:8.5px;}
 /* 모바일: 미니맵은 왼쪽 위(자원바 아래)로 — 조이스틱·터치 버튼과 겹치지 않게 */
-body.touch #navGuide{ left:8px; right:auto; top:calc(88px + var(--safe-t)); bottom:auto; width:76px; padding:4px; }
+body.touch #navGuide{ left:8px; right:auto; top:calc(104px + var(--safe-t)); bottom:auto; width:76px; padding:4px; }
 body.touch #miniMap{ width:68px; height:68px; }
 body.touch #navGuide .navTx, body.touch #navGuide .navOpen{ display:none; }
 body.touch #navPick{ width:20px; height:20px; font-size:9px; }
@@ -3455,12 +3455,15 @@ PP.Props = (function () {
       const nm = new THREE.Matrix3().getNormalMatrix(m4);
       if (m.material && m.material.color) c.copy(m.material.color); else c.set('#ffffff');
       if (m.material && m.material.emissive && m.material.emissiveIntensity > 0.05) c.lerp(m.material.emissive, 0.4);
+      /* 이미 병합된 메시(정점색)를 다시 병합할 때 색이 날아가지 않게 정점색을 그대로 물려받는다 */
+      const cAttr = (m.material && m.material.vertexColors && geo.attributes.color) ? geo.attributes.color : null;
       for (let i = 0; i < p.count; i++) {
         v.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(m4);
         posA.push(v.x, v.y, v.z);
         if (nrm) { n.set(nrm.getX(i), nrm.getY(i), nrm.getZ(i)).applyMatrix3(nm).normalize(); norA.push(n.x, n.y, n.z); }
         else norA.push(0, 1, 0);
-        colA.push(c.r, c.g, c.b);
+        if (cAttr) colA.push(cAttr.getX(i), cAttr.getY(i), cAttr.getZ(i));
+        else colA.push(c.r, c.g, c.b);
       }
       if (geo !== m.geometry) geo.dispose();
     });
@@ -4667,7 +4670,7 @@ PP.Props = (function () {
   /* ── 태초 아카데미(학교) 외관 ───────────────────────── */
   function makeSchool() {
     const g = new THREE.Group();
-    const WALL = '#f2e6d4', BRICK = '#c8886a', ROOF = '#8a5a48', TRIM = '#fff7ea';
+    const WALL = '#f7ecdc', BRICK = '#d09a7a', ROOF = '#c4553f', TRIM = '#fff7ea';
     // 2층 본관
     g.add(rbox(11.0, 6.6, 7.6, 0.3, WALL, 0, 3.3, 0));
     g.add(rbox(11.4, 0.26, 8.0, 0.1, TRIM, 0, 3.5, 0));
@@ -6444,6 +6447,152 @@ PP.Props = (function () {
 })();
 
 </script>
+<script>/* town.js */
+/* town.js — 태초마을 격자 시가지 레이아웃 (2026-12-15 레퍼런스 IMG_2573 완전 동기화)
+   · 레퍼런스 사진의 직각 도로망 · 블록 구획 · 구역 배치를 그대로 옮긴 단일 좌표 원본.
+   · 7개 존(광장/상점가/아카데미/수정광산/농장/캠핑/해변)과 모든 시설 좌표가 여기서 나온다.
+   · world.js · sectors.js · zones.js 는 이 파일의 값을 읽어 쓴다(좌표 중복 금지).
+   좌표계: +x = 동, +z = 남, 위에서 볼 때 -z 가 화면 위쪽. */
+window.PP = window.PP || {};
+PP.TOWN = (function () {
+  'use strict';
+
+  /* ── 도로 격자 ─────────────────────────────────────────
+     세로(남북) 도로 x선 6개, 가로(동서) 도로 z선 5개 → 5열 × 4행 블록.
+     아스팔트 8m + 양쪽 인도 1.9m → 블록 안쪽 가장자리는 선에서 6m. */
+  const ROAD_W = 8.0;
+  const GX = [-140, -84, -28, 28, 84, 140];
+  const GZ = [-130, -74, -18, 38, 94];
+  const EDGE = 6.0;
+  const COL = ['A', 'B', 'C', 'D', 'E'];
+
+  function block(c, r) {
+    const x0 = GX[c] + EDGE, x1 = GX[c + 1] - EDGE;
+    const z0 = GZ[r] + EDGE, z1 = GZ[r + 1] - EDGE;
+    return {
+      id: COL[c] + (r + 1), c: c, r: r,
+      x0: x0, x1: x1, z0: z0, z1: z1,
+      cx: (x0 + x1) / 2, cz: (z0 + z1) / 2,
+      w: x1 - x0, d: z1 - z0
+    };
+  }
+  const BLOCKS = {};
+  for (let c = 0; c < 5; c++) for (let r = 0; r < 4; r++) BLOCKS[COL[c] + (r + 1)] = block(c, r);
+
+  /* 블록 안쪽 좌표 헬퍼 — cx/cz 는 블록 중심, ax/az 는 중심 기준 오프셋(-1..1) */
+  function inBlock(id, ax, az) {
+    const b = BLOCKS[id];
+    return { x: b.cx + (ax || 0) * b.w * 0.5, z: b.cz + (az || 0) * b.d * 0.5 };
+  }
+
+  /* ── 시설 앵커 ─────────────────────────────────────────
+     front(+z) 가 도로를 향하도록 yaw 를 준다. yaw 0 = 남쪽 도로를 봄, PI/2 = 동쪽 도로를 봄. */
+  const S = Math.PI / 2;
+  const A = {
+    /* 1행 (북쪽): 수정 동굴 · 캠핑 · 과수원 · 학교 · 놀이터 */
+    CAVE:      { x: -112, z: -100, yaw: 0 },
+    CAMPSITE:  { x: -56, z: -104 },
+    ORCHARD:   { x: 0, z: -104 },
+    SCHOOL:    { x: 56, z: -108, yaw: 0 },
+    PLAY:      { x: 112, z: -104 },      /* 학교 옆 놀이터 */
+    PARK:      { x: 158, z: 40 },        /* 쁘띠 유원지 (관람차·회전목마) */
+
+    /* 2행: 광산 마당 · 상점가(네일/인형뽑기/베이커리) · 마을회관·은행 */
+    REFINERY:  { x: -112, z: -46, yaw: 0 },
+    NAIL:      { x: -68, z: -32, yaw: 0 },
+    CLAW:      { x: -50, z: -32, yaw: 0 },
+    CAFE:      { x: -60, z: -58, yaw: 0 },
+    HALL:      { x: 6, z: -34, yaw: 0 },
+    BANK:      { x: -14, z: -36, yaw: 0 },
+    POST:      { x: 18, z: -52, yaw: 0 },
+
+    /* 3행: 플레이어 집·잡화상·미용실·마라탕 / 중앙 광장 */
+    SHOP:      { x: -38, z: 0, yaw: S },
+    SALON:     { x: -38, z: 14, yaw: S },
+    MALA:      { x: -38, z: 26, yaw: S },
+    PLAZA:     { x: 0, z: 6, r: 17.6 },
+
+    /* 4행 (남쪽): 우리 집 · 보건소 · 연못 공원 · 해변 상점 */
+    HOUSE:     { x: -56, z: 68, yaw: 0 },
+    HOSPITAL:  { x: -112, z: 60, yaw: 0 },
+    POND:      { x: 2, z: 70, r: 5.5, y: -0.34 },
+    MARKET:    { x: -14, z: 82, yaw: 0 },
+    BEACHSHOP: { x: 104, z: 72, yaw: 0 },
+    SKINS:     { x: 122, z: 60, yaw: 0 },
+
+    /* 농장 — D2+E2+D3+E3 를 합친 큰 블록의 밭 시작점 */
+    FARM:      { x: 66, z: -30 },
+
+    /* 해변 · 부두 · 등대 (남동 해안) */
+    BEACH:     { x: 132, z: 104, r: 44 },
+    PIER:      { x: 144, z: 114, yaw: Math.PI * 0.22 },   /* 부두 시작점 */
+    DOCK:      { x: 172, z: 148 },
+    LIGHT:     { x: 180, z: 136 },
+
+    /* 시외 */
+    AIRPORT:   { x: 26, z: 154, yaw: 0 },
+    MUSEUM:    { x: 172, z: -94, yaw: -0.5 },
+    APIARY:    { x: -46, z: 148 },
+    TRAPS:     { x: -6, z: 168 },
+    GROVE:     { x: -176, z: -70 },
+    FIELDS:    { x: -150, z: 110 }
+  };
+
+  /* 주민 집 3채 — A3 블록 서쪽, 동쪽 도로를 바라본다 */
+  const NPC_HOMES = [
+    { x: -104, z: -4, yaw: S },
+    { x: -104, z: 10, yaw: S },
+    { x: -104, z: 24, yaw: S }
+  ];
+
+  /* ── 도로 구간 ─────────────────────────────────────────
+     아스팔트는 교차로까지 길게 깔고(연속), 인도·점선은 교차로 앞에서 끊는다. */
+  function trimmedPts(a, b, trim) {
+    const dx = b.x - a.x, dz = b.z - a.z;
+    const L = Math.hypot(dx, dz) || 1;
+    const ux = dx / L, uz = dz / L;
+    return [
+      { x: a.x + ux * trim, z: a.z + uz * trim },
+      { x: b.x - ux * trim, z: b.z - uz * trim }
+    ];
+  }
+  /* 시가지 격자 도로 목록 — {a, b, w, paved} */
+  function gridSegments() {
+    const segs = [];
+    const zA = GZ[0], zB = GZ[GZ.length - 1];
+    const xA = GX[0], xB = GX[GX.length - 1];
+    /* 세로선 — x=84 는 농장 블록을 가로지르지 않는다 */
+    GX.forEach(function (x, i) {
+      const spans = (i === 4) ? [[zA - 4, GZ[1]], [GZ[3], zB + 4]] : [[zA - 4, zB + 4]];
+      spans.forEach(function (sp) {
+        segs.push({ a: { x: x, z: sp[0] }, b: { x: x, z: sp[1] }, w: ROAD_W, kind: 'grid' });
+      });
+    });
+    /* 가로선 — z=-18 은 농장 블록 안에서 끊는다 */
+    GZ.forEach(function (z, i) {
+      const spans = (i === 2) ? [[xA - 4, 34], [140, xB + 4]] : [[xA - 4, xB + 4]];
+      spans.forEach(function (sp) {
+        if (sp[1] - sp[0] > 1) segs.push({ a: { x: sp[0], z: z }, b: { x: sp[1], z: z }, w: ROAD_W, kind: 'grid' });
+      });
+    });
+    return segs;
+  }
+
+  return {
+    ROAD_W: ROAD_W, EDGE: EDGE, GX: GX, GZ: GZ, BLOCKS: BLOCKS, COL: COL,
+    block: block, inBlock: inBlock, anchors: A, NPC_HOMES: NPC_HOMES,
+    gridSegments: gridSegments, trimmedPts: trimmedPts,
+    /* 자주 쓰는 값 바로가기 */
+    CAVE: A.CAVE, CAMPSITE: A.CAMPSITE, ORCHARD: A.ORCHARD, SCHOOL: A.SCHOOL, PARK: A.PARK, PLAY: A.PLAY,
+    REFINERY: A.REFINERY, NAIL: A.NAIL, CLAW: A.CLAW, CAFE: A.CAFE, HALL: A.HALL, BANK: A.BANK,
+    POST: A.POST, SHOP: A.SHOP, SALON: A.SALON, MALA: A.MALA, PLAZA: A.PLAZA, HOUSE: A.HOUSE,
+    HOSPITAL: A.HOSPITAL, POND: A.POND, MARKET: A.MARKET, BEACHSHOP: A.BEACHSHOP, SKINS: A.SKINS,
+    FARM: A.FARM, BEACH: A.BEACH, PIER: A.PIER, DOCK: A.DOCK, LIGHT: A.LIGHT,
+    AIRPORT: A.AIRPORT, MUSEUM: A.MUSEUM, APIARY: A.APIARY, TRAPS: A.TRAPS, GROVE: A.GROVE
+  };
+})();
+
+</script>
 <script>/* sectors.js */
 /* sectors.js — 태초마을 5섹터 월드 (2026-12-11)
    · 반경 230m 대형 섬을 테마가 확실히 다른 5개 섹터로 나눈다
@@ -6472,7 +6621,7 @@ PP.Sectors = (function () {
     {
       id: 'town', no: 1, icon: '⛲', name: '중앙 광장 & 생활 허브', short: '중앙 광장',
       sub: '분수대 · 시계탑 · 게시판 · 우편함',
-      x: 0, z: 0, r: 26, pad: 18, h: 0.02,
+      x: 0, z: 6, r: 30, pad: 26, h: 0.02,
       grass: '#8cc47a', grass2: '#7fbd70', accent: '#e08a55', accent2: '#f3d9b4',
       roof: '#e6a45f', lamp: '#ffd9a0', ground: '#e7d3b3', path: '#c9a876',
       pattern: 'paver', canopy: '#f0c66f', tree: '#7cbf72'
@@ -6480,7 +6629,7 @@ PP.Sectors = (function () {
     {
       id: 'shop', no: 2, icon: '🛍️', name: '상점가 & 카페·주거 골목', short: '상점가',
       sub: '잡화상 · 베이커리 테라스 · 마이홈',
-      x: 42, z: 4, r: 30, pad: 22, h: 0.02,
+      x: -56, z: -30, r: 40, pad: 34, h: 0.02,
       grass: '#9ccf8e', grass2: '#8cc47d', accent: '#d98a5a', accent2: '#ffe6c9',
       roof: '#e6a45f', lamp: '#ffd9a0', ground: '#ecd9bd', path: '#c9a06a',
       pattern: 'paver', canopy: '#f0c66f', tree: '#7cbf72'
@@ -6488,7 +6637,7 @@ PP.Sectors = (function () {
     {
       id: 'academy', no: 3, icon: '🎓', name: '태초 아카데미 · 학교 존', short: '아카데미',
       sub: '교실 · 운동장 트랙 · 양호실',
-      x: 150, z: -80, r: 52, pad: 24, h: 0.03,
+      x: 84, z: -100, r: 48, pad: 42, h: 0.02,
       grass: '#9ccf92', grass2: '#8cc583', accent: '#7fc3ef', accent2: '#e6f6ff',
       roof: '#bfe3f7', lamp: '#cdeeff', ground: '#d9ecf4', path: '#c9c2b0',
       pattern: 'meadow', canopy: '#9fd4f2', tree: '#79b98a'
@@ -6496,7 +6645,7 @@ PP.Sectors = (function () {
     {
       id: 'mystic', no: 4, icon: '⛏️', name: '수정 동굴 & 절벽 광산', short: '수정 광산',
       sub: '동굴 B1~B3 · 철/은/금/보석 광맥',
-      x: -168, z: -45, r: 56, pad: 26, h: 0.02,
+      x: -112, z: -78, r: 44, pad: 38, h: 0.02,
       grass: '#86a27c', grass2: '#758f6d', accent: '#8a76c8', accent2: '#d9cdf5',
       roof: '#6f5f9e', lamp: '#c9b6ff', ground: '#8e8698', path: '#7d7486',
       pattern: 'obsidian', canopy: '#8a76c8', tree: '#5d8f68'
@@ -6504,7 +6653,7 @@ PP.Sectors = (function () {
     {
       id: 'farm', no: 5, icon: '🌾', name: '농장 & 과수원', short: '농장',
       sub: '텃밭 40칸 · 과수원 · 허수아비',
-      x: -40, z: 142, r: 52, pad: 50, h: 0.04,
+      x: 84, z: -18, r: 62, pad: 56, h: 0.02,
       grass: '#7dc268', grass2: '#6cb75c', accent: '#e7b94c', accent2: '#fff0c2',
       roof: '#f0c766', lamp: '#ffe6a8', ground: '#94c47a', path: '#b99a6b',
       pattern: 'meadow', canopy: '#f2c14e', tree: '#5f9e5a'
@@ -6512,7 +6661,7 @@ PP.Sectors = (function () {
     {
       id: 'camp', no: 6, icon: '🏕️', name: '캠핑장 & 숲속 피크닉', short: '캠핑 숲',
       sub: '텐트 · 모닥불 · 별빛 전구 · 숲길',
-      x: -40, z: -150, r: 50, pad: 48, h: 0.03,
+      x: -56, z: -104, r: 30, pad: 26, h: 0.02,
       grass: '#7fbc6d', grass2: '#6ea95e', accent: '#6f9c5a', accent2: '#eaf3da',
       roof: '#8fae5f', lamp: '#ffe9b0', ground: '#8fbf78', path: '#b09367',
       pattern: 'meadow', canopy: '#7fae5f', tree: '#4f8a52'
@@ -6520,7 +6669,7 @@ PP.Sectors = (function () {
     {
       id: 'carnival', no: 7, icon: '🏖️', name: '해변 · 부두/공항 · 리조트', short: '해변 리조트',
       sub: '모래사장 · 등대 · 낚시 · 공항',
-      x: 105, z: 140, r: 85, pad: 82, h: 0.02,
+      x: 148, z: 118, r: 64, pad: 58, h: 0.02,
       grass: '#9ecf96', grass2: '#8ec086', accent: '#4fb6d8', accent2: '#eaf9ff',
       roof: '#f6b6cc', lamp: '#cdf2ff', ground: '#f0e6cf', path: '#e2d3b4',
       pattern: 'meadow', canopy: '#f3a8c4', tree: '#84c47c'
@@ -6728,48 +6877,26 @@ PP.Sectors = (function () {
   }
 
   /* ── 섹터 바닥 디스크 ───────────────────────────────── */
+  /* 2026-12-15: 격자 시가지 — 큰 색 원판 대신 길가 포장 마당만 남긴다 */
   function buildGrounds() {
-    SECTORS.forEach(function (s) {
+    const apron = function (s, w, d, color, texKind) {
       const g = groupOf(s.id);
-      const t = patternTex(s.pattern).clone();
+      const t = patternTex(texKind || s.pattern).clone();
       t.needsUpdate = true;
-      const rr = s.pad || (s.r - 2);
-      t.repeat.set(Math.max(8, rr * 0.5), Math.max(8, rr * 0.5));
-      const pureGrass = s.pattern === 'meadow';
-      const fade = tex(256, function (x2, sz) {
-        const grd = x2.createRadialGradient(sz / 2, sz / 2, sz * 0.30, sz / 2, sz / 2, sz * 0.5);
-        grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.72, '#ffffff');
-        grd.addColorStop(0.9, '#bbbbbb'); grd.addColorStop(1, '#000000');
-        x2.fillStyle = grd; x2.fillRect(0, 0, sz, sz);
-      });
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(rr, 84),
-        new THREE.MeshStandardMaterial({ map: pureGrass ? t : null, alphaMap: fade, transparent: true,
-          color: pureGrass ? '#ffffff' : (s.id === 'academy' ? '#cfe8f6' : s.id === 'carnival' ? '#f7d6e2' : s.id === 'mystic' ? '#8d8497' : s.id === 'shop' ? '#f0dcc0' : '#efd7b4'),
-          roughness: 0.96, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-      disc.rotation.x = -Math.PI / 2;
-      disc.position.set(s.x, W.groundH(s.x, s.z) + 0.045, s.z);
-      disc.receiveShadow = true;
-      g.add(disc);
-      if (!pureGrass) {
-        const t2 = patternTex(s.pattern).clone();
-        t2.needsUpdate = true;
-        t2.repeat.set(Math.max(10, rr * 0.8), Math.max(10, rr * 0.8));
-        const pat = new THREE.Mesh(new THREE.CircleGeometry(rr - 0.2, 72),
-          new THREE.MeshStandardMaterial({ map: t2, alphaMap: fade, transparent: true, opacity: 0.55, roughness: 1,
-            polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
-        pat.rotation.x = -Math.PI / 2;
-        pat.position.set(s.x, W.groundH(s.x, s.z) + 0.052, s.z);
-        g.add(pat);
-      }
-      // 섹터 테두리 길(밝은 링)
-      const ring = new THREE.Mesh(new THREE.RingGeometry(rr - 0.5, rr + 0.9, 84),
-        new THREE.MeshStandardMaterial({ color: s.accent, roughness: 0.95, transparent: true, opacity: 0.55,
-          polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.set(s.x, W.groundH(s.x, s.z) + 0.052, s.z);
-      ring.receiveShadow = true;
-      g.add(ring);
-    });
+      t.repeat.set(Math.max(6, w * 0.4), Math.max(6, d * 0.4));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
+        new THREE.MeshStandardMaterial({ map: t, color: color, roughness: 0.96, metalness: 0,
+          polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(s.x, W.groundH(s.x, s.z) + 0.05, s.z);
+      m.receiveShadow = true;
+      g.add(m);
+    };
+    const sid = function (id) { return SECTORS.filter(function (q) { return q.id === id; })[0] || null; };
+    const shop = sid('shop');
+    if (shop) apron(shop, 40, 14, '#f0dcc0', 'paver');
+    const mine = sid('mystic');
+    if (mine) apron(mine, 26, 16, '#9c96a2', 'obsidian');
   }
 
   /* ── 섹터 아치(진입로) ──────────────────────────────── */
@@ -6778,6 +6905,7 @@ PP.Sectors = (function () {
     return Math.atan2(-s.x, -s.z);
   }
   function buildArches() {
+    if (true) return;   /* 2026-12-15: 격자 시가지 — 아치 게이트 제거 */
     SECTORS.forEach(function (s, i) {
       if (s.id === 'town') return;
       const g = groupOf(s.id);
@@ -6933,18 +7061,18 @@ PP.Sectors = (function () {
   /* ── 섹터 별 천막 오두막(상점·찻집·공방·안내소) ───────── */
   let huts = [];
   function buildHuts() {
+    /* 2026-12-15: 격자 시가지 블록 안으로 오두막(찻집·직판장·공방·도서관·안내소)을 옮겼다 */
     const list = [
-      { sec: 'town', x: 8, z: 24, yaw: -0.4, name: '🌿 안내소', roof: '#f0c66f', accent: '#e08a55', w: 5.0, d: 3.6 },
-      { sec: 'farm', x: -46, z: 158, yaw: 0.5, name: '🍵 힐링 찻집', roof: '#f2c14e', accent: '#d99b3f', w: 6.0, d: 4.4 },
-      { sec: 'farm', x: -4, z: 162, yaw: -0.6, name: '🥕 농산물 직판장', roof: '#f0c766', accent: '#c8763f', w: 7.0, d: 4.6 },
-      { sec: 'carnival', x: 103, z: 138, yaw: 2.2, name: '🔨 목공 공방', roof: '#f6b6cc', accent: '#e08aa8', w: 5.6, d: 4.2 },
-      { sec: 'carnival', x: 152, z: 72, yaw: -0.9, name: '🍭 기념품 가판대', roof: '#f3a8c4', accent: '#f0c766', w: 4.6, d: 3.4 },
-      { sec: 'academy', x: 116, z: -30, yaw: 2.6, name: '📚 도서관', roof: '#9fd4f2', accent: '#7fc3ef', w: 7.4, d: 5.2 },
-      { sec: 'mystic', x: -186, z: 4, yaw: -1.2, name: '✨ 별가루 전망대', roof: '#8a76c8', accent: '#6f5f9e', w: 5.4, d: 4.0 },
-      /* 7존 개편 — 상점가 베이커리 · 캠핑 숲속 쉼터 · 해변 리조트 안내소 */
-      { sec: 'shop', x: 56, z: 14, yaw: 2.5, name: '🥐 베이커리 찻집', roof: '#e8b273', accent: '#d98a5a', w: 6.2, d: 4.4 },
-      { sec: 'camp', x: -34, z: -142, yaw: 1.25, name: '🏕️ 숲속 쉼터', roof: '#8fae5f', accent: '#6f9c5a', w: 6.0, d: 4.2 },
-      { sec: 'carnival', x: 88, z: 168, yaw: 0.4, name: '🏨 리조트 안내소', roof: '#6fc4d8', accent: '#4fb6d8', w: 6.4, d: 4.4 }
+      { sec: 'town', x: 15.0, z: 28.0, yaw: -0.5, name: '🌿 안내소', roof: '#f0c66f', accent: '#e08a55', w: 5.0, d: 3.6 },
+      { sec: 'farm', x: -12.0, z: 58.0, yaw: 0.2, name: '🍵 힐링 찻집', roof: '#f2c14e', accent: '#d99b3f', w: 6.0, d: 4.4 },
+      { sec: 'farm', x: 44.0, z: -14.0, yaw: 1.5, name: '🥕 농산물 직판장', roof: '#f0c766', accent: '#c8763f', w: 7.0, d: 4.6 },
+      { sec: 'carnival', x: 126.0, z: 82.0, yaw: 0.1, name: '🔨 목공 공방', roof: '#f6b6cc', accent: '#e08aa8', w: 5.6, d: 4.2 },
+      { sec: 'carnival', x: 120.0, z: 94.0, yaw: 0.4, name: '🍭 기념품 가판대', roof: '#f3a8c4', accent: '#f0c766', w: 4.6, d: 3.4 },
+      { sec: 'academy', x: 70.0, z: -92.0, yaw: 0.0, name: '📚 도서관', roof: '#9fd4f2', accent: '#7fc3ef', w: 7.4, d: 5.2 },
+      { sec: 'mystic', x: -96.0, z: -84.0, yaw: 0.3, name: '✨ 별가루 전망대', roof: '#8a76c8', accent: '#6f5f9e', w: 5.4, d: 4.0 },
+      { sec: 'camp', x: -44.0, z: -92.0, yaw: 0.5, name: '🏕️ 숲속 쉼터', roof: '#8fae5f', accent: '#6f9c5a', w: 6.0, d: 4.2 },
+      { sec: 'shop', x: -72.0, z: -58.0, yaw: 0.0, name: '🥐 베이커리 찻집', roof: '#e8b273', accent: '#d98a5a', w: 6.2, d: 4.4 },
+      { sec: 'carnival', x: 146.0, z: 112.0, yaw: 0.4, name: '🏨 리조트 안내소', roof: '#6fc4d8', accent: '#4fb6d8', w: 6.4, d: 4.4 }
     ];
     list.forEach(function (h, i) {
       const s = sector(h.sec);
@@ -8511,29 +8639,63 @@ PP.Zones = (function () {
   /* ── 컨셉 상점: 네일 아트샵 · 인형뽑기방 ───────────── */
   let nailShop = null, clawShop = null, clawState = null;
   function conceptShop(opts) {
+    /* 레퍼런스 상점가 — 작은 몸체 + 박공지붕 + 줄무늬 차양 + 큰 진열창 + 간판 */
     const g = new THREE.Group();
-    /* 몸체 */
-    g.add(box(opts.w, opts.h, opts.d, opts.wall, 0, opts.h / 2, 0));
-    /* 지붕 */
-    g.add(box(opts.w + 0.5, 0.35, opts.d + 0.5, opts.roof, 0, opts.h + 0.12, 0));
-    g.add(box(opts.w * 0.7, 0.5, opts.d * 0.7, opts.roof2 || opts.roof, 0, opts.h + 0.45, 0));
-    /* 유리 정면 */
-    g.add(box(opts.w * 0.62, opts.h * 0.5, 0.12, '#cdeaf5', 0, opts.h * 0.44, opts.d / 2 + 0.02));
-    g.add(box(0.16, opts.h * 0.62, 0.16, opts.trim || '#ffffff', -opts.w * 0.31, opts.h * 0.42, opts.d / 2 + 0.05));
-    g.add(box(0.16, opts.h * 0.62, 0.16, opts.trim || '#ffffff', opts.w * 0.31, opts.h * 0.42, opts.d / 2 + 0.05));
-    /* 차양 — 줄무늬 */
+    const w = opts.w, d = opts.d, h = opts.h;
+    /* 외벽 */
+    g.add(box(w, h, d, opts.wall, 0, h / 2, 0));
+    /* 바닥 석재 띠 */
+    g.add(box(w + 0.3, 0.26, d + 0.3, '#e8ddc8', 0, 0.13, 0));
+    /* 모서리 기둥 */
+    [-1, 1].forEach(function (sx) {
+      [-1, 1].forEach(function (sz) {
+        g.add(box(0.22, h, 0.22, opts.trim || '#ffffff', sx * (w / 2 - 0.11), h / 2, sz * (d / 2 - 0.11)));
+      });
+    });
+    /* 지붕 — 네모난 지붕(피라미드) */
+    const roofGeo = new THREE.ConeGeometry(1, 1, 4);
+    roofGeo.rotateY(Math.PI / 4);
+    const roof = new THREE.Mesh(roofGeo, mat(opts.roof, { flatShading: true }));
+    roof.scale.set((w + 0.9) / Math.SQRT2, 1.5, (d + 0.9) / Math.SQRT2);
+    roof.position.set(0, h + 0.75, 0);
+    roof.castShadow = true; roof.receiveShadow = true;
+    g.add(roof);
+    g.add(cyl(0.06, 0.06, 0.5, '#c9b48f', w * 0.24, h + 1.55, -d * 0.18, 6));
+    /* 지붕 아래 띠 */
+    g.add(box(w + 0.5, 0.24, d + 0.5, opts.trim || '#ffffff', 0, h + 0.02, 0));
+    /* 진열창 — 큰 유리 + 흰 창틀 */
+    g.add(box(w * 0.58, h * 0.46, 0.14, '#d8eef8', -w * 0.15, h * 0.44, d / 2 + 0.02));
+    g.add(box(w * 0.6, 0.1, 0.18, '#ffffff', -w * 0.15, h * 0.68, d / 2 + 0.03));
+    g.add(box(w * 0.6, 0.1, 0.18, '#ffffff', -w * 0.15, h * 0.21, d / 2 + 0.03));
+    g.add(box(0.09, h * 0.5, 0.18, '#ffffff', -w * 0.15, h * 0.44, d / 2 + 0.03));
+    /* 문 */
+    g.add(box(1.0, 2.0, 0.16, opts.trim || '#ffffff', w * 0.33, 1.0, d / 2 + 0.03));
+    g.add(box(0.82, 1.86, 0.12, opts.door || '#a97f5a', w * 0.33, 0.98, d / 2 + 0.06));
+    g.add(sph(0.06, '#ffd76a', w * 0.33 + 0.28, 1.0, d / 2 + 0.14, 8));
+    /* 줄무늬 차양 — 창 위로 비스듬히 */
     for (let i = 0; i < 7; i++) {
-      const aw = box(opts.w / 7, 0.1, 0.9, i % 2 ? opts.awning2 : opts.awning, -opts.w / 2 + opts.w / 7 * (i + 0.5), opts.h * 0.78, opts.d / 2 + 0.42);
-      aw.rotation.x = 0.22;
+      const aw = box(w * 0.62 / 7, 0.09, 0.92, i % 2 ? opts.awning2 : opts.awning,
+        -w * 0.31 + w * 0.62 / 7 * (i + 0.5) - w * 0.15, h * 0.78, d / 2 + 0.44);
+      aw.rotation.x = 0.3;
       g.add(aw);
     }
-    /* 간판 */
-    const sg = P().signBoard(opts.name, opts.w * 0.86, 0.62, { fg: opts.signFg || '#5a3f66', bg: opts.signBg || '#fff2fa', size: 104, accent: opts.accent });
+    g.add(box(w * 0.66, 0.1, 0.16, opts.accent || opts.awning, -w * 0.15, h * 0.86, d / 2 + 0.06));
+    /* 간판 — 차양 위 */
+    const sg = P().signBoard(opts.name, w * 0.72, 0.56, { fg: opts.signFg || '#5a3f66', bg: opts.signBg || '#fff2fa', size: 104, accent: opts.accent });
     if (sg) {
-      sg.position.set(0, opts.h + 0.05, opts.d / 2 + 0.28);
+      sg.position.set(0, h + 0.42, d / 2 + 0.3);
       sg.userData.skipMerge = true;
       g.add(sg);
     }
+    /* 옆면 작은 창 + 화분 */
+    [-1, 1].forEach(function (sx) {
+      g.add(box(0.1, 0.9, 0.9, '#d8eef8', sx * (w / 2 + 0.01), h * 0.5, 0));
+      const pot = cyl(0.2, 0.16, 0.28, '#e8b48a', sx * (w / 2 + 0.35), 0.14, d * 0.28, 10);
+      g.add(pot);
+      g.add(sph(0.2, '#8ecf86', sx * (w / 2 + 0.35), 0.38, d * 0.28, 8));
+    });
+    /* 입구 매트 */
+    g.add(box(1.4, 0.04, 0.7, '#d9c8a8', w * 0.33, 0.03, d / 2 + 0.6));
     return g;
   }
   /* 건물용 자리 찾기 — 도로변에 정면을 둘 수 있게 도로 이격 규칙은 적용하지 않는다 */
@@ -8553,10 +8715,13 @@ PP.Zones = (function () {
     return null;
   }
   function buildConceptShops() {
-    /* 네일 아트샵 — 파스텔 핑크·민트 */
-    const ns = spotForBuilding(20, 26, 3.0);
+    /* 네일 아트샵 — 파스텔 핑크·민트 (B2 블록 남쪽, 인형뽑기방과 나란히) */
+    const TA = (PP.TOWN && PP.TOWN.anchors) || {};
+    const nsA = TA.NAIL || { x: -68, z: -32, yaw: 0 };
+    const csA = TA.CLAW || { x: -50, z: -32, yaw: 0 };
+    const ns = { x: nsA.x, z: nsA.z };
     if (ns) {
-      const g = conceptShop({ w: 7.2, h: 3.6, d: 5.4, wall: '#ffd9e8', roof: '#f7b6d2', roof2: '#f9a8c8',
+      const g = conceptShop({ w: 6.2, h: 3.1, d: 4.6, wall: '#ffd9e8', roof: '#f7b6d2', roof2: '#f9a8c8',
         awning: '#f9b8d0', awning2: '#fff4f8', trim: '#ffffff', name: '💅 네일 아트샵', accent: '#f28ab2',
         signBg: '#fff4f9', signFg: '#a4457a' });
       /* 유리 앞 네일 테이블 + 젤램프 + 진열장 */
@@ -8573,15 +8738,16 @@ PP.Zones = (function () {
       }
       g.add(box(1.4, 1.6, 0.4, '#ffeaf4', -2.4, 1.0, 3.2));
       for (let i = 0; i < 4; i++) g.add(cyl(0.09, 0.09, 0.14, ['#ff9fc4', '#8fe0d0', '#ffd48f', '#c8a6ff'][i], -2.8 + i * 0.3, 1.5, 3.0, 8));
-      W().boxAt(ns.x, ns.z, 3.8, 3.0, Math.atan2(-ns.x, -ns.z) + Math.PI, 'nailshop');
-      nailShop = { x: ns.x, z: ns.z };
-      try { addMerged(g, ns.x, ns.z, Math.atan2(-ns.x, -ns.z) + Math.PI); }
+      const nyaw = nsA.yaw || 0;
+      W().boxAt(nsA.x, nsA.z, 3.3, 2.5, nyaw, 'nailshop');
+      nailShop = { x: nsA.x, z: nsA.z };
+      try { addMerged(g, nsA.x, nsA.z, nyaw); }
       catch (e) { console.warn('[zones:nail-merge]', e); }
     }
     /* 인형뽑기방 — 네온 퍼플 */
-    const cs = spotForBuilding(33, 22, 3.0);
+    const cs = { x: csA.x, z: csA.z };
     if (cs) {
-      const g = conceptShop({ w: 7.6, h: 3.8, d: 5.6, wall: '#c9b6ff', roof: '#8f6fe0', roof2: '#7a5ad0',
+      const g = conceptShop({ w: 6.6, h: 3.3, d: 4.8, wall: '#c9b6ff', roof: '#8f6fe0', roof2: '#7a5ad0',
         awning: '#9b7cf0', awning2: '#e8dcff', trim: '#f2ecff', name: '🎪 인형뽑기방', accent: '#7a5ad0',
         signBg: '#f3ecff', signFg: '#4b2f80' });
       /* 크레인 집게 머신 2대 (유리 상자 + 집게 + 인형) */
@@ -8614,9 +8780,10 @@ PP.Zones = (function () {
         m.userData.idx = k;
         g.add(m);
       }
-      W().boxAt(cs.x, cs.z, 4.0, 3.1, Math.atan2(-cs.x, -cs.z) + Math.PI, 'clawshop');
-      clawShop = { x: cs.x, z: cs.z };
-      try { addMerged(g, cs.x, cs.z, Math.atan2(-cs.x, -cs.z) + Math.PI); }
+      const cyaw = csA.yaw || 0;
+      W().boxAt(csA.x, csA.z, 3.5, 2.6, cyaw, 'clawshop');
+      clawShop = { x: csA.x, z: csA.z };
+      try { addMerged(g, csA.x, csA.z, cyaw); }
       catch (e) { console.warn('[zones:claw-merge]', e); }
     }
   }
@@ -8625,8 +8792,9 @@ PP.Zones = (function () {
   function buildShopStreet() {
     const z = zoneById('shop');
     const terrace = new THREE.Group(), alley = new THREE.Group(), planters = new THREE.Group();
-    /* 베이커리 테라스 — 파라솔 테이블 3개 + 벤치 */
-    const spots = [[48, 10], [52, 4], [45, 16]];
+    /* 베이커리 테라스 — 카페 앞 파라솔 테이블 3개 + 벤치 */
+    const CF = ((PP.TOWN && PP.TOWN.CAFE) || { x: -60, z: -58 });
+    const spots = [[CF.x - 9, CF.z + 5], [CF.x + 9, CF.z + 5], [CF.x, CF.z + 10]];
     spots.forEach(function (p, i) {
       const sp0 = spotNear(p[0], p[1], 0.8, 5, 1.3, i * 2);
       if (!sp0) return;
@@ -8656,7 +8824,7 @@ PP.Zones = (function () {
       benches.push({ x: x, z: zz });
     });
     /* 주거 골목 — 작은 집 4채(마이홈 인테리어 입구 안내) */
-    const homes = [[60, -4, 0.5], [66, 6, -0.4], [58, -14, 0.9], [64, 16, 2.4]];
+    const homes = [[-72, -6, 0.1], [-44, -6, -0.1], [-72, 80, 0.06], [-40, 52, 0.2]];
     homes.forEach(function (h, i) {
       const sp0 = spotNear(h[0], h[1], 0.8, 6, 3.0, i * 1.6);
       if (!sp0) return;
@@ -8697,7 +8865,9 @@ PP.Zones = (function () {
   /* ── ③ 태초 아카데미 · 학교 존 ─────────────────────── */
   function buildAcademyYard() {
     const z = zoneById('academy');
-    const sx = 150, sz = -86;
+    const PK = ((PP.TOWN && PP.TOWN.PLAY) || { x: 112, z: -104 });
+    const SC = ((PP.TOWN && PP.TOWN.SCHOOL) || { x: 56, z: -108 });
+    const sx = PK.x, sz = PK.z;
     /* 운동장 트랙 — 붉은 타원 + 흰 레인 라인 */
     const track = new THREE.Group();
     const tg = new THREE.RingGeometry(11.5, 14.6, 64);
@@ -8725,17 +8895,17 @@ PP.Zones = (function () {
 
     /* 학교 마당 — 교실 앞 타일 마당 (잔디 위에 얹는다) */
     (function () {
-      const yx = 128, yz = -88;
+      const yx = SC.x, yz = SC.z + 13.5;
       const y = W().groundH(yx, yz);
       const mat0 = new THREE.MeshStandardMaterial({ color: '#e8eef2', roughness: 0.94,
         polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-      const yard = new THREE.Mesh(new THREE.PlaneGeometry(20, 13), mat0);
+      const yard = new THREE.Mesh(new THREE.PlaneGeometry(22, 14), mat0);
       yard.rotation.x = -Math.PI / 2;
       yard.position.set(yx, y + 0.07, yz);
       yard.receiveShadow = true;
       G.add(yard);
       for (let i = 0; i < 5; i++) {
-        const line = new THREE.Mesh(new THREE.PlaneGeometry(20, 0.06), new THREE.MeshBasicMaterial({ color: '#cfdae2' }));
+        const line = new THREE.Mesh(new THREE.PlaneGeometry(22, 0.06), new THREE.MeshBasicMaterial({ color: '#cfdae2' }));
         line.rotation.x = -Math.PI / 2;
         line.position.set(yx, y + 0.075, yz - 5 + i * 2.6);
         G.add(line);
@@ -8772,8 +8942,8 @@ PP.Zones = (function () {
 
     /* 교실·공예실·도서관·양호실 안내 표지 (입구 트리거는 기존 학교·도서관·병원 건물이 맡는다) */
     const signs = [
-      { t: '🏫 교실 · 공예실', x: sx - 9, z: sz + 17, a: 0.3 },
-      { t: '📚 도서관', x: 116, z: -20, a: 1.2 },
+      { t: '🏫 교실 · 공예실', x: SC.x - 10, z: SC.z + 17, a: 0.3 },
+      { t: '📚 도서관', x: SC.x + 14, z: SC.z + 16, a: 1.2 },
       { t: '🏥 양호실', x: 168, z: -38, a: 0.4 }
     ];
     signs.forEach(function (s) {
@@ -8956,10 +9126,10 @@ PP.Zones = (function () {
   function buildCamp() {
     const z = zoneById('camp');
     const zc = zoneById('camp');
-    const cx = zc.x - 5, cz = zc.z - 6;
+    const cx = zc.x - 3, cz = zc.z - 6;
     const grp = new THREE.Group();
-    /* 텐트 2개 */
-    [[-52, -158, 0.5], [-48, -140, -0.9]].forEach(function (t, i) {
+    /* 텐트 3동 — 모닥불을 둘러선다 (레퍼런스 캠핑장) */
+    [[cx - 12, cz + 3, 0.5], [cx + 11, cz + 5, -0.9], [cx + 1, cz - 14, 0.15]].forEach(function (t, i) {
       const sp0 = spotNear(t[0], t[1], 0.6, 3.0, 2.3, i * 2.2);
       if (!sp0) return;
       if (Math.hypot(sp0.x - cx, sp0.z - cz) < 6) return;   /* 모닥불 자리는 비워 둔다 */
@@ -9099,107 +9269,711 @@ PP.Zones = (function () {
     zoneSign(z, 7.4, '텐트 · 모닥불 · 숲길 산책');
   }
 
-  /* ── ⑦ 해변 · 부두/공항 · 리조트 ─────────────────────── */
+  /* ── ⑦ 해변 · 나무 부두 · 등대 (레퍼런스 남동 해안) ─── */
+  function makeSandTex() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const x = c.getContext('2d');
+    x.fillStyle = '#f4e6c6'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 560; i++) {
+      x.fillStyle = ['#e9d7b4', '#faf0d8', '#dfcda6'][i % 3];
+      x.beginPath(); x.arc(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2.4, 0, 6.3); x.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(7, 7);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
   function buildCoast() {
     const z = zoneById('carnival');
+    const TB = (PP.TOWN && PP.TOWN.BEACH) || { x: 132, z: 104 };
+    const TS = (PP.TOWN && PP.TOWN.PIER) || { x: 150, z: 122 };
+    const TD = (PP.TOWN && PP.TOWN.DOCK) || { x: 170, z: 150 };
     const grp = new THREE.Group();
-    /* 모래사장 전환대 — 부드러운 원형 모래 (알파 페이드) */
-    const sandC = document.createElement('canvas');
-    sandC.width = sandC.height = 256;
-    const sx2 = sandC.getContext('2d');
-    sx2.fillStyle = '#f2e3c2'; sx2.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 500; i++) {
-      sx2.fillStyle = ['#e8d6b2', '#f7ecd2', '#dbc9a4'][i % 3];
-      sx2.beginPath(); sx2.arc(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2.4, 0, 6.3); sx2.fill();
-    }
-    const sandTex = new THREE.CanvasTexture(sandC);
-    sandTex.wrapS = sandTex.wrapT = THREE.RepeatWrapping;
-    sandTex.repeat.set(9, 9);
+    /* 1) 모래사장 — 부드러운 알파 페이드 원판 3장 */
+    const sandTex = makeSandTex();
     const fadeC = document.createElement('canvas');
     fadeC.width = fadeC.height = 256;
     const fx2 = fadeC.getContext('2d');
-    const grd = fx2.createRadialGradient(128, 128, 96, 128, 128, 128);
-    grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.62, '#ffffff');
-    grd.addColorStop(0.86, '#bbbbbb'); grd.addColorStop(1, '#000000');
+    const grd = fx2.createRadialGradient(128, 128, 88, 128, 128, 128);
+    grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.58, '#ffffff');
+    grd.addColorStop(0.84, '#b8b8b8'); grd.addColorStop(1, '#000000');
     fx2.fillStyle = grd; fx2.fillRect(0, 0, 256, 256);
     const fadeTex = new THREE.CanvasTexture(fadeC);
-    const beachSpots = [[62, 186, 26], [28, 196, 20], [92, 172, 22]];
-    beachSpots.forEach(function (b) {
-      const y = W().groundH(b[0], b[1]);
-      if (y < -0.2) return;
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(b[2], 44),
+    const beachSpots = [[TB.x + 2, TB.z + 8, 52], [TB.x - 34, TB.z - 18, 26], [TB.x + 34, TB.z + 34, 24]];
+    beachSpots.forEach(function (b2) {
+      const y = W().groundH(b2[0], b2[1]);
+      if (y < -0.9) return;
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(b2[2], 52),
         new THREE.MeshStandardMaterial({ map: sandTex, alphaMap: fadeTex, transparent: true, roughness: 1,
           polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
       disc.rotation.x = -Math.PI / 2;
-      disc.position.set(b[0], y + 0.06, b[1]);
+      disc.position.set(b2[0], y + 0.08, b2[1]);
       disc.receiveShadow = true;
       G.add(disc);
     });
-    /* 파라솔 + 비치 체어 + 타월 */
+    /* 2) 파라솔 + 비치 체어 + 타월 — 모래 위 고정 배치 (레퍼런스) */
     const beach = new THREE.Group();
-    for (let i = 0; i < 4; i++) {
-      const a = 0.5 + i * 0.42;
-      const rr = 186 - (i % 2) * 6;
-      const x0 = 40 + Math.cos(a) * rr * 0.55, zz0 = 30 + Math.sin(a) * rr;
-      const sp0 = spotNear(x0, zz0, 1.0, 7, 1.4, a);
-      if (!sp0) continue;
-      const x = sp0.x, zz = sp0.z;
+    const PARAS = [[-26, -12], [-14, 2], [2, -18], [10, 8], [22, -2], [30, 16], [-4, 18], [16, 28], [-30, 14], [26, 32]];
+    PARAS.forEach(function (pr, i) {
+      const x = TB.x + pr[0], zz = TB.z + pr[1];
+      const gy = W().groundH(x, zz);
+      if (gy < -0.55) return;
       const g = new THREE.Group();
-      g.add(cyl(0.045, 0.055, 2.3, '#e8dcc4', 0, 1.15, 0, 8));
-      const top = cone(1.5, 0.7, ['#f2a0bd', '#8fd8f0', '#ffd166', '#a6e0a0'][i % 4], 0, 2.35, 0, 10);
-      g.add(top);
-      /* 비치 체어 */
+      g.add(cyl(0.045, 0.055, 2.4, '#e8dcc4', 0, 1.2, 0, 8));
+      g.add(cone(1.55, 0.72, ['#f2a0bd', '#8fd8f0', '#ffd166', '#a6e0a0', '#ffb38a'][i % 5], 0, 2.42, 0, 10));
       const ch = new THREE.Group();
-      ch.position.set(1.4, 0, 0.4);
-      ch.rotation.y = -a;
-      ch.add(box(0.62, 0.08, 1.5, '#f6efe0', 0, 0.3, 0));
-      const back = box(0.62, 0.08, 0.7, '#f6efe0', 0, 0.52, -0.72);
+      ch.position.set(1.5, 0, 0.4);
+      ch.rotation.y = -i * 0.7;
+      ch.add(box(0.64, 0.09, 1.55, '#f8f2e4', 0, 0.32, 0));
+      const back = box(0.64, 0.09, 0.72, '#f8f2e4', 0, 0.56, -0.74);
       back.rotation.x = 0.6;
       ch.add(back);
-      [[-0.25, -0.6], [0.25, -0.6], [-0.25, 0.6], [0.25, 0.6]].forEach(function (q) {
-        ch.add(cyl(0.03, 0.03, 0.3, '#d8cbb0', q[0], 0.15, q[1], 6));
+      [[-0.26, -0.62], [0.26, -0.62], [-0.26, 0.62], [0.26, 0.62]].forEach(function (q) {
+        ch.add(cyl(0.03, 0.03, 0.32, '#d8cbb0', q[0], 0.16, q[1], 6));
       });
       g.add(ch);
-      /* 타월 */
-      const tw = box(0.75, 0.03, 1.3, ['#f2a0bd', '#8fd8f0', '#ffd166'][i % 3], -1.3, 0.05, 0.2);
+      const tw = box(0.78, 0.04, 1.35, ['#f2a0bd', '#8fd8f0', '#ffd166'][i % 3], -1.35, 0.06, 0.2);
       tw.rotation.y = 0.3;
       g.add(tw);
-      addMerged(g, x, zz, a);
+      g.position.set(x, gy, zz);
+      beach.add(g);
       W().solidAt(x, zz, 0.7, 'parasol');
-    }
-    /* 리조트 데크 + 해먹 */
-    const deckPts = [[74, 160], [80, 150]];
-    deckPts.forEach(function (d, i) {
-      const sp0 = spotNear(d[0], d[1], 1.0, 8, 2.8, i * 2.4);
-      if (!sp0) return;
-      d = [sp0.x, sp0.z];
+    });
+    /* 3) 야자수 — 모래 위 고정 배치 */
+    function makePalm(i) {
       const g = new THREE.Group();
-      for (let k = 0; k < 6; k++) {
-        g.add(box(0.16, 0.1, 5.2, k % 2 ? '#e0a86a' : '#d69a5c', -2.2 + k * 0.9, 0.12, 0));
+      let cx2 = 0, cz2 = 0;
+      for (let k = 0; k < 5; k++) {
+        g.add(cyl(0.16 - k * 0.012, 0.2 - k * 0.012, 1.25, k % 2 ? '#b98a5a' : '#ab7c4e', cx2, 0.6 + k * 1.15, cz2, 7));
+        cx2 += 0.16 + k * 0.04;
+        cz2 += 0.08;
       }
-      g.add(box(5.4, 0.16, 0.18, '#c98a4a', 0, 0.1, 2.6));
-      g.add(box(5.4, 0.16, 0.18, '#c98a4a', 0, 0.1, -2.6));
-      /* 해먹 */
-      [-2.2, 2.2].forEach(function (ox) { g.add(cyl(0.09, 0.11, 2.4, '#8a5f3e', ox, 1.2, 1.8, 8)); });
-      const hm = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.0, 8, 1), mat('#f3d9a8', { side: THREE.DoubleSide }));
-      hm.rotation.x = -Math.PI / 2;
-      hm.position.set(0, 1.6, 1.8);
-      g.add(hm);
-      addMerged(g, d[0], d[1], i ? 0.9 : 0.2);
-    });
-    /* 부두로 이어지는 목재 데크 길 */
-    const pier = new THREE.Group();
-    for (let i = 0; i < 12; i++) {
-      const y = 0.1;
-      pier.add(box(2.6, 0.12, 0.9, i % 2 ? '#d8a56a' : '#c9934f', 0, y, -i * 1.0));
+      for (let k = 0; k < 7; k++) {
+        const a = k / 7 * Math.PI * 2 + i * 0.4;
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.34, 2.5, 4, 1, true), mat(k % 2 ? '#5fae5a' : '#6fbf63', { side: THREE.DoubleSide }));
+        leaf.position.set(cx2 + Math.cos(a) * 1.0, 5.6, cz2 + Math.sin(a) * 1.0);
+        leaf.rotation.z = Math.cos(a) * 1.15;
+        leaf.rotation.x = -Math.sin(a) * 1.15;
+        leaf.rotation.y = -a;
+        g.add(leaf);
+      }
+      for (let k = 0; k < 3; k++) {
+        g.add(sph(0.16, '#8a6a3a', cx2 + Math.cos(k * 2.1) * 0.3, 5.35, cz2 + Math.sin(k * 2.1) * 0.3, 8));
+      }
+      return g;
     }
-    [[-1.3, 0], [1.3, 0], [-1.3, -11], [1.3, -11]].forEach(function (o) {
-      pier.add(cyl(0.12, 0.14, 1.4, '#8a6a4a', o[0], 0.7, o[1], 8));
+    const PALMS = [[-42, 6], [-32, -20], [24, -20], [38, 0], [8, 34], [-18, -30], [-48, 26]];
+    PALMS.forEach(function (pp, i) {
+      const x = TB.x + pp[0], zz = TB.z + pp[1];
+      const gy = W().groundH(x, zz);
+      if (gy < -0.6) return;
+      const m = P().mergeGroup(makePalm(i));
+      m.position.set(x, gy, zz);
+      m.rotation.y = i * 1.1;
+      beach.add(m);
+      W().solidAt(x, zz, 0.5, 'palm');
     });
-    addMerged(pier, 58, 178, 0.9);
-    /* 해변 낚시 포인트 2곳 (기존 바닷가 낚시 5곳에 더한다) */
+    if (beach.children.length) addMerged(beach, 0, 0, 0);
+    /* 5) 나무 부두 — 해변에서 바다로 뻗는 T자 데크 */
+    const dx = TD.x - TS.x, dz = TD.z - TS.z;
+    const L = Math.hypot(dx, dz) || 1;
+    const ux = dx / L, uz = dz / L;
+    const px = -uz, pz = ux;
+    const deckW = 4.6, planks = Math.floor(L / 1.15);
+    const pierG = new THREE.Group();
+    for (let i = 0; i < planks; i++) {
+      const t = i / planks;
+      const cxp = TS.x + ux * (t * L), czp = TS.z + uz * (t * L);
+      const p = box(deckW, 0.16, 1.06, i % 2 ? '#d9a96a' : '#c9924e', cxp, 0.92, czp);
+      p.rotation.y = Math.atan2(ux, uz);
+      pierG.add(p);
+    }
+    /* T자 머리 */
+    const headLen = 13.0;
+    for (let i = 0; i < 11; i++) {
+      const t = i / 11 - 0.5;
+      const cxp = TD.x + px * headLen * t, czp = TD.z + pz * headLen * t;
+      const p = box(1.15, 0.16, 5.0, i % 2 ? '#d9a96a' : '#c9924e', cxp, 0.92, czp);
+      p.rotation.y = Math.atan2(px, pz);
+      pierG.add(p);
+    }
+    /* 말뚝 — 양쪽으로 */
+    for (let i = 0; i <= planks; i += 2) {
+      const t = i / planks;
+      const cxp = TS.x + ux * (t * L), czp = TS.z + uz * (t * L);
+      [-1, 1].forEach(function (sd) {
+        const x = cxp + px * (deckW * 0.5) * sd, zz = czp + pz * (deckW * 0.5) * sd;
+        const y = W().groundH(x, zz);
+        pierG.add(cyl(0.15, 0.17, Math.max(1.2, 1.0 - y), '#8a6a4a', x, (y + 0.95) / 2, zz, 8));
+      });
+    }
+    /* 난간 — 데크 양옆 */
+    [-1, 1].forEach(function (sd) {
+      for (let i = 0; i < planks - 1; i++) {
+        const t0 = i / planks, t1 = (i + 1) / planks;
+        const x0 = TS.x + ux * (t0 * L) + px * deckW * 0.5 * sd, z0 = TS.z + uz * (t0 * L) + pz * deckW * 0.5 * sd;
+        const x1 = TS.x + ux * (t1 * L) + px * deckW * 0.5 * sd, z1 = TS.z + uz * (t1 * L) + pz * deckW * 0.5 * sd;
+        const rail = box(0.1, 0.1, Math.hypot(x1 - x0, z1 - z0), '#a9764a', (x0 + x1) / 2, 1.85, (z0 + z1) / 2);
+        rail.rotation.y = Math.atan2(x1 - x0, z1 - z0);
+        pierG.add(rail);
+        if (i % 3 === 0) pierG.add(cyl(0.07, 0.07, 1.0, '#a9764a', x0, 1.45, z0, 6));
+      }
+    });
+    /* 데크 위 파라솔·선베드 */
+    [[TD.x - px * 3.2, TD.z - pz * 3.2], [TD.x + px * 3.4, TD.z + pz * 3.4]].forEach(function (p, i) {
+      const g = new THREE.Group();
+      g.add(cyl(0.05, 0.06, 2.5, '#f2e6cc', 0, 1.25, 0, 8));
+      g.add(cone(1.5, 0.7, i ? '#8fd8f0' : '#f2a0bd', 0, 2.45, 0, 10));
+      g.add(box(0.66, 0.1, 1.55, '#f8f2e4', 1.35, 1.2, 0));
+      g.add(box(0.66, 0.1, 0.7, '#f8f2e4', 1.35, 1.42, -0.7));
+      g.position.set(p[0], 1.0, p[1]);
+      pierG.add(g);
+    });
+    addMerged(pierG, 0, 0, 0, { noShadow: true });
+    /* 6) 정박 보트 2척 + 등대 바위섬 */
+    function mooredBoat(x, z, yaw, hull) {
+      const b = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.85, 2.6, 6, 12), mat(hull || '#f8f6ef'));
+      body.rotation.z = Math.PI / 2;
+      body.scale.set(1, 1, 0.55);
+      b.add(body);
+      b.add(box(1.5, 0.7, 0.7, '#eae4d4', 0, 0.42, 0));
+      b.add(box(1.7, 0.1, 0.9, '#c9d8e2', 0, 0.82, 0));
+      b.add(cyl(0.05, 0.05, 1.5, '#b9a98c', 0, 1.2, 0, 6));
+      const gy = Math.max(W().groundH(x, z), -0.3);
+      b.position.set(x, gy + 0.28, z);
+      b.rotation.y = yaw;
+      G.add(b);
+      return b;
+    }
+    mooredBoat(TD.x - px * 6.4 - ux * 3.0, TD.z - pz * 6.4 - uz * 3.0, Math.atan2(ux, uz), '#f8f6ef');
+    mooredBoat(TD.x + px * 6.8 - ux * 4.5, TD.z + pz * 6.8 - uz * 4.5, Math.atan2(ux, uz) + 0.25, '#e8f2f8');
+    mooredBoat(TD.x - px * 3.2 - ux * 14, TD.z - pz * 3.2 - uz * 14, 0.9, '#fdf6e6');
+    /* 등대 — 물 위 바위섬 위에 세운다 (레퍼런스 부두 끝 등대) */
+    const LT = (PP.TOWN && PP.TOWN.LIGHT) || { x: 180, z: 136 };
+    const rockG = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 6.4, 7.0, 14), mat('#9aa0a6', { roughness: 1, flatShading: true }));
+    base.position.y = -2.4;
+    rockG.add(base);
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9 * Math.PI * 2;
+      const rk = P().makeRock(40 + i);
+      rk.position.set(Math.cos(a) * (2.6 + (i % 2) * 0.9), 0.55 + (i % 3) * 0.16, Math.sin(a) * (2.6 + (i % 3) * 0.8));
+      rk.scale.setScalar(0.7 + (i % 3) * 0.2);
+      rockG.add(rk);
+    }
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 4.0, 0.7, 14), mat('#b3b8bd', { roughness: 1 }));
+    top.position.y = 1.15;
+    rockG.add(top);
+    rockG.position.set(LT.x, 0, LT.z);
+    G.add(rockG);
+    if (W().lightGroup) {
+      W().lightGroup.position.set(LT.x, 1.45, LT.z);
+      W().lightGroup.scale.setScalar(1.6);
+    }
+    /* 7) 해변 울타리·샤워기 */
+    const fu = new THREE.Group();
+    for (let i = 0; i < 14; i++) {
+      const a = 0.25 + i * 0.14;
+      const x = TB.x - 44 + Math.cos(a) * 46, zz = TB.z - 30 + Math.sin(a) * 40;
+      if (!W().walkable(x, zz) || W().groundH(x, zz) < -0.1) continue;
+      if (!open(x, zz, 0.35)) continue;
+      const f = cheapFence();
+      f.position.set(x, W().groundH(x, zz), zz);
+      f.rotation.y = -a + Math.PI / 2;
+      fu.add(f);
+    }
+    if (fu.children.length) addMerged(fu, 0, 0, 0, { noShadow: true });
     addMerged(grp, 0, 0, 0);
-    zoneSign(z, 5.2, '모래사장 · 부두 · 공항 · 리조트');
+    zoneSign(z, 5.2, '모래사장 · 나무 부두 · 등대 · 리조트');
+  }
+
+  /* ── ⑪ 블록 채우기 — 길가 건물·울타리·화단으로 빈 잔디를 없앤다 ── */
+  function fillBlocks() {
+    const TG = PP.TOWN;
+    if (!TG) return;
+    /* 건물을 세울 블록 (주거·상업) — 나머지는 녹지·시설 블록 */
+    const RESI = { B2: 1, C2: 1, B3: 1, A3: 1, A4: 1, B4: 1, D4: 1, E4: 1 };
+    const TOWNB = { C3: 1 };
+    const house = new THREE.Group(), low = new THREE.Group(), bed = new THREE.Group(), treeG = new THREE.Group();
+    let seed = 5107;
+    const rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const WALL = ['#ffeede', '#fff2e6', '#eef6ff', '#fff0f6', '#f4f0e2', '#fdf3e0'];
+    const ROOF = ['#e08a55', '#8ecf86', '#e6a45f', '#f0b0c8', '#c9764a', '#9fc6ef', '#c4553f'];
+    let builtCount = 0;
+    /* 저폴리 집 — 삼각지붕 + 문 + 창 (약 60삼각형) */
+    const lowHouse = function (i) {
+      const g = new THREE.Group();
+      g.add(box(2.9, 2.0, 2.4, WALL[i], 0, 1.0, 0));
+      g.add(box(3.1, 0.16, 2.6, '#efe4d0', 0, 2.04, 0));
+      const rg = new THREE.ConeGeometry(1, 1, 4);
+      rg.rotateY(Math.PI / 4);
+      const roof = new THREE.Mesh(rg, mat(ROOF[i], { flatShading: true }));
+      roof.scale.set(3.3 / Math.SQRT2, 1.15, 2.8 / Math.SQRT2);
+      roof.position.y = 2.62;
+      g.add(roof);
+      g.add(box(0.62, 1.1, 0.1, '#8a5f3e', 0, 0.55, 1.24));
+      [-0.85, 0.85].forEach(function (ox) {
+        g.add(box(0.56, 0.5, 0.08, '#cdeaf5', ox, 1.3, 1.24));
+        g.add(box(0.62, 0.06, 0.1, '#ffffff', ox, 1.06, 1.26));
+      });
+      g.add(box(0.3, 0.34, 0.3, '#c9b8a0', 0.9, 3.1, -0.5));
+      return g;
+    };
+    const tryHouse = function (x, z, yaw) {
+      if (!open(x, z, 2.4)) return false;
+      if (W().groundH(x, z) < -0.02) return false;
+      const i = builtCount % 6;
+      const gy = W().groundH(x, z);
+      const m = P().mergeGroup(lowHouse(i));
+      m.position.set(x, gy, z);
+      m.rotation.y = yaw;
+      house.add(m);
+      W().solidAt(x, z, 1.9, 'fhouse');
+      W().boxAt(x, z, 1.55, 1.3, yaw, 'fhouse');
+      builtCount++;
+      return true;
+    };
+    const tryHedge = function (x, z, yaw) {
+      if (!open(x, z, 0.5)) return false;
+      const f = cheapFence();
+      f.position.set(x, W().groundH(x, z), z);
+      f.rotation.y = yaw;
+      low.add(f);
+      return true;
+    };
+    /* 저폴리 화단 — 흙 테두리 + 꽃 6송이 (약 200삼각형) */
+    const bedColors = ['#ffb3c8', '#ffd166', '#fff6ea', '#c9b6ff', '#ff9f7a', '#8fd8f0'];
+    const cheapBed = function (k) {
+      const g = new THREE.Group();
+      g.add(box(1.7, 0.22, 1.0, '#b98a5c', 0, 0.11, 0));
+      g.add(box(1.5, 0.06, 0.82, '#7a5236', 0, 0.23, 0));
+      for (let i = 0; i < 6; i++) {
+        const fx = -0.6 + (i % 3) * 0.6, fz = -0.2 + Math.floor(i / 3) * 0.4;
+        g.add(sph(0.13, bedColors[(k + i) % bedColors.length], fx, 0.38, fz, 5));
+        g.add(sph(0.09, '#8ecf86', fx + 0.1, 0.26, fz + 0.08, 4));
+      }
+      return g;
+    };
+    const tryBed = function (x, z, yaw) {
+      if (!open(x, z, 0.6)) return false;
+      const b = cheapBed(bed.children.length + x | 0);
+      b.position.set(x, W().groundH(x, z), z);
+      b.rotation.y = yaw;
+      bed.add(b);
+      return true;
+    };
+    const treeList = [];
+    const tryTree = function (x, z) {
+      if (!open(x, z, 1.1)) return false;
+      treeList.push({ x: x, y: W().groundH(x, z), z: z, s: 0.8 + rnd() * 0.35, rot: rnd() * 6.28 });
+      W().solidAt(x, z, 0.5, 'ftree');
+      return true;
+    };
+    Object.keys(TG.BLOCKS).forEach(function (id) {
+      const b = TG.BLOCKS[id];
+      if (id === 'D2' || id === 'E2' || id === 'D3' || id === 'E3') return;   /* 농장 블록은 따로 */
+      const resi = !!RESI[id];
+      const isTown = !!TOWNB[id];
+      /* 네 변 — 블록 안쪽 가장자리를 따라 */
+      const edges = [
+        { ax: 'x', z: b.z0 + 2.0, yaw: 0, from: b.x0 + 3, to: b.x1 - 3 },
+        { ax: 'x', z: b.z1 - 2.0, yaw: Math.PI, from: b.x0 + 3, to: b.x1 - 3 },
+        { ax: 'z', x: b.x0 + 2.0, yaw: Math.PI / 2, from: b.z0 + 3, to: b.z1 - 3 },
+        { ax: 'z', x: b.x1 - 2.0, yaw: -Math.PI / 2, from: b.z0 + 3, to: b.z1 - 3 }
+      ];
+      edges.forEach(function (e, ei) {
+        let k = 0;
+        for (let v = e.from; v <= e.to; v += 5.6) {
+          k++;
+          const x = e.ax === 'x' ? v : e.x;
+          const z = e.ax === 'x' ? e.z : v;
+          /* 가로수 — 11m 간격 */
+          if (k % 2 === 0 && !isTown) { tryTree(x, z); continue; }
+          if (isTown) { if (k % 2 === 0) tryBed(x, z, e.yaw + Math.PI / 2); continue; }
+          if (resi && k % 3 === 1) { if (tryHouse(x, z, e.yaw)) continue; }
+          const r = rnd();
+          if (r < 0.42) tryHedge(x, z, e.yaw + Math.PI / 2);
+          else if (r < 0.72) tryBed(x, z, e.yaw + Math.PI / 2);
+          else tryTree(x, z);
+        }
+      });
+      /* 블록 안쪽 정원 — 가운데가 비면 화단·벤치·나무 */
+      if (resi) {
+        for (let i = 0; i < 6; i++) {
+          const x = b.x0 + 8 + rnd() * (b.w - 16), z = b.z0 + 8 + rnd() * (b.d - 16);
+          if (rnd() < 0.5) tryBed(x, z, rnd() * 3.2); else tryTree(x, z);
+        }
+      }
+    });
+    if (house.children.length) addMerged(house, 0, 0, 0);
+    if (low.children.length) addMerged(low, 0, 0, 0, { noShadow: true });
+    if (bed.children.length) addMerged(bed, 0, 0, 0, { noShadow: true });
+    /* 길가 나무는 저폴리 지오메트리를 인스턴싱 — 200그루를 1드로우로 */
+    if (treeList.length) {
+      const tg = (function () {
+        const g = new THREE.Group();
+        g.add(cyl(0.14, 0.2, 1.3, '#8a6a4a', 0, 0.65, 0, 5));
+        g.add(cone(1.0, 1.8, '#7cc47a', 0, 1.95, 0, 6));
+        g.add(cone(0.72, 1.3, '#8ed08a', 0, 2.7, 0, 6));
+        const mg = P().mergeGroup(g);
+        const mesh = mg.children.find(function (o) { return o.isMesh; });
+        return mesh ? mesh.geometry : null;
+      })();
+      if (tg) instancedFromGeo(tg, treeList, { shadow: false });
+    }
+  }
+
+  /* ── ⑫ 농장 블록 — 4분할 밭 + 과수원 + 헛간 + 울타리 ─── */
+  function fillFarmBlock() {
+    const TG = PP.TOWN;
+    if (!TG) return;
+    const B = TG.BLOCKS;
+    const x0 = B.D2.x0, x1 = B.E2.x1, z0 = B.D2.z0, z1 = B.D3.z1;
+    const F = W().FARM;
+    const grp = new THREE.Group();
+    /* 블록 둘레 흰 나무 울타리 */
+    const fg = new THREE.Group();
+    const line = function (ax, fixed, from, to) {
+      for (let v = from; v <= to; v += 1.4) {
+        const x = ax === 'x' ? v : fixed, z = ax === 'x' ? fixed : v;
+        if (!open(x, z, 0.25)) continue;
+        const f = cheapFence();
+        f.position.set(x, W().groundH(x, z), z);
+        f.rotation.y = ax === 'x' ? 0 : Math.PI / 2;
+        fg.add(f);
+      }
+    };
+    line('x', z0 + 1.2, x0 + 2, x1 - 2);
+    line('x', z1 - 1.2, x0 + 2, x1 - 2);
+    line('z', x0 + 1.2, z0 + 2, z1 - 2);
+    line('z', x1 - 1.2, z0 + 2, z1 - 2);
+    if (fg.children.length) addMerged(fg, 0, 0, 0, { noShadow: true });
+    /* 과수원 — 밭 동쪽에 사과·배 나무 5×3 */
+    let n = 0;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 5; c++) {
+        const x = F.x + 34 + c * 6.2, z = F.z - 2 + r * 7.4;
+        if (!open(x, z, 1.3)) continue;
+        const t = P().makeTree(90 + n, { color: ['#9ed684', '#86c877', '#aadf92'] });
+        t.scale.setScalar(0.9);
+        for (let k = 0; k < 4; k++) {
+          const a = k / 4 * Math.PI * 2 + n;
+          const fr = sph(0.15, r % 2 ? '#e8d04a' : '#e05a3a', Math.cos(a) * 0.85, 2.1 + (k % 2) * 0.3, Math.sin(a) * 0.85, 8);
+          t.add(fr);
+        }
+        const gy = W().groundH(x, z);
+        const m = P().mergeGroup(t);
+        m.position.set(x, gy, z);
+        m.rotation.y = n * 0.7;
+        grp.add(m);
+        W().solidAt(x, z, 0.62, 'otree');
+        n++;
+      }
+    }
+    /* 헛간 — 빨간 지붕 나무 헛간 */
+    (function () {
+      const bx = F.x - 14, bz = F.z + 12;
+      if (!open(bx, bz, 4)) return;
+      const g = new THREE.Group();
+      g.add(box(7.4, 4.0, 5.6, '#c96f4e', 0, 2.0, 0));
+      g.add(box(7.8, 0.3, 6.0, '#e8dcc4', 0, 4.05, 0));
+      const roof = cone(5.4, 2.6, '#a8462f', 0, 5.3, 0, 4);
+      roof.rotation.y = Math.PI / 4;
+      g.add(roof);
+      g.add(box(2.6, 3.0, 0.16, '#f6ecd8', 0, 1.5, 2.84));
+      g.add(box(0.12, 3.0, 0.1, '#c9a06a', 0, 1.5, 2.9));
+      for (let i = 0; i < 4; i++) g.add(box(0.9, 0.12, 0.08, '#c9a06a', -1.0 + i * 0.66, 2.2, 2.92));
+      for (let i = 0; i < 3; i++) g.add(cyl(0.62, 0.62, 1.1, '#e8c86a', -5.4 + i * 1.5, 0.55, 3.6, 12).rotateZ ? cyl(0.62, 0.62, 1.1, '#e8c86a', -5.4 + i * 1.5, 0.55, 3.6, 12) : null);
+      addMerged(g, bx, bz, 0);
+      W().boxAt(bx, bz, 3.7, 2.8, 0, 'barn');
+      W().solidAt(bx, bz, 3.0, 'barn');
+    })();
+    /* 건초 더미 · 트랙터 · 물통 */
+    for (let i = 0; i < 4; i++) {
+      const hx = F.x - 6 + (i % 2) * 2.0, hz = F.z + 4 + Math.floor(i / 2) * 2.2;
+      if (!open(hx, hz, 0.8)) continue;
+      const hay = cyl(1.0, 1.0, 1.2, '#e8c86a', hx, 0.6, hz, 12);
+      hay.rotation.z = Math.PI / 2;
+      grp.add(hay);
+      W().solidAt(hx, hz, 0.9, 'hay');
+    }
+    /* 밭 사이 흙길 */
+    addMerged(grp, 0, 0, 0);
+  }
+
+  /* ── ⑧ 폭포 · 수정 동굴 앞마당 (레퍼런스 좌상단) ─────── */
+  let waterfallTex = null, waterfallMesh = null, waterfallPond = null;
+  function makeWaterTexture() {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 256;
+    const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, '#dff6ff'); g.addColorStop(0.4, '#b8ecff'); g.addColorStop(1, '#8fd8f0');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+    for (let i = 0; i < 90; i++) {
+      x.strokeStyle = 'rgba(255,255,255,' + (0.25 + Math.random() * 0.55).toFixed(2) + ')';
+      x.lineWidth = 1 + Math.random() * 2.6;
+      const xx = Math.random() * 64;
+      x.beginPath();
+      x.moveTo(xx, Math.random() * 256);
+      x.lineTo(xx + (Math.random() - 0.5) * 5, Math.random() * 256);
+      x.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(1, 2.2);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  function buildWaterfall() {
+    const cv = W().CAVE;
+    const wx = cv.x - 17, wz = cv.z - 13;          /* 동굴 왼쪽 바위 절벽 */
+    const grp = new THREE.Group();
+    /* 절벽 — 큰 바위 3겹 */
+    let sd = 991;
+    const rnd = function () { sd = (sd * 1103515245 + 12345) % 2147483648; return sd / 2147483648; };
+    for (let i = 0; i < 16; i++) {
+      const a = Math.PI * 0.15 + (i / 15) * Math.PI * 0.9;   /* 뒤쪽 반원만 */
+      const rr = 3.4 + rnd() * 2.6;
+      const x = wx + Math.cos(a) * rr, zz = wz - Math.sin(a) * rr * 0.9;
+      const h = 4.2 + rnd() * 4.4;
+      const rock = new THREE.Mesh(new THREE.ConeGeometry(2.0 + rnd() * 1.6, h, 6),
+        mat(['#8d99a1', '#9aa6ad', '#7f8a92', '#a3a89f'][i % 4], { flatShading: true, roughness: 1 }));
+      rock.position.set(x, W().groundH(x, zz) + h / 2 - 0.4, zz);
+      rock.rotation.y = rnd() * 3;
+      rock.scale.set(1, 1, 0.85 + rnd() * 0.4);
+      grp.add(rock);
+      W().solidAt(x, zz, 1.8, 'cliff');
+    }
+    addMerged(grp, 0, 0, 0);
+    /* 폭포 물줄기 */
+    waterfallTex = makeWaterTexture();
+    const fall = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 8.4, 1, 1),
+      new THREE.MeshBasicMaterial({ map: waterfallTex, transparent: true, opacity: 0.94, side: THREE.DoubleSide, depthWrite: false }));
+    const fy = W().groundH(wx, wz + 4.0);
+    fall.position.set(wx + 0.2, fy + 4.3, wz + 4.2);
+    fall.rotation.y = 0.12;
+    G.add(fall);
+    waterfallMesh = fall;
+    /* 물보라 — 아래쪽 흰 연기 */
+    for (let i = 0; i < 5; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: P().glowTexture('#eafaff'), transparent: true, opacity: 0.4, depthWrite: false }));
+      sp.scale.set(1.6 + i * 0.3, 1.2 + i * 0.2, 1);
+      sp.position.set(wx + 0.2 + (i - 2) * 0.55, fy + 0.55 + (i % 2) * 0.3, wz + 4.9);
+      G.add(sp);
+    }
+    /* 폭포 연못 + 물줄기 */
+    const px = wx + 1.6, pz = wz + 10.0;
+    const py = W().groundH(px, pz);
+    const pond = new THREE.Mesh(new THREE.CircleGeometry(5.4, 40),
+      new THREE.MeshStandardMaterial({ color: '#7fd2ee', roughness: 0.14, metalness: 0.1, transparent: true, opacity: 0.92, emissive: '#2c6f8a', emissiveIntensity: 0.16 }));
+    pond.rotation.x = -Math.PI / 2;
+    pond.position.set(px, py + 0.09, pz);
+    G.add(pond);
+    waterfallPond = { x: px, z: pz, r: 5.4 };
+    for (let i = 0; i < 3; i++) {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.6 + i * 0.7, 0.68 + i * 0.7, 28),
+        new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.4 - i * 0.1, side: THREE.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(px, py + 0.12, pz);
+      ring.userData.ripple = i;
+      G.add(ring);
+    }
+    /* 연못에서 흐르는 개울 — 동굴 앞 흙길 옆으로 */
+    const stream = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 9.0),
+      new THREE.MeshStandardMaterial({ color: '#8fd8f0', roughness: 0.2, transparent: true, opacity: 0.85 }));
+    stream.rotation.x = -Math.PI / 2;
+    stream.rotation.z = 0.12;
+    stream.position.set(px + 1.6, W().groundH(px + 1.6, pz + 8) + 0.08, pz + 8);
+    G.add(stream);
+    /* 나무 난간 울타리 — 연못 둘레 */
+    const rail = new THREE.Group();
+    for (let i = 0; i < 12; i++) {
+      const a = 0.5 + i * 0.44;
+      const x = px + Math.cos(a) * 6.4, zz = pz + Math.sin(a) * 6.4;
+      if (!open(x, zz, 0.3)) continue;
+      rail.add(cyl(0.1, 0.11, 1.0, '#8a5f3e', x, 0.5, zz, 6));
+      rail.add(box(1.5, 0.1, 0.08, '#a9764a', x, 0.92, zz));
+      rail.children[rail.children.length - 1].rotation.y = -a;
+    }
+    addMerged(rail, 0, 0, 0, { noShadow: true });
+    /* 수정 동굴 앞 흙길 */
+    const path = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 16),
+      new THREE.MeshStandardMaterial({ color: '#cfa87a', roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+    path.rotation.x = -Math.PI / 2;
+    path.position.set(cv.x, W().groundH(cv.x, cv.z + 8) + 0.07, cv.z + 8);
+    G.add(path);
+    /* 큰 수정들 — 입구 안쪽에서 보라·하늘·노랑으로 빛난다 */
+    const crys = [[-2.4, 1.6, '#b07cf0'], [2.6, 1.2, '#7cd8ff'], [0.2, 2.4, '#ffe07a'], [-1.4, 2.9, '#c9a6ff'], [1.9, 2.5, '#9fe8ff']];
+    crys.forEach(function (c2, i) {
+      const cr = new THREE.Mesh(new THREE.ConeGeometry(0.42 + (i % 2) * 0.16, 1.5 + (i % 3) * 0.5, 6),
+        new THREE.MeshStandardMaterial({ color: c2[2], emissive: c2[2], emissiveIntensity: 0.85, roughness: 0.25, metalness: 0.2, transparent: true, opacity: 0.92 }));
+      const x = cv.x + c2[0], zz = cv.z + c2[1] + 0.6;
+      cr.position.set(x, W().groundH(x, zz) + 0.85, zz);
+      cr.rotation.z = (i % 2 ? 1 : -1) * 0.16;
+      G.add(cr);
+      const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: P().glowTexture(c2[2]), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+      gl.scale.set(2.4, 2.4, 1);
+      gl.position.set(x, W().groundH(x, zz) + 1.0, zz);
+      G.add(gl);
+    });
+    /* 동굴 옆 바위 군락 + 소나무 */
+    const rk = new THREE.Group();
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2;
+      const x = cv.x + Math.cos(a) * (11 + (i % 3) * 2.5), zz = cv.z + Math.sin(a) * (9 + (i % 4) * 2.2);
+      if (!open(x, zz, 0.6)) continue;
+      const r = P().makeRock(70 + i);
+      r.scale.setScalar(0.8 + (i % 3) * 0.3);
+      r.position.set(x, W().groundH(x, zz), zz);
+      r.rotation.y = i * 1.3;
+      rk.add(r);
+      W().solidAt(x, zz, 0.7, 'rock');
+    }
+    addMerged(rk, 0, 0, 0, { noShadow: true });
+  }
+
+  /* ── ⑨ 학교 정문 아치 · 담장 · 편의점 (레퍼런스 우상단) ── */
+  function buildSchoolExtras() {
+    const SC = ((PP.TOWN && PP.TOWN.SCHOOL) || { x: 56, z: -108 });
+    const frontZ = SC.z + 4.4;
+    /* 아치형 정문 */
+    const gate = new THREE.Group();
+    [-2.6, 2.6].forEach(function (ox) {
+      gate.add(box(0.7, 3.2, 0.7, '#f6ecd8', ox, 1.6, 0));
+      gate.add(box(0.9, 0.22, 0.9, '#e2cda8', ox, 3.3, 0));
+    });
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.34, 8, 18, Math.PI), mat('#f6ecd8'));
+    arch.position.set(0, 3.4, 0);
+    gate.add(arch);
+    const gs = P().signBoard('태초 아카데미', 3.4, 0.52, { fg: '#6b441e', bg: '#fff7ea', size: 120 });
+    if (gs) { gs.position.set(0, 4.3, 0.36); gate.add(gs); }
+    addMerged(gate, SC.x, frontZ + 6.2, 0);
+    W().solidAt(SC.x - 2.6, frontZ + 6.2, 0.45, 'gatepost');
+    W().solidAt(SC.x + 2.6, frontZ + 6.2, 0.45, 'gatepost');
+    /* 교정 담장 — 학교 블록 둘레(정문 앞은 비움) */
+    const TB0 = (PP.TOWN && PP.TOWN.BLOCKS && PP.TOWN.BLOCKS.D1);
+    if (TB0) {
+      const fg = new THREE.Group();
+      const put = function (x, z, yaw) {
+        if (Math.abs(x - SC.x) < 5.4 && z > SC.z) return;
+        if (!open(x, z, 0.3)) return;
+        const f = cheapFence();
+        f.position.set(x, W().groundH(x, z), z);
+        f.rotation.y = yaw;
+        fg.add(f);
+      };
+      for (let x = TB0.x0 + 1; x <= TB0.x1 - 1; x += 1.2) { put(x, TB0.z0 + 0.6, 0); put(x, TB0.z1 - 0.6, 0); }
+      for (let z = TB0.z0 + 1; z <= TB0.z1 - 1; z += 1.2) { put(TB0.x0 + 0.6, z, Math.PI / 2); put(TB0.x1 - 0.6, z, Math.PI / 2); }
+      if (fg.children.length) addMerged(fg, 0, 0, 0, { noShadow: true });
+    }
+    /* 학교 옆 작은 편의점 */
+    const mk = new THREE.Group();
+    mk.add(box(5.4, 2.8, 4.0, '#eaf6ff', 0, 1.4, 0));
+    mk.add(box(5.8, 0.3, 4.4, '#7fc3ef', 0, 2.85, 0));
+    mk.add(box(2.6, 1.5, 0.12, '#cdeaf5', 0, 1.25, 2.02));
+    mk.add(box(1.0, 2.0, 0.12, '#5f8fb0', -1.6, 1.0, 2.02));
+    for (let i = 0; i < 5; i++) {
+      const aw = box(1.15, 0.1, 0.8, i % 2 ? '#ffffff' : '#7fc3ef', -2.2 + i * 1.1, 2.45, 2.4);
+      aw.rotation.x = 0.28;
+      mk.add(aw);
+    }
+    const ms = P().signBoard('🏪 편의점', 2.6, 0.5, { fg: '#1f5f78', bg: '#eaf9ff', size: 112 });
+    if (ms) { ms.position.set(0, 3.2, 2.2); mk.add(ms); }
+    addMerged(mk, SC.x + 16.5, SC.z + 2.0, -0.1);
+    W().boxAt(SC.x + 16.5, SC.z + 2.0, 2.7, 2.0, -0.1, 'store');
+    W().solidAt(SC.x + 16.5, SC.z + 2.0, 2.0, 'store');
+  }
+
+  /* ── ⑩ 놀이터 — 그네 · 미끄럼틀 · 시소 · 모래놀이 (레퍼런스 우상단) ── */
+  function buildPlayground() {
+    const PK = ((PP.TOWN && PP.TOWN.PLAY) || { x: 112, z: -104 });
+    const grp = new THREE.Group();
+    /* 안전 매트 — 둥근 사각 */
+    const matPad = new THREE.Mesh(new THREE.CircleGeometry(13, 40),
+      new THREE.MeshStandardMaterial({ color: '#f0d9a8', roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+    matPad.scale.set(1, 0.78, 1);
+    matPad.rotation.x = -Math.PI / 2;
+    matPad.position.set(PK.x, W().groundH(PK.x, PK.z) + 0.06, PK.z);
+    G.add(matPad);
+    /* 그네 — A자 기둥 2조 + 좌판 2개 */
+    const sw = new THREE.Group();
+    [-3.2, 3.2].forEach(function (ox) {
+      [-0.9, 0.9].forEach(function (oz) {
+        const leg = cyl(0.09, 0.11, 3.6, '#8a6a4a', ox, 1.75, oz, 6);
+        leg.rotation.x = oz > 0 ? -0.22 : 0.22;
+        sw.add(leg);
+      });
+      sw.add(cyl(0.07, 0.07, 2.0, '#9aa6ad', ox, 3.5, 0, 6));
+      sw.children[sw.children.length - 1].rotation.z = Math.PI / 2;
+    });
+    sw.add(cyl(0.07, 0.07, 6.4, '#9aa6ad', 0, 3.52, 0, 6));
+    sw.children[sw.children.length - 1].rotation.z = Math.PI / 2;
+    [-1.6, 1.6].forEach(function (ox) {
+      const seat = new THREE.Group();
+      [-0.24, 0.24].forEach(function (chx) {
+        seat.add(cyl(0.022, 0.022, 2.5, '#c9c2b0', chx, 1.55, 0, 5));
+      });
+      seat.add(box(0.62, 0.1, 0.34, '#e0705a', 0, 0.3, 0));
+      seat.position.set(ox, 0, 0);
+      sw.add(seat);
+    });
+    addMerged(sw, PK.x - 4.5, PK.z - 3.0, 0);
+    W().solidAt(PK.x - 4.5, PK.z - 3.0, 1.8, 'swing');
+    /* 미끄럼틀 — 계단 + 경사로 + 곡선 미끄럼판 */
+    const sl = new THREE.Group();
+    sl.add(box(1.6, 0.3, 1.6, '#f0c66f', 0, 2.4, 0));
+    [-0.7, 0.7].forEach(function (ox) {
+      [-0.7, 0.7].forEach(function (oz) { sl.add(cyl(0.07, 0.07, 2.4, '#b98a5a', ox, 1.2, oz, 6)); });
+    });
+    for (let i = 0; i < 5; i++) {
+      sl.add(box(1.4, 0.1, 0.26, '#d8ab7c', 0, 0.42 + i * 0.46, -1.0 - i * 0.24));
+    }
+    const chute = box(1.15, 0.12, 3.4, '#7fc3ef', 0, 1.25, 2.0);
+    chute.rotation.x = 0.62;
+    sl.add(chute);
+    [-0.62, 0.62].forEach(function (ox) {
+      const rail = box(0.1, 0.34, 3.4, '#eaf6ff', ox, 1.5, 2.0);
+      rail.rotation.x = 0.62;
+      sl.add(rail);
+    });
+    addMerged(sl, PK.x + 4.6, PK.z - 2.4, -0.5);
+    W().solidAt(PK.x + 4.6, PK.z - 2.4, 1.6, 'slide');
+    /* 시소 */
+    const ss = new THREE.Group();
+    ss.add(box(0.55, 0.7, 0.55, '#a98a6a', 0, 0.35, 0));
+    const plank = box(4.6, 0.13, 0.54, '#e2b789', 0, 0.8, 0);
+    plank.rotation.z = 0.17;
+    ss.add(plank);
+    [-2.1, 2.1].forEach(function (ox) { ss.add(cyl(0.055, 0.055, 0.9, '#8a6a4a', ox, 0.95 + ox * 0.075, 0, 6)); });
+    addMerged(ss, PK.x - 1.0, PK.z + 5.2, 0.35);
+    W().solidAt(PK.x - 1.0, PK.z + 5.2, 1.5, 'seesaw');
+    /* 모래놀이터 — 나무 테두리 + 삽 + 양동이 */
+    const sb = new THREE.Group();
+    const sandBox = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.4), new THREE.MeshStandardMaterial({ color: '#f3e2b8', roughness: 1 }));
+    sandBox.rotation.x = -Math.PI / 2;
+    sandBox.position.y = 0.05;
+    sb.add(sandBox);
+    [[0, -1.8, 4.8, 0.22], [0, 1.8, 4.8, 0.22], [-2.3, 0, 0.22, 3.6], [2.3, 0, 0.22, 3.6]].forEach(function (e) {
+      sb.add(box(e[2], 0.24, e[3], '#c99a6a', e[0], 0.12, e[1]));
+    });
+    sb.add(cyl(0.16, 0.2, 0.24, '#e05a3a', 1.2, 0.18, 0.7, 10));
+    sb.add(cyl(0.03, 0.03, 0.7, '#7fc3ef', -1.1, 0.36, 0.4, 6));
+    addMerged(sb, PK.x + 8.6, PK.z + 4.6, 0.1);
+    /* 그네 옆 벤치 2개 + 화단 */
+    const bch = new THREE.Group();
+    [[PK.x - 9, PK.z + 2.2, 0.2], [PK.x + 9.2, PK.z - 6.4, -1.2]].forEach(function (p) {
+      const b = P().makeBench();
+      b.position.set(p[0], W().groundH(p[0], p[1]), p[1]);
+      b.rotation.y = p[2];
+      bch.add(b);
+      benches.push({ x: p[0], z: p[1] });
+      W().solidAt(p[0], p[1], 0.6, 'bench');
+    });
+    addMerged(bch, 0, 0, 0);
   }
 
   /* 저폴리 가로등 — 도로변 수십 개를 병합해도 부담이 없게 */
@@ -9280,7 +10054,8 @@ PP.Zones = (function () {
       uv.push(0, acc / (rep || 3)); uv.push(1, acc / (rep || 3));
       if (i > 0) {
         const k = i * 2;
-        idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
+        /* 위를 향하는 감기 순서 — 예전에는 뒷면이 아래를 향해 인도가 보이지 않았다 */
+        idx.push(k - 2, k, k - 1, k, k + 1, k - 1);
       }
     }
     const g = new THREE.BufferGeometry();
@@ -9289,7 +10064,7 @@ PP.Zones = (function () {
     g.setIndex(idx);
     g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
-      color: color, map: concreteTex(), roughness: 0.95,
+      color: color, map: concreteTex(), roughness: 0.95, side: THREE.DoubleSide,
       polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6
     }));
     m.receiveShadow = true;
@@ -9358,7 +10133,14 @@ PP.Zones = (function () {
         }
       }
     });
-    if (dashG.children.length) addMerged(dashG, 0, 0, 0, { noShadow: true });
+    if (dashG.children.length) {
+      const dm = addMerged(dashG, 0, 0, 0, { noShadow: true });
+      if (dm) dm.traverse(function (o) {
+        if (o.isMesh && o.material) {
+          o.material.polygonOffset = true; o.material.polygonOffsetFactor = -12; o.material.polygonOffsetUnits = -12;
+        }
+      });
+    }
   }
   function pointAt(pts, t) {
     const L = []; let total = 0;
@@ -9903,6 +10685,8 @@ PP.Zones = (function () {
     if (!built) return;
     clawTick(dt);
     fireT += dt;
+    /* 폭포 물줄기 스크롤 */
+    if (waterfallTex) waterfallTex.offset.y = (waterfallTex.offset.y - dt * 0.9) % 1;
     if (fireCore) {
       const s = 0.86 + Math.sin(fireT * 9.1) * 0.1 + Math.sin(fireT * 13.7) * 0.06;
       fireCore.scale.set(s, 1 / s, s);
@@ -10024,6 +10808,11 @@ PP.Zones = (function () {
     step('farm', buildFarmProps);
     step('camp', buildCamp);
     step('coast', buildCoast);
+    step('waterfall', buildWaterfall);
+    step('academy2', buildSchoolExtras);
+    step('playground', buildPlayground);
+    step('blocks', fillBlocks);
+    step('farmblock', fillFarmBlock);
     step('furnish', furnishZones);
     step('sidewalk', buildSidewalks);
     step('roads', decorateRoads);
@@ -12573,39 +13362,41 @@ PP.World = (function () {
     { x: 250, z: 330, r: 30, kind: 'coral' },
     { x: -260, z: -330, r: 32, kind: 'volcano' }
   ];
-  const POND = { x: 26, z: 12, r: 5.5, y: -0.34 };
+  /* 2026-12-15: 레퍼런스 격자 시가지 — 모든 시설 좌표는 town.js 한 곳에서 온다 */
+  const T = PP.TOWN;
+  const POND = T.POND;
   const SPAWN = new THREE.Vector3(0, 0, 18);
 
-  const HOUSE = { x: 0, z: -4 };
-  const SHOP = { x: 15, z: -16, yaw: 0 };
-  const SALON = { x: -15, z: -16, yaw: 0 };
-  const MALA = { x: -27, z: 9, yaw: Math.PI * 0.42 };
-  const AIRPORT = { x: 92, z: 112, yaw: 0.16 };
-  const DOCK = { x: 55, z: 190 };
-  const LIGHT = { x: 48, z: 3 };
-  const CAMP = { x: -7, z: 22 };
-  const MUSEUM = { x: 172, z: -94, yaw: -0.5 };
-  const HALL = { x: -8, z: -24, yaw: 0.25 };
-  const POST = { x: 9.5, z: -3, yaw: -0.9 };
+  const HOUSE = T.HOUSE;
+  const SHOP = T.SHOP;
+  const SALON = T.SALON;
+  const MALA = T.MALA;
+  const AIRPORT = T.AIRPORT;
+  const DOCK = T.DOCK;
+  const LIGHT = T.LIGHT;
+  const CAMP = { x: -42, z: -96 };          /* 광장 밖 캠핑장 모닥불 */
+  const MUSEUM = T.MUSEUM;
+  const HALL = T.HALL;
+  const POST = T.POST;
   const BENCH = { x: 9, z: 21, yaw: -0.5 };
-  const HOSPITAL = { x: 172, z: -52, yaw: -0.55 };
-  const SCHOOL = { x: 128, z: -100, yaw: 0 };
-  const CAVE = { x: -150, z: -62, yaw: 0.35 };
-  /* ── 확장 구역(섹터별 랜드마크) ─────────────────────── */
-  const BANK = { x: 38, z: -32, yaw: -0.9 };
-  const MARKET = { x: 40, z: 16, yaw: -1.45 };
-  const APIARY = { x: -6, z: 130 };
-  const TRAPS = { x: 8, z: 185 };
-  const REFINERY = { x: -180, z: -12, yaw: 2.2 };
-  const ORCHARD = { x: 8, z: 158 };
-  const CAMPSITE = { x: -42, z: 170 };
-  const GROVE = { x: -172, z: -65 };
-  const CAFE = { x: 18, z: 0, yaw: -1.0 };
-  const SKINS = { x: 112, z: -52, yaw: 0.5 };
+  const HOSPITAL = T.HOSPITAL;
+  const SCHOOL = T.SCHOOL;
+  const CAVE = T.CAVE;
+  const BANK = T.BANK;
+  const MARKET = T.MARKET;
+  const APIARY = T.APIARY;
+  const TRAPS = T.TRAPS;
+  const REFINERY = T.REFINERY;
+  const ORCHARD = T.ORCHARD;
+  const CAMPSITE = T.CAMPSITE;
+  const GROVE = T.GROVE;
+  const CAFE = T.CAFE;
+  const SKINS = T.SKINS;
   const MAIL = { x: 4.6, z: 1.8 };
-  const NPC_HOMES = [{ x: 24, z: -30, yaw: 0.4 }, { x: -26, z: -30, yaw: -0.3 }, { x: 1, z: -36, yaw: 0 }];
-  const FARM = { x: -52, z: 128 };
-  const PARK = { x: 135, z: 92, yaw: 0.4 };
+  const NPC_HOMES = T.NPC_HOMES;
+  const FARM = T.FARM;
+  const PARK = T.PARK;
+  const PLAY = T.PLAY;
   const ROAD_R = 52;
   const ROAD_SEGS = [];   /* 2026-12-11: 도로 중심선 목록 — 풀이 도로를 뚫고 나오지 않게 */
 
@@ -12627,6 +13418,12 @@ PP.World = (function () {
         if (sd > s.pad + 16) continue;
         h = lerp(h, s.h, smoothstep(s.pad + 14, s.pad - 8, sd));
       }
+      /* 2026-12-15: 격자 시가지 전체를 한 판의 평지로 — 도로·건물·밭이 기울지 않는다 */
+      {
+        const qx = Math.max(-146 - x, x - 146, 0), qz = Math.max(-136 - z, z - 100, 0);
+        const qd = Math.hypot(qx, qz);
+        h = lerp(h, 0.02, 1 - smoothstep(0, 22, qd));
+      }
       // 마을 광장은 한층 더 평평하게
       const c = Math.hypot(dx, dz);
       h = lerp(h, 0.02, smoothstep(26, 9, c));
@@ -12637,7 +13434,7 @@ PP.World = (function () {
       /* 큰 마당이 있는 시설은 따로 고른다 */
       [[HOSPITAL, 13.0, 7.0], [SCHOOL, 17.0, 9.0], [PARK, 21.0, 15.0], [MUSEUM, 10, 6], [CAVE, 11, 6],
        [BANK, 9, 5], [MARKET, 13, 6], [APIARY, 9, 5], [ORCHARD, 12, 6], [CAMPSITE, 11, 6], [GROVE, 12, 6],
-       [SKINS, 7, 4], [CAFE, 6, 4], [REFINERY, 9, 5], [AIRPORT, 13, 8], [DOCK, 9, 5]].forEach(function (q) {
+       [SKINS, 7, 4], [CAFE, 6, 4], [REFINERY, 9, 5], [AIRPORT, 13, 8], [DOCK, 9, 5], [PLAY, 15, 10]].forEach(function (q) {
         const d2 = Math.hypot(x - q[0].x, z - q[0].z);
         h = lerp(h, q[0] === TRAPS ? 0.22 : 0.04, smoothstep(q[1] + 2.0, q[2], d2));
       });
@@ -13741,13 +14538,14 @@ PP.World = (function () {
       x.fillStyle = 'rgba(' + g + ',' + (g + 3) + ',' + (g + 7) + ',' + (0.25 + rnd() * 0.4).toFixed(2) + ')';
       x.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 2.4, 1 + rnd() * 2.2);
     }
-    for (let i = 0; i < 22; i++) {
-      x.strokeStyle = 'rgba(40,43,48,0.35)';
+    /* 자갈 결만 남기고, 길게 그은 균열선은 아주 옅게 */
+    for (let i = 0; i < 9; i++) {
+      x.strokeStyle = 'rgba(90,94,100,0.16)';
       x.lineWidth = 1;
       x.beginPath();
       let px = rnd() * 256, py = rnd() * 256;
       x.moveTo(px, py);
-      for (let k = 0; k < 4; k++) { px += (rnd() - 0.5) * 40; py += (rnd() - 0.5) * 40; x.lineTo(px, py); }
+      for (let k = 0; k < 3; k++) { px += (rnd() - 0.5) * 18; py += (rnd() - 0.5) * 18; x.lineTo(px, py); }
       x.stroke();
     }
     asphaltTexCache = new THREE.CanvasTexture(c);
@@ -13790,88 +14588,34 @@ PP.World = (function () {
     plaza2.receiveShadow = true;
     islandGroup.add(plaza2);
 
-    // 2) 광장에서 이어지는 길에 돌포장 + 테두리
-    const paths = [[0, 6, 0, 6.0], [0, 0, 0, 5.0], [9, -3, 0.86, 12.0], [-9, -3, -0.86, 12.0],
-      [-12, 6, -1.35, 12.0], [11, 6, 1.25, 10.0], [-10, 14, -0.5, 12.0], [10, 14, 0.5, 12.0],
-      [-18, 20, 0, 10.0], [17, 18, 0.4, 12.0]];
-    paths.forEach(function (pth) {
-      const len = pth[3];
+    /* 2) 광장에서 사방 도로로 이어지는 돌길 — 격자 블록 가장자리까지 */
+    const apron = [[0, -12.2, 0, -18], [0, 23.6, 0, 38], [17.8, 6, 28, 6], [-17.8, 6, -28, 6]];
+    apron.forEach(function (a0) {
+      const dx = a0[2] - a0[0], dz = a0[3] - a0[1];
+      const len = Math.hypot(dx, dz);
+      if (len < 0.5) return;
       const tex = pv.clone();
       tex.needsUpdate = true;
       tex.repeat.set(1, Math.max(2, len / 2.2));
-      const seg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, len),
+      const seg = new THREE.Mesh(new THREE.PlaneGeometry(4.6, len),
         new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
       seg.rotation.x = -Math.PI / 2;
-      seg.rotation.z = pth[2];
-      seg.position.set(pth[0] + Math.sin(pth[2]) * len * 0.5, groundH(pth[0], pth[1]) + 0.058, pth[1] + Math.cos(pth[2]) * len * 0.5);
+      seg.rotation.z = Math.atan2(-dx, -dz);
+      seg.position.set((a0[0] + a0[2]) / 2, groundH(a0[0], a0[1]) + 0.058, (a0[1] + a0[3]) / 2);
       seg.receiveShadow = true;
       islandGroup.add(seg);
-      // 길 가장자리 진한 테두리
-      [-1.28, 1.28].forEach(function (off) {
-        const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.16, len),
+      [-2.4, 2.4].forEach(function (off) {
+        const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.18, len),
           new THREE.MeshStandardMaterial({ color: '#c9b492', roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
         edge.rotation.x = -Math.PI / 2;
-        edge.rotation.z = pth[2];
-        const nx = Math.cos(pth[2]) * off, nz = -Math.sin(pth[2]) * off;
-        edge.position.set(pth[0] + Math.sin(pth[2]) * len * 0.5 + nx, groundH(pth[0], pth[1]) + 0.06, pth[1] + Math.cos(pth[2]) * len * 0.5 + nz);
+        edge.rotation.z = Math.atan2(-dx, -dz);
+        const nx = Math.cos(Math.atan2(-dx, -dz)) * off, nz = -Math.sin(Math.atan2(-dx, -dz)) * off;
+        edge.position.set((a0[0] + a0[2]) / 2 + nx, groundH(a0[0], a0[1]) + 0.06, (a0[1] + a0[3]) / 2 + nz);
         islandGroup.add(edge);
       });
     });
 
-    // 3) 밭 흙바닥 질감
-    const dt = dirtTex().clone();
-    dt.needsUpdate = true;
-    dt.repeat.set(6, 4);
-    const fw = 6 * 2.6 + 1.1, fd = 4 * 2.1 + 1.0;
-    const fld = new THREE.Mesh(new THREE.PlaneGeometry(fw, fd),
-      new THREE.MeshStandardMaterial({ map: dt, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
-    fld.rotation.x = -Math.PI / 2;
-    let fmax = groundH(FARM.x + 6.5, FARM.z + 3.15);
-    for (let i = 0; i <= 4; i++) for (let j = 0; j <= 3; j++) fmax = Math.max(fmax, groundH(FARM.x + i * fw / 4, FARM.z + j * fd / 3));
-    fld.position.set(FARM.x + 6.5, fmax + 0.12, FARM.z + 3.15);
-    fld.receiveShadow = true;
-    islandGroup.add(fld);
-
-    // 4) 어디로 가면 무엇이 있는지 바닥 표기
-    const places = [
-      ['① 중앙 광장', 0, 4, 0, 20, '#c2703f'],
-      ['② 상점가', 42, 4, 22, 4, '#b06a3c'],
-      ['③ 아카데미', 150, -80, 122, -64, '#3f7fa8'],
-      ['④ 수정 광산', -168, -45, -128, -34, '#6a5a9a'],
-      ['⑤ 농장', -40, 142, -30, 118, '#3f8a54'],
-      ['⑥ 캠핑 숲', -40, -150, -20, -108, '#4f7a46'],
-      ['⑦ 해변', 105, 140, 78, 104, '#2f8aa8'],
-      ['항구', DOCK.x, DOCK.z, 25.5, 21.5, '#2f6f8a'],
-      ['은행', BANK.x, BANK.z, 20, -20, '#5f6f8a'],
-      ['도매상', MARKET.x, MARKET.z, 22, 14, '#8a6a3e'],
-      ['공항', AIRPORT.x, AIRPORT.z, 60, 88, '#4a6fa8'],
-      ['박물관', MUSEUM.x, MUSEUM.z, 150, -75, '#7a5a3a']
-    ];
-    places.forEach(function (p) {
-      const dx = p[1] - p[3], dz = p[2] - p[4], L = Math.hypot(dx, dz) || 1;
-      flatArrow(p[3] + dx / L * 2.2, p[4] + dz / L * 2.2, p[1], p[2], p[5], 0.95);
-      const ICON = { '① 중앙 광장': '⛲', '② 상점가': '🛍️', '③ 아카데미': '🎓', '④ 수정 광산': '⛏️', '⑤ 농장': '🌾', '⑥ 캠핑 숲': '🏕️', '⑦ 해변': '🏖️' };
-      const nx = -dz / L, nz = dx / L;
-      const sx = p[3] + nx * 1.6, sz = p[4] + nz * 1.6;
-      const post = new THREE.Group();
-      post.add(XP.cyl(0.055, 0.07, 1.5, '#b98a5a', 0, 0.75, 0, 8));
-      const bd = XP.signBoard((ICON[p[0]] || '➜') + ' ' + p[0] + ' ➜', 2.1, 0.5, { fg: '#6b441e', size: 100, bg: '#fff6e2' });
-      bd.position.set(0, 1.58, 0.04);
-      post.add(bd);
-      post.position.set(sx, groundH(sx, sz), sz);
-      post.rotation.y = Math.atan2(dx, dz);
-      islandGroup.add(post);
-    });
-    // 광장 바닥의 네 방향 섹터 화살표
-    const ring = [['② 상점가', 42, 4], ['③ 아카데미', 150, -80], ['④ 수정 광산', -168, -45],
-      ['⑤ 농장', -40, 142], ['⑥ 캠핑 숲', -40, -150], ['⑦ 해변', 105, 140]];
-    ring.forEach(function (r, i) {
-      const a = i * Math.PI / 3 + Math.PI / 6;
-      const rr = 6.4;
-      const lx = Math.cos(a) * rr, lz = 6 + Math.sin(a) * rr;
-      const dx = r[1] - lx, dz = r[2] - lz, L = Math.hypot(dx, dz) || 1;
-      flatArrow(lx + dx / L * 1.2, lz + dz / L * 1.2, r[1], r[2], '#d8a24a', 0.8);
-    });
+    /* 3) 길 안내는 존 입구 안내판(zones.js)과 미니맵이 맡는다 — 도로 위 표지판 제거 */
 
     // 5) 모래사장 · 잔디 경계 디테일 (조개·자갈·풀포기) — 드로우콜을 아끼려고 한 메시로 묶는다
     let s0 = 9911;
@@ -13946,93 +14690,93 @@ PP.World = (function () {
     islandGroup.add(road);
     return road;
   }
-  function buildRoad() {
-    const R = ROAD_R, W = 2.6, N = 110, a0 = -2.45, a1 = 2.45;
-    const ring = [];
-    for (let i = 0; i <= N; i++) {
-      const a = a0 + (a1 - a0) * i / N;
-      ring.push({ x: Math.cos(a) * R, z: Math.sin(a) * R });
+  /* 횡단보도 — 교차로 앞 도로를 가로지르는 흰 줄무늬 */
+  function zebra(cx, cz, vertical) {
+    const white = new THREE.MeshStandardMaterial({ color: '#f6f5ef', roughness: 0.9,
+      polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -9 });
+    const bars = new THREE.Group();
+    for (let k = -3; k <= 3; k++) {
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(vertical ? 0.52 : 2.3, vertical ? 2.3 : 0.52), white);
+      b.rotation.x = -Math.PI / 2;
+      const x = cx + (vertical ? k * 1.05 : 0);
+      const z = cz + (vertical ? 0 : k * 1.05);
+      b.position.set(x, groundH(x, z) + 0.105, z);
+      bars.add(b);
     }
-    ribbon(ring, W * 2, '#ffffff', asphaltTex(), 12);
-    /* 2026-12-11: 모든 시설·건물로 이어지는 도로 — 맨땅 동선 제거 */
-    (function () {
-      const spots = [
-        [HOUSE.x, HOUSE.z + 4.2, 4.6], [SHOP.x, SHOP.z + 3.4, 4.4], [SALON.x, SALON.z + 3.4, 4.4],
-        [HALL.x, HALL.z + 4.0, 4.8], [POST.x, POST.z - 3.2, 4.2], [BANK.x, BANK.z + 4.6, 4.4],
-        [CAFE.x, CAFE.yaw ? CAFE.z + 3.4 : CAFE.z + 3.4, 4.0], [MARKET.x - 2, MARKET.z + 6, 5.0],
-        [MALA.x, MALA.z + 4.2, 4.2], [MUSEUM.x, MUSEUM.z + 5.6, 5.0], [HOSPITAL.x - 8, HOSPITAL.z + 6, 5.4],
-        [SCHOOL.x, SCHOOL.z + 6.4, 5.4], [CAVE.x + 4, CAVE.z + 6, 4.4], [AIRPORT.x - 6, AIRPORT.z + 10, 6.0],
-        [DOCK.x, DOCK.z - 6, 4.4], [APIARY.x, APIARY.z - 8, 4.0], [ORCHARD.x, ORCHARD.z - 7, 4.2],
-        [REFINERY.x + 2, REFINERY.z + 5, 4.2], [CAMPSITE.x, CAMPSITE.z - 6, 3.8], [GROVE.x, GROVE.z + 6, 4.0],
-        [SKINS.x, SKINS.z + 4, 4.0], [TRAPS.x, TRAPS.z - 5, 4.0], [PARK.x, PARK.z - 8, 5.0],
-        [FARM.x, FARM.z + 9, 5.2]
-      ];
-      spots.forEach(function (sp) {
-        const tx = sp[0], tz = sp[1];
-        if (!isFinite(tx) || !isFinite(tz)) return;
-        const d = Math.hypot(tx, tz) || 1;
-        /* 시작점: 광장 가장자리(반경 12) — 도심에서 사방으로 뻗는다 */
-        const sx = tx / d * 17.8, sz = tz / d * 17.8;
-        const pts = [];
-        const N = 10;
-        for (let i = 0; i <= N; i++) {
-          const t = i / N;
-          const bx = Math.sin(t * Math.PI) * (d > 90 ? 7 : 3.2);
-          pts.push({ x: sx + (tx - sx) * t - (-sz / d) * bx, z: sz + (tz - sz) * t - (sx / d) * bx });
-        }
-        ROAD_SEGS.push({ pts: pts, w: sp[2], kind: 'spur' });
-        ribbon(pts, sp[2], '#ffffff', asphaltTex(), 9);
-      });
-    })();
-    /* 섹터 진입로: 링에서 섹터 입구까지. 팜은 자연스러운 흙길. */
-    (PP.Sectors ? PP.Sectors.SECTORS : []).forEach(function (s) {
-      if (s.id === 'town') return;
-      const ang = Math.atan2(s.z, s.x);
-      const ex = Math.cos(ang), ez = Math.sin(ang);
-      const dist = Math.hypot(s.x, s.z) || 1;
-      /* 동네 안쪽에 붙은 존(상점가)은 광장 가장자리에서, 먼 존은 링 도로에서 이어진다 */
-      const startR = dist < R ? 18.2 : (R + 1.2);
-      const p0 = { x: ex * startR, z: ez * startR };
-      /* 도로는 존 중심(대표 시설 자리)을 비켜 세운다 — 불·트랙·밭 위로 길이 지나가지 않게 */
-      const back = Math.max(0, s.r * 0.46);
-      const p1 = { x: s.x - ex * back, z: s.z - ez * back };
-      const pts = [];
-      for (let i = 0; i <= 12; i++) {
-        const t = i / 12;
-        const bend = Math.sin(t * Math.PI) * (s.id === 'farm' ? 5 : (s.id === 'shop' ? 1.2 : 3.2));
-        pts.push({ x: p0.x + (p1.x - p0.x) * t - ez * bend, z: p0.z + (p1.z - p0.z) * t + ex * bend });
-      }
-      const rw = s.id === 'farm' ? 4.4 : (s.id === 'shop' ? 4.0 : 4.4);
-      ROAD_SEGS.push({ pts: pts, w: rw, kind: 'zone', zone: s.id });
-      ribbon(pts, rw, s.id === 'farm' || s.id === 'camp' ? '#d8c5a6' : '#ffffff',
-        s.id === 'farm' || s.id === 'camp' ? dirtTex() : asphaltTex(), 14);
-      // 가운데 점선(도시형 도로만)
-      if (s.id !== 'farm') {
-        const dash = [], di = [];
-        for (let i = 1; i < 20; i += 2) {
-          const t = i / 20;
-          const p = { x: p0.x + (p1.x - p0.x) * t, z: p0.z + (p1.z - p0.z) * t };
-          const q = { x: p0.x + (p1.x - p0.x) * (t + 0.035), z: p0.z + (p1.z - p0.z) * (t + 0.035) };
-          const b0 = dash.length / 3;
-          dash.push(p.x - ez * 0.12, groundH(p.x, p.z) + 0.06, p.z + ex * 0.12,
-            p.x + ez * 0.12, groundH(p.x, p.z) + 0.06, p.z - ex * 0.12,
-            q.x - ez * 0.12, groundH(q.x, q.z) + 0.06, q.z + ex * 0.12,
-            q.x + ez * 0.12, groundH(q.x, q.z) + 0.06, q.z - ex * 0.12);
-          di.push(b0, b0 + 1, b0 + 2, b0 + 2, b0 + 1, b0 + 3);
-        }
-        const dg = new THREE.BufferGeometry();
-        dg.setAttribute('position', new THREE.Float32BufferAttribute(dash, 3));
-        dg.setIndex(di);
-        dg.computeVertexNormals();
-        islandGroup.add(new THREE.Mesh(dg, new THREE.MeshStandardMaterial({
-          color: '#fff6e0', roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3
-        })));
-      }
+    return bars;
+  }
+
+  /* ── 도로 — 레퍼런스의 직각 격자 시가지 ─────────────── */
+  function buildRoad() {
+    if (!PP.TOWN) return;
+    const TG = PP.TOWN;
+    const segs = TG.gridSegments();
+    segs.forEach(function (sg) {
+      ribbon([{ x: sg.a.x, z: sg.a.z }, { x: sg.b.x, z: sg.b.z }], sg.w, '#ffffff', asphaltTex(), 14);
+      /* 인도·점선·가로등은 교차로 앞에서 끊은 구간으로 등록한다 */
+      const tp = TG.trimmedPts(sg.a, sg.b, 6.3);
+      const len = Math.hypot(tp[1].x - tp[0].x, tp[1].z - tp[0].z);
+      if (len > 4) ROAD_SEGS.push({ pts: tp, w: sg.w, kind: 'grid' });
     });
-    /* 항구로 내려가는 해변 길 */
-    const beachPts = [{ x: 32, z: 60 }, { x: 42, z: 120 }, { x: 52, z: 172 }, { x: 55, z: 186 }];
-    ribbon(beachPts, 4.2, '#d8c9a2', dirtTex(), 20);
-    ROAD_SEGS.push({ pts: beachPts, w: 4.2, kind: 'beach' });
+    /* 교차로 횡단보도 — 네 방향 진입부 */
+    const cw = new THREE.Group();
+    const HW = TG.ROAD_W * 0.5;
+    TG.GX.forEach(function (x) {
+      TG.GZ.forEach(function (z) {
+        /* 농장 블록 안(교차로가 없는 곳)은 건너뛴다 */
+        const insideFarm = (x === 84 && z > -74 && z < 38) || (z === -18 && x > 28 && x < 134);
+        if (insideFarm) return;
+        if (Math.hypot(x, z) > 250) return;
+        [[0, HW + 1.0, true], [0, -(HW + 1.0), true], [HW + 1.0, 0, false], [-(HW + 1.0), 0, false]].forEach(function (o) {
+          cw.add(zebra(x + o[0], z + o[1], o[2]));
+        });
+        /* 모서리 가로등 + 거리 표지판 */
+        [[6.6, 6.6], [-6.6, 6.6]].forEach(function (o, k) {
+          const lx = x + o[0], lz = z + o[1];
+          const lamp = new THREE.Group();
+          lamp.add(XP.cyl(0.1, 0.13, 2.5, '#3b4a45', 0, 1.25, 0, 6));
+          lamp.add(XP.box ? XP.box(0.3, 0.3, 0.3, '#fff3cc', 0, 2.55, 0) : new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), new THREE.MeshStandardMaterial({ color: '#fff3cc', emissive: '#ffc46b', emissiveIntensity: 0.9 })));
+          lamp.position.set(lx, groundH(lx, lz), lz);
+          islandGroup.add(lamp);
+        });
+        const sx0 = x - 6.4, sz0 = z - 6.4;
+        const post = new THREE.Group();
+        post.add(XP.cyl(0.07, 0.09, 2.0, '#8a6a4a', 0, 1.0, 0, 6));
+        const bd = XP.signBoard('태초대로 · ' + (Math.abs(z) < 20 ? '중앙' : (z < 0 ? '북' : '남')) + '길', 1.7, 0.4, { fg: '#6b441e', bg: '#fff6e2', size: 90 });
+        if (bd) { bd.position.set(0, 2.1, 0.04); post.add(bd); }
+        post.position.set(sx0, groundH(sx0, sz0), sz0);
+        post.rotation.y = Math.PI * 0.25;
+        islandGroup.add(post);
+      });
+    });
+    if (cw.children.length) {
+      /* 줄무늬는 정적이므로 한 메시로 병합 */
+      const merged = XP.mergeGroup(cw);
+      merged.traverse(function (o) {
+        if (o.isMesh) {
+          o.castShadow = false; o.receiveShadow = false;
+          if (o.material) { o.material.polygonOffset = true; o.material.polygonOffsetFactor = -14; o.material.polygonOffsetUnits = -14; }
+        }
+      });
+      islandGroup.add(merged);
+    }
+    /* 시외로 이어지는 흙길 — 공항·양봉장·통발·박물관·숲·해변 */
+    const country = [
+      [[26, 94], [26, 148], 5.0],
+      [[-46, 94], [-46, 144], 4.4],
+      [[-6, 94], [-6, 160], 4.4],
+      [[140, -94], [168, -94], 4.4],
+      [[-140, -70], [-172, -70], 4.4],
+      [[-146, 110], [-152, 146], 4.4],
+      [[84, 94], [116, 106], [146, 121], 5.2],
+      [[140, 38], [170, 40], 4.4]
+    ];
+    country.forEach(function (c) {
+      const w = c[c.length - 1];
+      const pts = c.slice(0, c.length - 1).map(function (p) { return { x: p[0], z: p[1] }; });
+      ribbon(pts, w, '#d8c9a2', dirtTex(), 18);
+      ROAD_SEGS.push({ pts: pts, w: w, kind: 'country' });
+    });
   }
 
   /* ── 반려동물 후보 ──────────────────────────────────── */
@@ -14940,7 +15684,7 @@ PP.World = (function () {
     get roadSegs() { return ROAD_SEGS; },
     get solidList() { return SOLID; }, PLAYER_R,
     SPAWN, POND, HOUSE, SHOP, SALON, MALA, AIRPORT, DOCK, LIGHT, CAMP, BENCH, MAIL, ISLES, HOSPITAL, SCHOOL, CAVE,
-    MUSEUM, HALL, POST, BANK, MARKET, APIARY, TRAPS, REFINERY, ORCHARD, CAMPSITE, GROVE, CAFE, SKINS, HOME, PARK, blockZone,
+    MUSEUM, HALL, POST, BANK, MARKET, APIARY, TRAPS, REFINERY, ORCHARD, CAMPSITE, GROVE, CAFE, SKINS, HOME, PARK, PLAY, blockZone,
     setSeasonLook, setWeatherMood, get seasonKind() { return seasonKind; },
     get weatherDim() { return weatherDim; },
     NPC_HOMES, FARM, SEA_Y,
@@ -14952,6 +15696,7 @@ PP.World = (function () {
     get planetAmount() { return planetT; },
     phaseKey, phaseName, setPhase, advancePhase, getPhaseT, PHASE_NAME,
     screenPos, raycast, makeProp,
+    hideClouds: function (v) { if (cloudGroup) cloudGroup.visible = !v; },
     buildGuestPlanet
   };
 })();
@@ -28069,12 +28814,10 @@ PP.Ext = (function () {
   }
 
   function buildPaths() {
+    /* 2026-12-15: 격자 시가지 — 광장에서 사방으로 뻗던 돌길은 격자 도로가 대신한다.
+       시외 시설(공항·양봉장·통발·숲)로는 world.js 가 흙길을 깐다. */
     const W2 = W;
-    const pts = [[0, 12, W2.BANK.x, W2.BANK.z + 3.6], [8, 4, W2.MARKET.x - 3, W2.MARKET.z],
-      [-8, 16, W2.APIARY.x, W2.APIARY.z - 3], [-16, 24, W2.CAMPSITE.x, W2.CAMPSITE.z - 3],
-      [10, -14, W2.SKINS.x, W2.SKINS.z + 2.4], [-20, -2, W2.REFINERY.x, W2.REFINERY.z],
-      [-26, -12, W2.GROVE.x, W2.GROVE.z + 3], [14, 20, W2.ORCHARD.x, W2.ORCHARD.z - 3],
-      [8, 8, W2.CAFE.x - 1, W2.CAFE.z + 2]];
+    const pts = [];
     const mat = new THREE.MeshStandardMaterial({ color: '#d9c9a8', roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     pts.forEach(function (p) {
       const dx = p[2] - p[0], dz = p[3] - p[1], L = Math.hypot(dx, dz);
@@ -28329,11 +29072,9 @@ PP.Ext = (function () {
     } catch (e) {}
     /* 2) 징검돌 산책로 (기존 회색 길을 모동숲 징검돌로) */
     const stepTex = steppingTexture();
-    const routes = [[0, 12, W.BANK.x, W.BANK.z + 4.2], [8, 4, W.MARKET.x - 3, W.MARKET.z],
-      [-8, 16, W.APIARY.x, W.APIARY.z - 3.4], [-16, 24, W.CAMPSITE.x, W.CAMPSITE.z - 3.4],
-      [10, -14, W.SKINS.x, W.SKINS.z + 2.6], [-20, -2, W.REFINERY.x, W.REFINERY.z],
-      [-26, -12, W.GROVE.x, W.GROVE.z + 3.4], [14, 20, W.ORCHARD.x, W.ORCHARD.z - 3.4],
-      [8, 8, W.CAFE.x - 1.4, W.CAFE.z + 2.6], [-8, 14, W.CAVE.x + 1.5, W.CAVE.z + 4.2]];
+    /* 2026-12-15: 격자 시가지 — 블록을 가로지르던 징검돌 길은 걷어내고,
+       건물 문 앞 짧은 연결 길만 남긴다. */
+    const routes = [];
     routes.forEach(function (p) {
       const dx = p[2] - p[0], dz = p[3] - p[1], L = Math.hypot(dx, dz);
       const n = Math.max(2, Math.round(L / 2.4));
@@ -28402,7 +29143,7 @@ PP.Ext = (function () {
       group.add(P().mergeGroup(g2));
     });
     /* 8) 전나무 (외곽·캠핑장·신성한 숲) */
-    const firs = [[-44, 8], [-46, 16], [-40, 30], [-18, 44], [-4, 40], [36, 52], [52, 30], [64, 18], [-62, -14], [-46, -40], [12, 60]];
+    const firs = []
     const firGrp = new THREE.Group();
     firs.forEach(function (f, i) {
       if (!W.walkable(f[0], f[1])) return;
